@@ -1,0 +1,40 @@
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x409C   # en el cartucho, 0x40F4
+0x4167   # en el cartucho, 0x41BE
+0x4180   # en el cartucho, 0x41D7
+0x419C   # en el cartucho, 0x41F3
+0x46ED   # en el cartucho, 0x4725
+0x4754   # en el cartucho, 0x478C
+0x4ED7   # en el cartucho, 0x4F1A
+0x6C51   # en el cartucho, 0x6CB8
+0x6C85   # en el cartucho, 0x6CEC
+0x76F7   # en el cartucho, 0x7766
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x40A4   # en el cartucho, 0x40FC
+0x41BC   # en el cartucho, 0x4213
+0x4EDE   # en el cartucho, 0x4F21
+0x6C95   # en el cartucho, 0x6CFC
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4EE5   # en el cartucho, 0x4F28
+0x6CA4   # en el cartucho, 0x6D0B
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4EEC   # en el cartucho, 0x4F2F
+0x6CB4   # en el cartucho, 0x6D1B
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4EF3   # en el cartucho, 0x4F36
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4EFA   # en el cartucho, 0x4F3D
+0x72AE   # en el cartucho, 0x7320
+0x73AD   # en el cartucho, 0x743E
+0x73DE   # en el cartucho, 0x746F
+# punteros de las tablas de despacho por escenario de 0x6E25 y 0x6FBB (las apunta la de 0x731B)
+0x733C
+0x6E36
+0x6E33
+0x740B
+0x743E
+0x7373
+0x6FCC
+0x6FC9
+0x7022
+0x7448

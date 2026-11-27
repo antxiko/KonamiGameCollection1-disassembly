@@ -1,0 +1,909 @@
+# --- HEREDADO (hereda_notas.py) de V2: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0xC100 cargador  lo salta el arranque: prepara la RAM y el VDP, busca el cartucho de sonido, mira la proteccion y deja el menu andando por el gancho de interrupcion
+C 0xC103 pila bajo 0xD7F0
+C 0xC106 copia los 5 bytes de H.TIMI (0xFD9F) a 0xD7F0: el gancho del disco, para llamarlo luego
+C 0xC109 a 0xD7F0
+C 0xC10C 5 bytes (un salto y un ret)
+C 0xC10F copia
+C 0xC114 de uno al siguiente
+C 0xC117 0x400 bytes
+C 0xC11A el primero a cero
+C 0xC11C y se arrastra
+C 0xC127 el primero a cero
+C 0xC129 y se arrastra
+C 0xC12B DISKVE (0xF323) apunta a 0xD553...
+C 0xC131 ...y 0xD553 a error_disco: si una lectura falla, se reintenta
+C 0xC134 la direccion de la rutina, en 0xD553
+C 0xC165 y las interrupciones abiertas
+C 0xC166 para siempre
+L 0xC166 espera  el cargador se queda aqui: todo lo demas lo hace la interrupcion
+C 0xC168 lee el estado del VDP
+L 0xC168 interrupcion  H.KEYI, una vez por cuadro: el sonido y, si no se esta ya dentro, las teclas y el paso del menu
+C 0xC16B sin interrupciones mientras se mira
+C 0xC16C 0xD506: 1 mientras se atiende una interrupcion
+C 0xC16F la de antes
+C 0xC170 cero: no habia otra
+C 0xC171 marca: dentro
+C 0xC173 si ya habia una a medias, se sale
+C 0xC176 el motor de sonido del menu
+C 0xC179 fuera
+C 0xC17A 0xD506 = 0
+C 0xC17D sin interrupciones
+C 0xC17E 0xD505: 1 mientras corre el paso del menu
+C 0xC181 el de antes
+C 0xC182 cero: no habia otro paso a medias
+C 0xC183 el paso anterior aun no acabo: solo sonido
+C 0xC185 marca: dentro
+C 0xC186 se deja entrar la siguiente interrupcion (para el sonido)
+C 0xC187 lee mando y teclado
+C 0xC18A un paso de la maquina de estados del menu
+C 0xC18D fuera
+C 0xC18E 0xD505 = 0
+L 0xC191 sal_interrupcion  lee el estado del VDP y vuelve con las interrupciones abiertas
+C 0xC194 interrupciones abiertas
+C 0xC195 vuelta
+L 0xC196 suma_hl  HL += A
+C 0xC197 a L
+C 0xC198 sin acarreo, ya esta
+C 0xC199 con acarreo, H + 1
+L 0xC19B suma_de  DE += A
+C 0xC19C a E
+C 0xC19D sin acarreo, ya esta
+C 0xC19E con acarreo, D + 1
+C 0xC1A0 HL = la tabla (la vuelta del call)
+L 0xC1A0 salta_tabla  salta a la entrada A de la tabla de direcciones que va justo detras del call
+C 0xC1A1 2 bytes por entrada
+C 0xC1A2 HL = tabla + 2A
+C 0xC1A5 la palabra: el byte bajo...
+C 0xC1A7 ...y el alto
+C 0xC1A8 HL = el destino
+C 0xC1A9 a la entrada A
+C 0xC1AD 0xD503: cuadros desde que empezo
+L 0xC1AD paso_menu  un paso del menu por cuadro: cuenta el cuadro y salta por el estado
+C 0xC1B0 un cuadro mas
+C 0xC1B1 C = estado, B = subestado
+C 0xC1B5 A = el estado
+C 0xC1B6 por el estado: 0 portada, 1 "push space key", 2 prepara el menu, 3 el menu
+C 0xC1C1 A = el subestado
+L 0xC1C1 portada  estado 0, por el subestado: 0 pinta, 1 descubre el logotipo, 2 espera
+C 0xC1C2 por el subestado
+C 0xC1CB los registros del VDP
+L 0xC1CB portada_pinta  subestado 0: VDP, pantalla en blanco y el logotipo sin colores
+C 0xC1CE borra sprites y tabla de nombres
+C 0xC1D1 el logotipo y sus nombres
+C 0xC1D6 bits 4-5: espacio o disparo, recien pulsado
+L 0xC1D6 portada_descubre  subestado 1: cada dos cuadros, una linea mas de color del logotipo; con espacio o disparo se salta al final
+C 0xC1D9 0x30: bits 4 y 5
+C 0xC1DB pulsado: se acaba la portada
+C 0xC1DD solo los cuadros impares
+C 0xC1E0 el bit 0 al acarreo
+C 0xC1E1 cuadro par: nada
+C 0xC1E2 una linea mas de color
+C 0xC1E5 aun faltan lineas
+C 0xC1E6 el logotipo esta entero: espera 256 cuadros
+L 0xC1E9 portada_espera  subestado 2: espera 0xD504 cuadros o espacio o disparo
+C 0xC1EC bits 4 y 5
+C 0xC1EE pulsado: se acaba
+C 0xC1F0 la cuenta
+C 0xC1F3 una menos
+C 0xC1F4 aun no
+C 0xC205 espacio o disparo
+C 0xC208 bits 4 y 5
+C 0xC20A nada pulsado
+C 0xC20B al estado 2
+C 0xC20D borra sprites y nombres
+L 0xC20D prepara_menu  estado 2: borra, pinta la lista de juegos y el cursor
+C 0xC210 pinta el menu
+C 0xC213 32 cuadros
+C 0xC215 0xD504
+L 0xC218 estado_mas  al estado siguiente, subestado 0
+C 0xC21B estado + 1
+C 0xC21D subestado 0
+C 0xC221 el menu, por su paso
+L 0xC221 menu  estado 3
+C 0xC224 la tabla de atributos de sprite
+L 0xC224 esconde_sprites  los 128 bytes de atributos de sprite (0x3B00) a 0xC3: los 32 fuera de la pantalla
+C 0xC227 128 bytes (32 sprites x 4)
+C 0xC22A Y = 0xC3: por debajo de la pantalla
+C 0xC22C FILVRM
+C 0xC22F A = 0
+C 0xC231 2 bytes por entrada
+L 0xC231 lee_tabla  HL = la palabra A de la tabla HL
+C 0xC232 + L
+C 0xC234 sin acarreo
+C 0xC236 con acarreo, H + 1
+C 0xC237 la palabra: el byte bajo...
+C 0xC239 ...y el alto
+C 0xC23C HL + A
+L 0xC23C lee_byte  A = el byte A de la tabla HL
+C 0xC23F A = el byte
+L 0xC241 borra_pantalla  sprites fuera y la tabla de nombres (0x3800, 0x300 bytes) a cero
+C 0xC244 la tabla de nombres
+C 0xC247 0x300 bytes (32 x 24)
+C 0xC24A a cero
+C 0xC24B FILVRM y vuelve
+C 0xC24F SETWRT: la VRAM a escribir desde HL
+C 0xC256 en C'
+C 0xC27B tres tercios
+C 0xC27F FILVRM
+C 0xC282 el tercio siguiente: + 0x800
+C 0xC288 uno menos
+C 0xC28C tres tercios
+C 0xC290 descomprime DE en HL
+C 0xC293 el tercio siguiente: + 0x800
+C 0xC297 DE otra vez al principio de los datos
+C 0xC299 uno menos
+C 0xC29C C = 0xFF: el texto se ve
+L 0xC29C texto  escribe en VRAM la lista de textos DE (palabra = direccion, bytes, 0xFE otra direccion, 0xFF fin)
+L 0xC29E texto_dir  la direccion VRAM de la palabra DE
+C 0xC29F la direccion VRAM (palabra en DE)
+C 0xC2A3 DE = el primer byte del texto
+C 0xC2A4 el byte
+L 0xC2A4 texto_byte  cada byte AND C a la VRAM (C = 0xFF se ve, C = 0 se borra)
+C 0xC2AC AND C: el byte o cero
+C 0xC2AD a la VRAM
+C 0xC2B0 la posicion siguiente
+L 0xC2B7 rle_vram_dir  rle_vram con la direccion VRAM delante, en la palabra DE
+C 0xC2B8 la direccion VRAM, palabra en DE
+C 0xC2BC DE = el primer byte comprimido
+C 0xC2BD SETWRT en HL; C' el puerto
+L 0xC2BD rle_vram  descomprime DE a la VRAM (HL): n = 1-0x7F repite el byte siguiente n veces; 0x81-0xFF copia n - 0x80 bytes; 0x80 cambia de direccion (palabra detras); 0 fin
+C 0xC2C0 0: fin
+C 0xC2C2 0: fin
+C 0xC2C4 B = el byte entero
+C 0xC2C5 bit 7 a cero: repeticion
+C 0xC2C7 igual que antes: bit 7 a cero
+C 0xC2CE el byte siguiente
+L 0xC2CE rle_copia  n bytes tal cual
+C 0xC2D1 a la VRAM (C' = el puerto)
+C 0xC2D4 n veces
+C 0xC2D6 al byte de control siguiente
+C 0xC2D8 el byte a repetir
+L 0xC2D8 rle_repite  el byte siguiente, n veces
+C 0xC2DB a la VRAM
+C 0xC2DE n veces
+C 0xC2E0 al byte de control siguiente
+C 0xC315 registro 7 del PSG = 0xB8: tonos de los canales A, B y C, sin ruido
+L 0xC315 inicio_vdp_psg  mezclador del PSG (0xB8), sonido 0xD5 (callar), VRAM a cero y los registros del VDP
+C 0xC31A sonido 0xD5: todo callado
+C 0xC31F los 16 KB de VRAM a cero
+C 0xC322 16 KB
+C 0xC325 a cero
+C 0xC326 FILVRM
+C 0xC329 los valores de los registros
+L 0xC329 pon_vdp  los registros 0-7 del VDP desde 0xC33A
+C 0xC32C 8 registros
+C 0xC32E desde el 0
+C 0xC330 B = el valor
+C 0xC331 WRTVDP: registro C = B
+C 0xC335 registro siguiente
+C 0xC336 uno menos
+C 0xC342 registro 7: color del borde y del texto
+L 0xC342 pon_borde  registro 7 del VDP = B
+C 0xC344 WRTVDP
+C 0xC347 A = mando y teclado
+C 0xC34A a 0xD509/0xD508
+C 0xC34D A = las teclas de funcion
+L 0xC355 guarda_controles  0xD509 = A; 0xD508 = lo que esta en A y no estaba antes
+C 0xC358 C = lo de antes
+L 0xC358 guarda_pulsado  (HL) = A, (HL-1) = lo recien pulsado
+C 0xC359 lo de ahora
+C 0xC35A lo que cambio...
+C 0xC35B ...y esta pulsado ahora
+C 0xC35D a la casilla de antes (HL - 1)
+C 0xC35F registro 15 del PSG = 0x8F: lee el puerto del mando 1
+L 0xC35F lee_mando  A = mando 1 (RDPSG 14) OR teclado (filas 4 y 8): bit 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 espacio o disparo A, 5 disparo B o la M
+C 0xC361 registro 15
+C 0xC363 WRTPSG
+C 0xC366 registro 14: el mando, bits a 0 los pulsados
+C 0xC368 sin interrupciones mientras se lee
+C 0xC369 RDPSG: el mando
+C 0xC36D a 1 los pulsados, 6 bits
+C 0xC370 guarda el mando
+C 0xC371 fila 4 del teclado
+C 0xC373 SNSMAT
+C 0xC376 a 1 las pulsadas
+C 0xC377 el bit 2 (M) al bit 5
+C 0xC37A solo ese bit
+C 0xC37D fila 8: cursores y espacio
+C 0xC37F SNSMAT
+C 0xC382 a 1 las pulsadas
+C 0xC383 dos a la derecha: espacio al bit 6, izquierda al 2, arriba al 3, abajo al 4, derecha al 5
+C 0xC386 la izquierda, bit 2
+C 0xC388 con la M
+C 0xC38B dos mas: arriba al 1, abajo al 2, derecha al 3, espacio al 4
+C 0xC38E derecha (bit 3) y espacio (bit 4)
+C 0xC393 uno mas: arriba al bit 0, abajo al 1
+C 0xC394 arriba y abajo
+C 0xC397 B = el mando
+C 0xC398 mando OR teclado
+C 0xC39A fila 6
+L 0xC39A lee_funciones  A = teclas de las filas 6 y 7 (F1-F5 y las de al lado), a 1 las pulsadas
+C 0xC39C SNSMAT
+C 0xC39F a 1 las pulsadas
+C 0xC3A0 los bits 5-7 (F1, F2, F3)
+C 0xC3A3 fila 7
+C 0xC3A5 SNSMAT
+C 0xC3A8 a 1 las pulsadas
+C 0xC3A9 bits 0-1 (F4, F5)
+C 0xC3AB juntas
+C 0xC3AC a los bits 0-4
+C 0xC3B2 4 ranuras (B), desde la 0 (C)
+L 0xC3B2 busca_scc  recorre las 4 ranuras (y sus 4 subranuras si estan expandidas) buscando un cartucho de sonido con RAM; deja la ranura en 0xD514, o 0xFF
+C 0xC3B5 EXPTBL: bit 7, ranura expandida
+C 0xC3B8 guarda cuenta y puntero
+C 0xC3BA EXPTBL de la ranura C
+C 0xC3BD expandida: las 4 subranuras
+C 0xC3BF sin expandir: la ranura C
+C 0xC3C0 la prueba
+C 0xC3CA encontrado (acarreo)
+C 0xC3CB la entrada de EXPTBL siguiente
+C 0xC3CC la ranura siguiente
+C 0xC3CD las 4
+C 0xC3CF en ninguna: 0xFF
+C 0xC3D1 0xD514 = 0xFF: no hay cartucho
+C 0xC3D5 el bit 7 (expandida)...
+L 0xC3D5 prueba_subranuras  las 4 subranuras de la ranura C
+C 0xC3D7 ...y la ranura: subranura 0
+C 0xC3D8 4 subranuras
+C 0xC3DB la prueba
+C 0xC3DF encontrado
+C 0xC3E0 la subranura siguiente (bits 2-3)
+C 0xC3E5 la ranura que se prueba
+L 0xC3E5 prueba_ranura  prueba la ranura A; vuelve con acarreo si tiene el cartucho, y la pagina 2 otra vez con la RAM
+C 0xC3E8 la prueba (acarreo: si)
+C 0xC3EB guarda el acarreo
+C 0xC3EC la RAM otra vez en la pagina 2 (0xF342)
+C 0xC3EF pagina 2
+C 0xC3F1 ENASLT
+C 0xC3F5 sin acarreo: no esta
+C 0xC3F7 A = la ranura...
+C 0xC3FA ...y acarreo: encontrado
+C 0xC3FC A = la ranura...
+C 0xC3FF ...sin acarreo
+C 0xC401 pagina 2
+L 0xC401 prueba_ram  la ranura A en la pagina 2, escribe sus 8 bancos y los relee
+C 0xC403 ENASLT: la ranura A en 0x8000
+C 0xC406 escribe los 8 bancos
+C 0xC409 y los relee
+C 0xC40D 0x20
+C 0xC40F en 0xBFFE
+C 0xC412 banco 0
+C 0xC414 8 bancos
+C 0xC416 el banco C...
+C 0xC41A tiene su numero?
+C 0xC41D no: sin acarreo
+C 0xC41E el siguiente
+C 0xC421 los 8: acarreo
+C 0xC423 las dos primeras palabras
+C 0xC426 la primera
+C 0xC429 no
+C 0xC42A la segunda
+C 0xC42D el byte bajo...
+L 0xC42D mira_palabra  L = H = C: acarreo
+C 0xC42E ...igual que el alto
+C 0xC431 y que el banco
+C 0xC434 si: acarreo
+C 0xC436 no: sin acarreo
+C 0xC438 banco 0
+C 0xC43A 8 bancos
+C 0xC43D el banco C en 0x8000, escribible
+C 0xC440 HL = el banco, dos veces
+C 0xC449 el siguiente
+C 0xC44C al acabar, 0xBFFE = 0x20
+L 0xC452 elige_banco  0xBFFE = 0x20, 0x9000 = banco C, 0xBFFE = 0x3F
+C 0xC454 en 0xBFFE
+C 0xC45D en 0xBFFE
+L 0xC61C pinta_menu  borra; la lista de juegos (patrones de 0xB537, colores de 0xB99F y nombres de 0xBA6D, del modulo de graficos); el cursor (3 sprites) en el primer juego
+C 0xC61F los 32 sprites fuera (Y = 0xE0)
+C 0xC622 128 bytes: 32 sprites
+C 0xC624 Y = 0xE0: fuera de la pantalla
+C 0xC627 los 128
+C 0xC629 patrones a partir del 1 (0x2008)
+C 0xC62C los patrones comprimidos (modulo de graficos)
+C 0xC62F en los tres tercios
+C 0xC635 los colores comprimidos
+C 0xC638 en los tres tercios
+C 0xC63B la tabla de nombres entera
+C 0xC63E la tabla de nombres del menu (modulo de graficos)
+C 0xC641 0x300 bytes
+C 0xC644 LDIRVM
+C 0xC647 el juego 0
+C 0xC648 0xD540 = 0: el primer juego
+C 0xC64B los 3 sprites del cursor
+C 0xC64E a los 3 primeros sprites
+C 0xC651 12 bytes
+C 0xC656 sus patrones de sprite, 3 de 16x16 (0x60 bytes)
+C 0xC659 a la tabla de patrones de sprite
+C 0xC65C 0x60 bytes
+C 0xC65F LDIRVM
+C 0xC6CF el paso del menu
+L 0xC6CF menu_paso  estado 3, por 0xD541: 0 elige, 1 espera, 2 carga
+C 0xC6D2 por el paso
+C 0xC6DD arriba y abajo
+L 0xC6DD menu_elige  arriba y abajo mueven el cursor; con espacio o disparo, otra vez la proteccion: si no la pasa, pantalla apagada; si la pasa, musica 2 y a esperar 64 cuadros
+C 0xC6E0 los sprites a la VRAM
+C 0xC6E3 espacio o disparo
+C 0xC6E6 bits 4 y 5
+C 0xC6E8 nada pulsado
+C 0xC6E9 la proteccion otra vez
+C 0xC6EC 0xD550: la proteccion
+C 0xC6EF cero: no se paso
+C 0xC6F0 la pasa
+C 0xC6F2 no: registro 1 del VDP = 0, pantalla apagada (y el menu se queda ahi)
+C 0xC6F4 valor 0
+C 0xC6F6 WRTVDP
+C 0xC6FA sonido 2: el juego elegido
+L 0xC6FA elegido  sonido 2 y 64 cuadros de espera
+C 0xC6FF 64 cuadros
+C 0xC701 a 0xD504
+L 0xC704 menu_mas  al paso siguiente del menu
+C 0xC707 paso + 1
+C 0xC709 la cuenta
+L 0xC709 menu_espera  64 cuadros y sonido 0xD5 (callar)
+C 0xC70C una menos
+C 0xC70D aun no
+C 0xC70E 0xD5: callar
+C 0xC713 al paso siguiente
+C 0xC715 0xC9 = ret
+L 0xC715 menu_carga  H.KEYI otra vez con ret y a la carga del juego 0xD540
+C 0xC717 H.KEYI: se acaba el menu por interrupciones
+C 0xC71A el juego elegido
+C 0xC71D a su carga
+C 0xC767 el juego elegido
+L 0xC767 mueve_cursor  arriba: juego anterior (del 0 pasa al 4); abajo: siguiente (del 4 vuelve al 0); pone la Y del cursor y suena el 1
+C 0xC76A bit 0 arriba, bit 1 abajo
+C 0xC76D bit 0 (arriba) al acarreo
+C 0xC76E arriba
+C 0xC770 bit 1 (abajo)
+C 0xC771 abajo
+C 0xC773 ni uno ni otro
+C 0xC774 el juego
+C 0xC775 el anterior
+C 0xC778 0-3: vale
+C 0xC77A si no, el 4
+C 0xC77C guardado
+C 0xC77D pon el cursor
+C 0xC780 el juego
+C 0xC781 el siguiente
+C 0xC782 5 juegos
+C 0xC784 0-4: vale
+C 0xC786 si no, el 0
+C 0xC787 guardado
+C 0xC788 la Y de cada juego
+L 0xC788 pon_cursor  la Y del cursor (0xC79D) en los 3 sprites y sonido 1
+C 0xC78B A = la del juego A
+C 0xC78E la Y del sprite 0...
+C 0xC791 ...del 1...
+C 0xC794 ...y del 2
+C 0xC797 sonido 1: el cursor
+C 0xC7A2 la tabla de atributos de sprite
+L 0xC7A2 sprites_a_vram  los 32 sprites de 0xD680 a la tabla de atributos (0x3B00), empezando cada cuadro 7 mas alla (0xD507): si coinciden mas de 4 en una linea, parpadean en vez de desaparecer
+C 0xC7A5 SETWRT; C' el puerto
+C 0xC7A9 0xD507: por que sprite se empieza
+C 0xC7AD 7 sprites mas alla (7 x 4 bytes)...
+C 0xC7AF ...de los 32
+C 0xC7B2 E = el desplazamiento del sprite
+C 0xC7B3 32 sprites
+C 0xC7B6 la copia de los atributos en RAM
+C 0xC7B9 + el desplazamiento
+C 0xC7BB 4 bytes: Y, X, patron, color
+C 0xC7BD al VDP
+C 0xC7BF los 4
+C 0xC7C3 3 sprites mas alla (3 x 4 bytes)...
+C 0xC7C5 ...de los 32
+C 0xC7C8 uno menos
+C 0xC7C9 los 32
+C 0xC7E8 0xD50E y 0xD50F a cero: linea 0, fila 0
+C 0xC7EE los patrones del logotipo
+C 0xC7F7 0x3F0 bytes
+C 0xC7FA ...a cero: el logotipo no se ve
+C 0xC7FB FILVRM
+C 0xC7FE fila 8, columna 7 de la tabla de nombres
+C 0xC801 desde el caracter 0x40
+C 0xC803 6 filas
+C 0xC805 32 - 21 de una fila a la siguiente
+C 0xC808 21 columnas
+C 0xC80A a la VRAM
+C 0xC80D la columna siguiente
+C 0xC80E el caracter siguiente
+C 0xC80F las 21
+C 0xC811 la fila siguiente
+C 0xC812 una menos
+C 0xC816 0xD50F: la fila de caracteres (0-5)
+L 0xC816 descubre_linea  una linea de pixeles mas del color del logotipo; Z cuando ya estan las 6 filas
+C 0xC819 las 6 hechas...
+C 0xC81C ...Z: acabado
+C 0xC81D 0xD50E: la linea dentro de la fila (0-7)
+C 0xC820 linea 0: fila nueva
+C 0xC822 A = la fila
+C 0xC824 al empezar fila: sus colores, a 0x8000
+C 0xC827 A = la fila
+C 0xC828 la direccion de color de la fila (0xC87A)
+C 0xC82B HL = la direccion de color de la fila
+C 0xC82E a DE
+C 0xC832 la linea
+C 0xC835 C = la linea
+C 0xC836 la 7: la ultima de la fila
+C 0xC83A la fila...
+C 0xC83B ...siguiente
+C 0xC83C la linea siguiente...
+C 0xC83D ...de 8
+C 0xC842 DE = color de la fila + la linea
+C 0xC846 y HL = 0x8000 + la linea
+C 0xC84D HL = la VRAM, DE = los colores
+C 0xC84E 21 caracteres
+C 0xC850 el color de esa linea del caracter
+C 0xC851 WRTVRM
+C 0xC854 el caracter siguiente en VRAM (8 bytes)
+C 0xC859 y en los colores leidos
+C 0xC85E los 21
+C 0xC860 B = 1: NZ, aun no se acabo
+L 0xC862 colores_fila  descomprime los colores de la fila A (tabla 0xC86E) en 0x8000
+C 0xC865 HL = los colores de la fila A
+C 0xC868 a 0x8000
+C 0xC86B descomprime
+C 0xC886 el destino nuevo, la palabra en HL
+L 0xC886 rle_ram_dir  cambia de destino: la palabra en HL
+C 0xC88A el byte de control
+L 0xC88A rle_ram  como rle_vram, pero a la RAM (DE)
+C 0xC88C 0: fin
+C 0xC88E B = el byte entero
+C 0xC88F sin el bit 7
+C 0xC891 igual: bit 7 a cero, repeticion
+C 0xC89A copia los n bytes
+C 0xC89C al byte de control siguiente
+C 0xC89E el byte a repetir
+L 0xC89E rle_ram_repite  el byte siguiente, n veces
+C 0xC8A0 n veces
+C 0xC8A4 al byte de control siguiente
+C 0xCA47 sin interrupciones (el motor corre en ellas)
+L 0xCA47 suena  hace sonar el sonido A, guardando los registros
+C 0xCA4C el trabajo
+C 0xCA53 interrupciones abiertas
+C 0xCA55 C = el sonido entero
+L 0xCA55 suena_a  bits 6-7 de A, el canal en que empieza; bits 0-5, el numero (tabla 0xCCC5): del 9 en adelante usa 2 o 3 canales; si el canal ya tiene uno de numero mayor, no suena
+C 0xCA56 bits 6-7
+C 0xCA58 0 (o 0xC0): desde el canal A (0xD302)
+C 0xCA69 B = 2 canales
+C 0xCA6C el numero
+C 0xCA6E del 0 al 8: 1 canal
+C 0xCA72 9 y 10: 2 canales
+C 0xCA76 del 11 en adelante: 3 canales
+C 0xCA79 1 canal
+C 0xCA7A el sonido que ya suena en el canal
+C 0xCA7B su numero
+C 0xCA7F el nuevo
+C 0xCA81 no suena encima de uno de numero mayor
+C 0xCA82 menor que el que suena: no
+C 0xCA83 2 bytes por canal
+C 0xCA84 la tabla de sonidos
+C 0xCA87 DE = la entrada del sonido
+C 0xCA8A HL = la duracion del canal (+0)
+C 0xCA8C +0: cuenta 1 (empieza ya)
+L 0xCA8C suena_canal  por canal: duracion 1, numero, y la direccion de sus notas
+C 0xCA8F +1: duracion 1
+C 0xCA92 +2: el sonido
+C 0xCA94 +3 y +4: la direccion de las notas
+C 0xCA9A +10...
+C 0xCA9E ...a cero: las vueltas
+C 0xCAA0 al canal siguiente (15 bytes)
+C 0xCAA4 la entrada siguiente
+C 0xCAA5 los canales del sonido
+C 0xCAA8 el numero de vueltas
+L 0xCAA8 repite  0xFE: repite el tramo (ix+10 cuenta las vueltas)
+C 0xCAA9 las dadas
+C 0xCAAC una mas
+C 0xCAAD ya estan todas
+C 0xCAB0 con 0: para siempre
+C 0xCAB4 guardada
+C 0xCAB7 la direccion a la que se vuelve
+C 0xCAB9 +3
+C 0xCABE +4
+C 0xCAC3 se salta la direccion
+C 0xCAC5 las vueltas a cero
+C 0xCAC9 y se sigue detras
+C 0xCACC cuenta + 1, para que canal la baje y lea ya
+C 0xCACF a leer
+C 0xCAD1 el registro 7 como esta
+L 0xCAD1 mezclador  pone tono o ruido del canal en el registro 7 del PSG (copia en 0xD32D)
+C 0xCAD5 bits 0-1 del instrumento: tono y ruido
+C 0xCADB C = el registro de tono del canal (1, 3 o 5)
+C 0xCAE0 el numero del canal (0, 2, 4)...
+C 0xCAE1 ...en B
+C 0xCAE2 bit 1 a 0: el tono, apagado
+C 0xCAE7 bit 1 a 1: encendido
+C 0xCAEC el bit del canal...
+C 0xCAED ...tres mas alla: el del ruido
+C 0xCAF0 bit 0 a 0: el ruido, apagado
+C 0xCAF5 bit 0 a 1: encendido
+C 0xCAFA la copia
+L 0xCAFA pon_mezclador  registro 7 del PSG = A (y su copia 0xD32D)
+C 0xCAFE registro 7
+C 0xCB00 WRTPSG
+C 0xCB03 el bit a cero (encendido)
+C 0xCB07 el bit a uno (apagado)
+C 0xCB0A el registro 7, otra vez
+L 0xCB0A motor_sonido  una vez por cuadro: los tres canales
+C 0xCB10 C = 1: el registro de tono alto del canal A
+C 0xCB12 el canal A
+C 0xCB16 los registros de recambio: B y DE
+C 0xCB17 tres canales de 15 bytes
+C 0xCB19 15 bytes por canal
+C 0xCB1C el canal
+C 0xCB1D +2: el sonido
+C 0xCB20 0: nada
+C 0xCB23 calla
+C 0xCB28 lo hace sonar
+C 0xCB2B el registro del canal siguiente
+C 0xCB2E IX + 15
+C 0xCB30 los 3
+C 0xCB33 el sonido
+L 0xCB33 canal  un canal: si acabo la nota, lee la siguiente
+C 0xCB36 bits 6-7
+C 0xCB38 0xC0: una musica
+C 0xCB3D los efectos: la cuenta
+C 0xCB40 aun suena la nota
+C 0xCB41 la posicion
+L 0xCB41 lee_nota  lee las ordenes del canal: 0xFE repite, 0xFF fin, 0x2x instrumento y duracion, 0x1x ruido, el resto nota
+C 0xCB47 la orden
+C 0xCB48 0xFE: repetir
+C 0xCB50 musica?
+C 0xCB5B el nibble alto
+C 0xCB5D 0x2x: instrumento y duracion
+C 0xCB61 +5: el instrumento
+C 0xCB66 +1: la duracion
+C 0xCB6B el instrumento
+C 0xCB6E 0x20 justo: silencio
+C 0xCB72 la siguiente orden es la que se acaba de leer
+C 0xCB73 volumen 0
+C 0xCB77 bit 3: con envolvente
+C 0xCB7B el periodo de la envolvente
+C 0xCB7D registro 12
+C 0xCB7F WRTPSG
+C 0xCB83 el byte bajo
+C 0xCB85 registro 11
+C 0xCB87 WRTPSG
+C 0xCB8B la orden siguiente
+C 0xCB8E 0x1x: ruido
+C 0xCB92 el periodo del ruido...
+C 0xCB95 ...por 2
+C 0xCB97 registro 6
+C 0xCB99 WRTPSG
+C 0xCB9D la nota: nibble alto el volumen...
+C 0xCBA1 ...nibble bajo, el periodo alto
+C 0xCBA4 y el periodo bajo
+C 0xCBA5 guarda la posicion
+C 0xCBA8 HL = el periodo
+C 0xCBA9 al PSG
+C 0xCBAC el volumen...
+C 0xCBB1 ...a H
+C 0xCBB2 la duracion...
+C 0xCBB5 ...a la cuenta
+C 0xCBB8 y el volumen al PSG
+C 0xCBBA nada
+L 0xCBBA calla_canal  el canal sin sonido
+C 0xCBBB +2: sin sonido
+C 0xCBBE volumen 0
+C 0xCBBF +5: sin instrumento
+C 0xCBC2 +12
+C 0xCBC7 la cuenta de la caida
+C 0xCBCA el volumen de ahora
+C 0xCBCD uno menos
+C 0xCBCE por debajo de 0: nada
+C 0xCBCF guardado
+C 0xCBD2 en H
+C 0xCBD3 el mezclador del canal
+L 0xCBD3 volumen  pone el volumen del canal (registro 8-10, o la envolvente)
+C 0xCBD6 el registro de volumen: 8 + canal
+C 0xCBDB bit 3: envolvente
+C 0xCBE1 la forma de la envolvente (H)
+C 0xCBE2 registro 13
+C 0xCBE4 WRTPSG
+C 0xCBE7 volumen 16: por envolvente
+C 0xCBEA el registro de volumen
+C 0xCBEB el volumen
+C 0xCBEC WRTPSG
+C 0xCBEF musica: la cuenta
+L 0xCBEF caida  la caida de volumen de la nota
+C 0xCBF2 acabo la nota: la siguiente
+C 0xCBF5 la cuenta de la caida
+C 0xCBFB llega a la cuenta de la nota?
+C 0xCBFE no: baja el volumen
+C 0xCC01 el volumen minimo
+C 0xCC04 comparado con el de ahora
+C 0xCC06 aun queda: baja
+C 0xCC09 la orden de musica
+L 0xCC09 nota_musica  la nota de una musica (canales con los bits 6-7 a 1)
+C 0xCC0C 0xDx: la unidad de duracion
+C 0xCC11 x
+C 0xCC13 +11
+C 0xCC18 0xFx: volumen y caida
+C 0xCC1C x
+C 0xCC1E +7: el volumen
+C 0xCC22 el byte siguiente
+C 0xCC29 nibble alto: +13, cuando empieza la caida
+C 0xCC2F nibble bajo: +14, el volumen minimo
+C 0xCC34 0xEx: octava o desafinado
+C 0xCC3A bit 3 a uno...
+C 0xCC3E ...+12: desafina (periodo + 1)
+C 0xCC42 otra orden
+C 0xCC44 +6: la octava
+C 0xCC49 la nota: nibble bajo, cuantas unidades dura
+C 0xCC4C la unidad
+C 0xCC4F 0: una unidad
+C 0xCC51 por n
+C 0xCC56 +1: la duracion
+C 0xCC5A guarda la posicion
+C 0xCC5D nibble alto: la nota (0-11; 12 silencio)
+C 0xCC64 12: silencio (volumen 0)
+C 0xCC68 si no, el volumen
+C 0xCC6B +8: el de ahora
+C 0xCC6F la duracion...
+C 0xCC72 ...a la cuenta
+C 0xCC75 + cuando empieza la caida
+C 0xCC79 +9
+C 0xCC7D el periodo de la nota...
+C 0xCC83 ...a HL
+C 0xCC86 la octava
+C 0xCC89 0: la mas alta
+C 0xCC8D el periodo por 2, una vez por octava
+C 0xCC90 desafinado?
+L 0xCC90 pon_tono  el periodo HL al tono del canal (registros 0-5 del PSG)
+C 0xCC96 periodo + 1
+C 0xCC97 el registro alto del tono
+C 0xCC98 H
+C 0xCC99 WRTPSG
+C 0xCC9C el registro bajo
+C 0xCC9E L
+C 0xCC9F WRTPSG
+C 0xCCA2 musica?
+C 0xCCA9 no: ya esta
+C 0xCCAA el volumen
+C 0xCCAB instrumento 2: tono
+C 0xCCB0 el volumen al PSG
+L 0xCCB3 avanza  guarda HL + 1 como la posicion del canal
+C 0xCCB4 +3 y +4: la posicion
+C 0xCD60 lee y quita la lectura
+L 0xCD60 proteccion_ok  la proteccion pasada: ya no se vuelve a leer el disco
+C 0xCD64 lee y quita la lectura
+L 0xCD64 proteccion_mal  la proteccion no pasada: pantalla apagada
+C 0xCD69 registro 1 del VDP = 0: pantalla apagada
+C 0xCD6B WRTVDP
+C 0xCD6F un ret
+L 0xCD6F quita_lectura  cambia las dos llamadas a la BDOS de lee_proteccion: la primera por un `ret` (0xCD7B) y la lectura por pon_firma (0xCD7C)
+C 0xCD75 pon_firma
+C 0xCD7B el ret que se usa en vez de la BDOS
+C 0xCD8C la lectura
+L 0xCD8C proteccion  lee el sector 14; si no la pasa, pantalla apagada; y deja de leer el disco las veces siguientes
+C 0xCD8F 0xD550: 0 si no se paso
+C 0xCD92 cero: no
+C 0xCD93 proteccion_mal
+C 0xCD95 proteccion_ok
+C 0xCD97 bufer de la BDOS = 0x8000
+L 0xCD97 lee_proteccion  lee el sector 14 en 0x8000 con su propia rutina de error; 0xD550 empieza en 0xC0 (distinto de cero), asi que si la lectura no da error, se pasa
+C 0xCD9A BDOS 0x1A
+C 0xCD9C (esta llamada la cambia quita_lectura por un ret)
+C 0xCD9F guarda DISKVE
+C 0xCDA3 DISKVE -> 0xD551 -> error_proteccion
+C 0xCDA9 la rutina de error
+C 0xCDAC en 0xD551
+C 0xCDB3 el sector 14
+C 0xCDB6 H = 1 sector, unidad 0
+C 0xCDB9 BDOS 0x2F
+C 0xCDBB (esta llamada la cambia quita_lectura por pon_firma)
+C 0xCDBE DISKVE como estaba
+C 0xCDC3 C = el error
+L 0xCDC3 error_proteccion  DISKVE durante la lectura del sector 14 (C = el error): con error de datos (4) o sector no encontrado (8) mira lo leido; con cualquier otro, no se pasa
+C 0xCDC6 4: error de datos
+C 0xCDC8 8: sector no encontrado
+C 0xCDCC lo leido
+C 0xCDD0 su suma
+C 0xCDD3 0x0A?
+C 0xCDD6 si: mira la firma
+C 0xCDDB 12 KB
+C 0xCDDE 0xE5...
+C 0xCDE0 ...aqui?
+C 0xCDE1 si: mira el tramo
+C 0xCDE4 el byte siguiente
+C 0xCDE8 los 12 KB
+C 0xCDEA nada: no se pasa
+L 0xCDEC mira_tramo  el tramo de 512 bytes en HL suma 0x0A: a firma_ok (quitando la vuelta)
+C 0xCDEE la suma del tramo
+C 0xCDF1 0x0A?
+C 0xCDF3 no
+C 0xCDF7 fuera la vuelta del call: a firma_ok
+C 0xCDFE 512 bytes
+L 0xCDFE suma_512  A = la suma de los 512 bytes desde HL
+C 0xCE01 A = 0
+C 0xCE02 suma
+C 0xCE05 guarda la suma
+C 0xCE08 la suma otra vez
+C 0xCE09 los 512
+C 0xCE0C HL + 0xF0
+L 0xCE0C firma_ok  en HL + 0xF0 tiene que estar "HPR-0006": 0xD550 = 0xFF; si no, 0
+C 0xCE10 la firma
+C 0xCE13 8 bytes
+C 0xCE15 el de la firma...
+C 0xCE16 ...igual al leido?
+C 0xCE17 no: no se pasa
+C 0xCE1B los 8
+C 0xCE1D 0xFF: pasada
+C 0xCE22 C = 0: ignorar el error
+C 0xCE25 A = 0
+L 0xCE25 firma_mal  0xD550 = 0 y C = 0 (ignorar el error)
+C 0xCE26 0xD550 = 0: no pasada
+C 0xCE29 C = 0: ignorar el error
+B 0xC100 =====  El cargador (sectores 1-8 en 0xC100): menu, proteccion y carga de los juegos  =====
+B 0xC1AD -----  El menu: maquina de estados (0xD500 estado, 0xD501 subestado)  -----
+B 0xC3B2 -----  El cartucho de sonido con RAM  -----
+B 0xC61C -----  El menu de los juegos  -----
+D 0xC663 0xC66F sprites_cursor  los 3 sprites del cursor: Y 0x30, X 0x26, patrones 0, 4 y 8, colores 10, 9 y 8 (en el Vol. 2, 7, 5 y 4)
+D 0xC66F 0xC6CF patrones_cursor  los patrones de sprite del cursor (3 de 16x16)
+D 0xC79D 0xC7A2 y_cursor  la Y del cursor en cada juego: 0x30 0x48 0x60 0x78 0x90
+B 0xC816 -----  El logotipo, linea a linea  -----
+D 0xC86E 0xC87A tabla_colores  los colores de cada una de las 6 filas del logotipo, comprimidos (rle_ram)
+D 0xCCBB 0xCCC5 notas  el periodo de las 12 notas de la octava mas alta (se dobla una vez por octava)
+B 0xCD7C -----  La proteccion: el sector 14  -----
+D 0xC33A 0xC342 registros_vdp  0x02 0xE2 0x0E 0x7F 0x07 0x76 0x03 (0xEF: el 7 lo pone pon_borde): SCREEN 2, sprites 16x16; nombres en 0x3800, colores en 0x0000, patrones en 0x2000, atributos de sprite en 0x3B00, patrones de sprite en 0x1800
+D 0xC87A 0xC886 tabla_filas  la direccion de color de cada fila: 0x0A00, 0x0AA8, 0x0B50, 0x0BF8, 0x0CA0, 0x0D48
+D 0xC8A6 0xCA08 logotipo  los patrones del logotipo, comprimidos (rle_vram, con la direccion 0x2A00 delante)
+D 0xCA08 0xCA25 colores_sueltos  un bloque mas de colores comprimidos (rle_ram, 29 bytes): ni tabla_colores ni nada apunta aqui; y medido: con sus 29 bytes cambiados por 0x5A, la VRAM sale identica en los 421 cuadros de portada, titulo y menu
+D 0xCA25 0xCA47 colores_logotipo  los colores de las 6 filas (tabla_colores)
+D 0xCE2C 0xCE34 firma  "HPR-0006": los 8 bytes que lleva el sector 14 en su 0xF0
+D 0xCE6C 0xCF8E fuente  la fuente del menu, comprimida (rle_vram)
+# --- A MANO: los datos y lo suelto del cargador del Vol. 1, leidos (sus parejas en el Vol. 2, por los bytes) ---
+D 0xC1B9 0xC1C1 tabla_estados  las rutinas de los 4 estados del menu, que salta_tabla toma tras el `call`: 0 portada 0xC1C1, 1 espera el espacio 0xC205, 2 prepara el menu 0xC20D, 3 el menu 0xC221
+F 0xC1B9 w4
+D 0xC1C5 0xC1CB tabla_subestados_portada  las rutinas de los 3 subestados de la portada (0xC1CB, 0xC1D6, 0xC1E9), tras el `call salta_tabla`
+F 0xC1C5 w3
+L 0xC205 espera_espacio  estado 1: espera el espacio o el disparo (bits 4 y 5 de 0xD508) y pasa al estado 2. A diferencia del Vol. 2, no parpadea ningun texto: el "PUSH SPACE KEY" ya va dibujado en el titulo
+D 0xC1FB 0xC1FD ld_a_20  un `ld a,0x20` suelto (en el Vol. 2, en 0xC3E2): ni el trazado ni la ejecucion (menu, teclas y las cargas) pasan por aqui, y nada lo apunta
+D 0xC25A 0xC27B rutinas_vram_sueltas  las tres rutinas de VRAM del Vol. 2 (0xC451): SETRD y puerto de lectura; LDIRVM con DE y HL cambiados; ese LDIRVM en los tres tercios. Ni el trazado ni la ejecucion pasan por aqui, y nada las apunta
+D 0xC2B3 0xC2B7 suelto  `ld c,0 / jr 0xC29E`: cuatro bytes de codigo a los que no llega nada (ni el trazado ni la ejecucion, ni ningun puntero)
+D 0xC2E2 0xC315 espejo_suelto  las dos rutinas que copian patrones dandoles la vuelta (bit 0 por bit 7), las del Vol. 2 en 0xC4D9 con sus direcciones recolocadas: ni el trazado ni la ejecucion pasan por aqui, y nada las apunta
+D 0xC6D5 0xC6DD tabla_menu  los 4 pasos del menu (0xD541): menu_elige 0xC6DD, menu_espera 0xC709, menu_carga 0xC715 y espera_disco_b 0xC75E; el Vol. 2 solo tiene los tres primeros
+F 0xC6D5 w4
+D 0xC720 0xC72A tabla_juegos  la carga de cada entrada: Knightmare 0xC461, Antarctic Adventure 0xC4EB, Yie Ar Kung-Fu 0xC524, Yie Ar Kung-Fu II 0xC4A6 y el disco B 0xC72A
+F 0xC720 w5
+L 0xC461 carga_j0  Knightmare: la imagen SCC (sector 0x140) y el gancho (0x300), como las cargas del Vol. 2
+L 0xC4EB carga_j1  Antarctic Adventure: imagen SCC 0x180, gancho 0x301
+L 0xC524 carga_j2  Yie Ar Kung-Fu: imagen SCC 0x1C0, gancho 0x302
+L 0xC4A6 carga_j3  Yie Ar Kung-Fu II: imagen SCC 0x200, gancho 0x303
+L 0xC72A disco_b  la 5a entrada del menu: borra, pinta la fuente, escribe "SET DISK B" y "PUSH SPACE KEY" (0xC740) y pasa al paso 4 del menu
+D 0xC740 0xC75E texto_disco_b  dos textos para texto(): "SET DISK B" en 0x390A y, tras el 0xFE, "PUSH SPACE KEY" en 0x3A08; cada letra es su ASCII menos 0x20 (la fuente va desde el caracter 0x10)
+L 0xC75E espera_disco_b  paso 4 del menu: con el espacio (bit 4 de 0xD508), `jp 0x0000`: el MSX vuelve a arrancar, ya desde el disco B
+D 0xC7CC 0xC7D7 sprites_seguidos  copia los 128 bytes de 0xD680 a la VRAM seguidos (la del Vol. 2, 0xC7C9): ni el trazado ni la ejecucion pasan por aqui, y nada lo apunta
+D 0xC7D7 0xC7E8 texto_pulsa  "PUSH SPACE KEY" en 0x3A29, en la fuente del cargador, que NADIE usa: ninguna instruccion lo nombra, y medido: con sus 17 bytes cambiados, la VRAM sale identica en los 420 cuadros de portada y titulo, los 60 del menu y la entrada del disco B, y la RAM tambien
+L 0xCE34 pinta_fuente  la fuente (0xCE6C) en los patrones desde el 0x2080 (caracter 0x10) de los tres tercios
+D 0xCCC5 0xCD60 sonidos  la tabla de los sonidos del menu y sus notas (la del Vol. 2, 0xCCC2)
+D 0xCD7C 0xCD8C pon_firma  codigo que se usa cuando ya se paso la proteccion (lo pone quita_lectura): copia "HPR-0006" a 0x80F0 y va a firma_ok
+D 0xCF8E 0xD100 restos  370 bytes tras el final de la fuente (su 0 de fin esta en 0xCF8D) que nada lee: ningun puntero llega, y medido: con los 370 bytes cambiados por 0x5A, la VRAM sale identica en los 520 cuadros de portada, titulo y menu, y la RAM igual tras las diez cargas (las cinco entradas, con y sin cartucho SCC)
+# --- A MANO: las cargas de los juegos y sus ayudantes (Vol. 1) ---
+C 0xC461 la imagen SCC desde el sector 0x140
+C 0xC464 si hay cartucho de sonido
+C 0xC467 el gancho, sector 0x300
+C 0xC46A a 0xC800
+C 0xC46D la RAM (la ranura de 0xF341)
+C 0xC470 en la pagina 1, 0x4000
+C 0xC475 el destino de las lecturas: 0x8000
+C 0xC478 BDOS 0x1A: fija la direccion de transferencia
+C 0xC47D L = 0 (unidad A)
+C 0xC47F H = 0x20 sectores (16 KB)
+C 0xC481 desde el sector 0x40: la primera mitad del juego
+C 0xC484 BDOS 0x2F: lee sectores
+C 0xC489 la mitad de 0x8000...
+C 0xC48C ...a 0x4000
+C 0xC48F 16 KB
+C 0xC494 y otros 0x20 sectores
+C 0xC498 desde el 0x60: la segunda mitad, que se queda en 0x8000
+C 0xC4A0 espera 256 interrupciones con las interrupciones cerradas
+C 0xC4A3 al juego
+L 0xC55D espera_256  256 llamadas a la interrupcion de la BIOS (0xD7F0), con las interrupciones cerradas
+C 0xC55E B = 0: 256 vueltas
+C 0xC561 la copia de H.TIMI que dejo el cargador
+L 0xC569 lee_gancho  lee el sector DE en 0xC800 (el gancho de interrupcion del juego), como el del Vol. 2
+C 0xC56A destino 0xC800
+C 0xC56D BDOS 0x1A
+C 0xC572 el sector, otra vez en DE
+C 0xC573 H = 1 sector, L = unidad A
+C 0xC576 BDOS 0x2F
+L 0xC57C carga_scc  si hay cartucho de sonido: lee 64 sectores desde DE en dos mitades, los escribe en el cartucho (bancos 0-1 y 2-3) y lo deja como una MegaROM de Konami (bancos 0-3 en 0x5000, 0x7000, 0x9000 y 0xB000), como el del Vol. 2
+C 0xC57C la ranura del cartucho de sonido
+C 0xC57F 0xFF + 1 = 0: no hay
+C 0xC582 el cartucho en la pagina 1, con sus bancos 0 y 1
+C 0xC585 las lecturas a 0x8000
+C 0xC58F 0x20 sectores
+C 0xC597 y de 0x8000 al cartucho, en 0x4000
+C 0xC5A2 ahora sus bancos 2 y 3
+C 0xC5AE los 0x20 sectores siguientes
+C 0xC5BB otra vez a 0x4000 del cartucho
+C 0xC5C6 0x20 en 0xBFFE: el modo del cartucho
+C 0xC5CE y los bancos 0, 1, 2 y 3 en sus registros
+C 0xC5D0 0x5000: banco 0
+C 0xC5D6 0x7000: banco 1
+C 0xC5DC 0x9000: banco 2
+C 0xC5E2 0xB000: banco 3
+L 0xC5E5 escribe_cartucho  escribe E en HL del cartucho de sonido (WRSLT) y deja E + 1
+C 0xC5E6 la ranura del cartucho
+C 0xC5ED el banco siguiente
+L 0xC5EF cartucho_bancos_2_3  el cartucho en la pagina 1 con los bancos 2 y 3 a la vista
+L 0xC5F3 cartucho_bancos_0_1  lo mismo con los bancos 0 y 1
+C 0xC5F4 el primer banco
+C 0xC5F5 el cartucho de sonido...
+C 0xC5F8 ...en la pagina 1
+C 0xC5FD y sus registros de modo y bancos
+C 0xC72A borra sprites y nombres
+C 0xC72D la fuente
+C 0xC730 "SET DISK B" y "PUSH SPACE KEY"
+C 0xC736 0xC3 (`jp`) en H.KEYI: la interrupcion del menu sigue
+C 0xC73B al paso siguiente del menu
+C 0xC73E el 4: espera_disco_b
+C 0xCE34 patrones a cero y los colores de 0 a 15
+C 0xCE37 la fuente comprimida
+C 0xCE3A desde el caracter 0x10
+C 0xCE3D en los tres tercios
+C 0xCE40 y sus colores a 0xF0 (blanco)...
+C 0xCE42 ...desde el color del caracter 0x10
+C 0xCE45 0x158 bytes: 43 caracteres
+L 0xCE4B prepara_vram  borra los patrones 0x2000-0x207F y escribe dieciseis grupos de colores 0, 1, 2... 15 desde 0x0000 (lo mismo que la rutina 0x4782 del Billiards del Vol. 2)
+C 0xCE4B los patrones de los caracteres 0-15
+C 0xCE4E 0x80 bytes
+C 0xCE51 a cero
+C 0xCE55 y los colores desde 0x0000
+C 0xCE58 de 8 en 8
+C 0xCE5B dieciseis grupos
+C 0xCE5E un caracter
+C 0xCE62 del color A
+C 0xCE67 el color siguiente
+C 0xCE69 los dieciseis
+C 0xC4EB la imagen SCC desde el sector 0x180
+C 0xC4EE si hay cartucho de sonido
+C 0xC4F1 el gancho, sector 0x301
+C 0xC4F4 a 0xC800
+C 0xC4F7 la RAM (la ranura de 0xF341)
+C 0xC4FA en la pagina 1, 0x4000
+C 0xC4FF el destino de las lecturas: 0x8000
+C 0xC502 BDOS 0x1A: fija la direccion de transferencia
+C 0xC509 H = 0x20 sectores (16 KB)
+C 0xC50B desde el sector 0x80: el juego
+C 0xC50E BDOS 0x2F: lee sectores
+C 0xC513 de 0x8000...
+C 0xC516 ...a 0x4000
+C 0xC51E espera 256 interrupciones con las interrupciones cerradas
+C 0xC521 al juego
+C 0xC524 la imagen SCC desde el sector 0x1C0
+C 0xC527 si hay cartucho de sonido
+C 0xC52A el gancho, sector 0x302
+C 0xC52D a 0xC800
+C 0xC530 la RAM (la ranura de 0xF341)
+C 0xC533 en la pagina 1, 0x4000
+C 0xC538 el destino de las lecturas: 0x8000
+C 0xC53B BDOS 0x1A: fija la direccion de transferencia
+C 0xC542 H = 0x20 sectores (16 KB)
+C 0xC544 desde el sector 0xA0: el juego
+C 0xC547 BDOS 0x2F: lee sectores
+C 0xC54C de 0x8000...
+C 0xC54F ...a 0x4000
+C 0xC557 espera 256 interrupciones con las interrupciones cerradas
+C 0xC55A al juego
+C 0xC4A6 la imagen SCC desde el sector 0x200
+C 0xC4A9 si hay cartucho de sonido
+C 0xC4AC el gancho, sector 0x303
+C 0xC4AF a 0xC800
+C 0xC4B2 la RAM (la ranura de 0xF341)
+C 0xC4B5 en la pagina 1, 0x4000
+C 0xC4BA el destino de las lecturas: 0x8000
+C 0xC4BD BDOS 0x1A: fija la direccion de transferencia
+C 0xC4C4 H = 0x20 sectores (16 KB)
+C 0xC4C6 desde el sector 0xC0: el juego
+C 0xC4C9 BDOS 0x2F: lee sectores
+C 0xC4CE de 0x8000...
+C 0xC4D1 ...a 0x4000
+C 0xC4DB H = 0x20 sectores (16 KB)
+C 0xC4DD desde el 0xE0: la segunda mitad, que se queda en 0x8000
+C 0xC4E0 BDOS 0x2F: lee sectores
+C 0xC4E5 espera 256 interrupciones con las interrupciones cerradas
+C 0xC4E8 al juego
+# --- A MANO: correcciones (2026-11-27) ---
+L 0xC1F5 portada_acaba  la pantalla del titulo (pinta_pantalla, 0xA000, del modulo de graficos) y al estado 1; la fuente no: solo la pinta disco_b

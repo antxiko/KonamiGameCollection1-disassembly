@@ -1,0 +1,5 @@
+# a mano (las mismas que en el Vol. 2, en sus direcciones de este cargador)
+!tabla 0xC1A0   # call 0xC1A0 = salto por la tabla que sigue al call (indice en A)
+!tabla_n 0xC71D 5   # la tabla de los 5 juegos (indice en 0xD540)
+0xC1AA   # rutina de error de disco del arranque: 0xF323 (DISKVE) -> 0xD553 -> aqui
+0xCDC3   # rutina de error de disco de la lectura del sector 14: 0xF323 -> 0xD551 -> aqui

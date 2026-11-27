@@ -1,0 +1,1370 @@
+# --- HEREDADO (hereda_notas.py) de S0, S2, S4: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x4000 entrada_inicio  tabla de entradas: 0x4000 arranque, 0x4003 orden de sonido, 0x4006 un cuadro, 0x4009 la otra orden (aqui la misma)
+L 0x4003 entrada_suena  -> suena (A = el sonido); la llama el gancho (suena_scc)
+L 0x4006 entrada_cuadro  -> cuadro; la llama el gancho cada cuadro (motor_scc)
+L 0x4009 entrada_suena_2  -> suena, igual que 0x4003
+C 0x400D 0xFF
+C 0x400F en 0xD2A0...
+C 0x4014 ...y 0xD2A1
+C 0x4019 ...a 1
+C 0x401B 14 bytes mas
+C 0x4020 el SCC
+C 0x4023 PSG: tonos y ruidos apagados salvo el tono del canal C (0xBF)
+C 0x4025 registro 7
+C 0x402A los efectos del PSG
+L 0x402A cuadro  un cuadro: los efectos por el PSG; si hay una musica pedida (0xD2BC), la empieza; y la musica por el SCC
+C 0x402D 0xD2BC: hay musica pedida?
+C 0x4031 no
+C 0x4034 se atiende...
+C 0x4035 ...0xD2BC a cero
+C 0x4038 la musica pedida (0xD2BD)
+C 0x403B la empieza
+C 0x403E la musica, un cuadro
+L 0x4041 repite  orden 0xFE: repite el tramo (ix+9 cuenta las vueltas; el byte siguiente, cuantas; detras, la direccion)
+C 0x4042 las dadas
+C 0x4045 una mas
+C 0x4046 ya estan todas
+C 0x4049 con 0: para siempre
+C 0x404D guardada
+C 0x4051 la direccion a la que se vuelve
+C 0x4052 +3
+C 0x4057 +4
+C 0x405C se salta la direccion
+C 0x405E las vueltas a cero
+C 0x4062 y se sigue detras
+C 0x4065 cuenta + 1, para leer ya
+C 0x406A el registro 7 como esta
+L 0x406A mezclador  el bit del canal (C) en el registro 7 del PSG: D = 0 lo enciende (lo pone a 0), D = 1 lo apaga
+C 0x406E C = el registro de tono alto (1, 3, 5)
+C 0x4073 el numero del canal (0, 2, 4)
+C 0x4074 tres mas alla: el bit del ruido
+C 0x4077 D = 1?
+C 0x407A D = 0: el bit a cero
+C 0x407E D = 1: el bit a uno
+L 0x407F pon_mezclador  el registro 7 = A (y su copia en 0xE040)
+C 0x4083 registro 7
+C 0x4088 el registro 7, otra vez
+L 0x4088 efectos  una vez por cuadro: los tres canales de efectos
+C 0x408E C = 1: el tono alto del canal A
+C 0x4090 el canal A
+C 0x4094 los de recambio: B y DE
+C 0x4095 3 canales
+C 0x409B +2: el efecto
+C 0x409E 0: nada
+C 0x40A1 calla
+C 0x40A6 lo hace sonar
+C 0x40A9 el registro del canal siguiente
+C 0x40AC IX + 14
+C 0x40AE los 3
+C 0x40B1 El bit 6 dice que ese canal es el del ruido
+L 0x40B1 canal  un canal: bit 6 del efecto a cero, el tono encendido; luego como canal_sigue
+C 0x40B3 D = 1: apagar (el bit del ruido)
+C 0x40BC bit 7: con caida
+C 0x40C3 la cuenta
+C 0x40C6 aun suena la nota
+C 0x40C7 la posicion
+L 0x40C7 lee_orden  la orden siguiente del canal: 0xFE repite, 0xFF fin, 0x20 envolvente, 0x2x duracion, 0x1x ruido, el resto nota
+C 0x40CD la orden
+C 0x40CE 0xFE: repetir
+C 0x40D5 Con el bit 7 del estado, las ordenes son las de 0x419D
+C 0x40DC el nibble alto
+C 0x40DE 0x2N: N es lo que dura la nota
+C 0x40E3 x
+C 0x40E5 +1
+C 0x40E8 la orden siguiente
+C 0x40EC 0x1x: ruido
+C 0x40F0 x...
+C 0x40F3 ...por 2
+C 0x40F5 registro 6: el periodo del ruido
+C 0x40FA D = 0: el ruido encendido
+C 0x40FC Y el ruido abre su canal
+C 0x4100 la orden siguiente
+C 0x4101 0: silencio
+C 0x4104 volumen y periodo a cero
+C 0x4109 la nota: nibble alto el volumen...
+C 0x410C ...nibble bajo el periodo alto
+C 0x410F y el periodo bajo
+C 0x4117 guarda la posicion
+C 0x411A HL = el periodo
+C 0x411B al PSG
+C 0x411E el volumen...
+C 0x411F el volumen baja a los cuatro bits de abajo
+C 0x4123 H = el volumen
+L 0x4123 GUARDA_LA_DURACION  Deja lo que dura la nota en el contador, y tres mas en la cuenta del apagado
+C 0x416F ...no baja
+C 0x4170 otra menos
+C 0x4173 el volumen
+C 0x4176 uno menos
+C 0x4177 por debajo de 0: nada
+C 0x4178 guardado
+L 0x417B volumen_0  volumen 0
+C 0x417D el canal (1, 3, 5)...
+L 0x417D pon_volumen  el volumen H al canal (registro 8 + el canal)
+C 0x417E ...a 0, 1, 2
+C 0x417F + 8: el registro de volumen
+C 0x4181 el volumen
+L 0x419D orden_caida  las ordenes de los efectos con caida: 0xDx la unidad de duracion, 0xFx el volumen, 0xEx (bit 3) desafina o la octava, y la nota
+C 0x41A0 0xDx: la unidad de duracion
+C 0x41A5 x
+C 0x41A7 +10
+C 0x41AA la orden siguiente
+C 0x41AC 0xFx: el volumen
+C 0x41B2 +6
+C 0x41E0 otra orden
+C 0x41E2 si no, +5: la octava
+C 0x41E7 la nota: nibble bajo, cuantas unidades dura
+C 0x41EA la unidad
+C 0x41ED 0: una
+C 0x41EF por n
+C 0x41F4 +1: la duracion
+C 0x41F8 guarda la posicion
+C 0x41FB nibble alto: la nota (0-11; 12 silencio)
+C 0x4227 12: silencio, volumen 0
+C 0x422B si no, el volumen
+C 0x422E +7: el de ahora
+C 0x4231 la duracion y el volumen al PSG
+L 0x4231 arma_la_nota  
+C 0x4235 el periodo de la nota (0x427B)
+C 0x423E ...a HL
+C 0x4241 la octava
+C 0x4244 0: la mas alta
+C 0x4248 el periodo por 2, una vez por octava
+L 0x4248 baja_una_octava  
+C 0x424B el registro alto
+L 0x424B escribe_el_tono  Escribe HL en el par de registros de tono del canal, el alto primero y el bajo despues.
+C 0x424D el byte alto del tono
+C 0x4250 el registro bajo
+C 0x4253 WRTPSG
+L 0x4256 avanza  guarda HL + 1 como la posicion del canal (+3 y +4)
+C 0x432A menor que el que suena...
+C 0x432B ...no suena
+C 0x432D 2 bytes por canal
+C 0x432E la tabla de los efectos
+C 0x4337 HL = +0 del canal
+C 0x4339 +0: cuenta 1 (empieza ya)
+C 0x433C +1: duracion 1
+C 0x433F +2: el sonido
+C 0x4341 +3 y +4: la direccion de sus ordenes
+C 0x4347 +9...
+C 0x434F ...a cero: las vueltas
+C 0x4359 la entrada siguiente
+C 0x435A los canales del efecto
+C 0x435C el sonido
+C 0x4370 bit 7: musica
+C 0x4372 si no, ya esta
+C 0x4375 el numero de la musica
+C 0x4377 0xD2BD
+C 0x437A 0xD2BC = 1: pedida
+C 0x4383 interrupciones abiertas
+L 0x4385 empieza_musica  A = la musica: copia su cabecera (18 bytes, tabla 0x5568) a 0xD282 y pone en marcha los canales que marca su primer byte (bit 7 el canal 0xD000 ... bit 0 el 0xD1C0)
+C 0x4386 0xD281: la musica
+C 0x4389 el sonido que arranca
+C 0x438A la tabla de las musicas
+C 0x438D 2 bytes por musica
+C 0x4393 la direccion de su cabecera
+C 0x4396 HL = la cabecera
+C 0x4397 a 0xD282
+C 0x439A 18 bytes: los canales, la prioridad y 8 direcciones
+C 0x439F IX = la primera direccion
+C 0x43A3 bit 7: el canal 0xD000
+C 0x43A6 bit 7: el canal 1 (0xD000)
+C 0x43AA la prioridad
+C 0x43AC el canal
+C 0x43AF lo pone en marcha
+C 0x43B2 la direccion siguiente
+C 0x43B6 bit 6: el canal 0xD040
+C 0x43B9 bit 6: el canal 2 (0xD040)
+C 0x43C2 canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x43C9 bit 5: el canal 0xD080
+C 0x43D5 canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x43DC bit 4: el canal 0xD0C0
+C 0x43DF bit 4: el canal 4 (0xD0C0)
+C 0x43E8 canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x43EF bit 3: el canal 0xD100
+C 0x43F2 bit 3: el canal 5 (0xD100)
+C 0x43FB canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x4402 bit 2: el canal 0xD140
+C 0x440E canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x4415 bit 1: el canal 0xD180
+C 0x4421 canal_nuevo: si la prioridad A no es menor que la del canal (HL), el canal toma el sonido: su prioridad, su numero, la partitura de IX y los 60 bytes de arranque de 0x4451
+C 0x4428 bit 0: el canal 0xD1C0
+C 0x4433 la prioridad de ahora
+L 0x4433 pon_canal  el canal HL (+1) con la prioridad A: si la que tiene es mayor, nada; si no, la musica, la prioridad, la direccion (IX) y el resto como en 0x4451
+C 0x4434 DE = el canal + 1
+C 0x4435 +1: la prioridad
+C 0x4436 el byte de antes...
+C 0x4437 la musica...
+C 0x443A ...el numero de sonido
+C 0x443B ...+0
+C 0x443C el canal + 2
+C 0x443E +2 y +3: la direccion de sus notas
+C 0x4443 alto
+C 0x4448 el resto del canal...
+C 0x444B ...60 bytes
+C 0x448D 0xD280: como va la musica
+C 0x4490 bit 1: solo un canal
+C 0x4495 en pausa...
+C 0x4498 bit 0...
+C 0x449A ...0x4C4E
+C 0x449D el canal 1...
+C 0x449F guarda el bit del canal que se esta tocando
+C 0x44A2 ...0xD000
+C 0x44A6 (los tres primeros no hacen nada: 0x4509 es un ret)
+C 0x44A9 el canal 2: 0xD040
+C 0x44AB guarda el bit del canal que se esta tocando
+C 0x44B2 canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44B5 el canal 4: 0xD080
+C 0x44B7 guarda el bit del canal que se esta tocando
+C 0x44BE canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44C1 el canal 8: 0xD0C0, el primero del SCC
+C 0x44C3 guarda el bit del canal que se esta tocando
+C 0x44CA un cuadro del canal
+C 0x44CD 0x10: 0xD100
+C 0x44CF guarda el bit del canal que se esta tocando
+C 0x44D6 canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44D9 0x20: 0xD140
+C 0x44DB guarda el bit del canal que se esta tocando
+C 0x44E2 canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44E5 0x40: 0xD180
+C 0x44E7 guarda el bit del canal que se esta tocando
+C 0x44EE canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44F1 0x80: 0xD1C0
+C 0x44F3 guarda el bit del canal que se esta tocando
+C 0x44FA canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x44FD todo al SCC
+C 0x4501 lee el sonido del canal (0: callado; 0x443B)
+L 0x4501 canal_musica  si el canal tiene musica (+0), un cuadro suyo
+C 0x4504 0: parado
+L 0x4509 canal_nada  `ret`: los canales 0xD000, 0xD040 y 0xD080 no suenan en esta imagen
+C 0x450A el canal 8
+L 0x450A solo_un_canal  0xD280 con el bit 1: solo el canal 0xD0C0, el registro de canales del SCC a 0xBF y la salida
+C 0x450C guarda el bit del canal que se esta tocando
+C 0x4513 canal_del_cuadro: si el canal suena, un paso (0x4522)
+C 0x4516 0xBF
+C 0x4518 a 0xD298
+C 0x451B sin_envolvente_psg: 0xD29C = 0 y el canal sin envolvente
+C 0x451E todo al SCC
+C 0x4522 la cuenta
+L 0x4522 cuadro_canal  la cuenta de la nota (+4); al acabar, lee las ordenes desde +2/+3
+C 0x4525 aun suena: los efectos de la nota
+C 0x4528 la posicion
+C 0x452B lee por donde va la partitura (alto)
+C 0x452E el byte de la partitura
+L 0x452E lee_musica  0xFF fin, 0xD0-0xFE una orden (tablas 0x4D20 y 0x4FEA); si no, la nota segun el modo (+9: bit 0 normal, bit 1, bits 2-4)
+C 0x452F 0xFF: fin
+C 0x4531 calla_canal: calla el canal IX
+C 0x4534 0xD0 en adelante: orden
+C 0x453B la siguiente
+C 0x453F +9 bit 0
+C 0x4543 bit 0: el PSG con la nota en la cifra alta
+C 0x4546 +9 bit 1
+C 0x454A nota_scc: la nota del SCC segun IX+0D: 0 un silencio, 1 solo el volumen, 2 nota y volumen, 3 nota sola
+C 0x454D +9 bits 2-4
+C 0x4552 nota_bateria: la bateria: su guion segun la octava (0x4677) y su primera nota
+C 0x4555 ninguno: no lee
+C 0x4556 la cifra baja: la duracion
+L 0x4556 nota  nibble bajo: la duracion en unidades (+0x14); nibble alto: la nota (0-11), o 12 en adelante silencio
+C 0x455A la unidad
+C 0x455D 0: una
+C 0x455F duracion x tempo, con el acarreo al byte alto
+C 0x4560 por n
+C 0x4563 +4: la cuenta
+C 0x4566 la cifra alta: la nota
+C 0x4567 la nota...
+C 0x456D guarda la posicion
+C 0x4570 +9 bit 7: solo la duracion
+C 0x4574 con el bit 7 (una lista) no hay periodo
+C 0x4575 12 en adelante: silencio
+C 0x4579 el periodo de la nota (0x45BA)
+C 0x457C la nota en la tabla
+C 0x4580 a HL
+C 0x4581 HL = el periodo de la octava mas alta
+C 0x4583 +0x16: la octava
+C 0x4586 la octava 0: tal cual
+C 0x4587 0: la mas alta
+C 0x458A por 2, una vez por octava
+C 0x458D +0x10 y +0x11: el periodo
+C 0x4590 guarda el divisor de la nota (alto)
+C 0x4593 +0x15: el volumen
+C 0x4596 0xD280 bits 0 y 4...
+C 0x459B ...0x4CAE lo cambia
+C 0x459E +0x12: el volumen de la nota
+C 0x45A1 +0x0D: los bits 0-3 a cero...
+C 0x45A6 guarda las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x45A9 ...y el bit 1: nota
+C 0x45AD la nota empieza
+C 0x45B1 lee las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+L 0x45B1 silencio  +0x0D: los bits 0-3 a cero
+C 0x45B6 guarda las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x45C7 el SCC: IX+0D & 3
+L 0x45C7 nota_modo_1  +9 bit 1: segun +0x0D bits 0-1 (0 solo la duracion; 1 volumen en el nibble bajo; 2-3 con periodo de 12 bits, o solo el bajo, o volumen y periodo alto, segun +0x0E bits 5-6)
+C 0x45CA +0x0D bits 0-1
+C 0x45CC 0: solo la duracion
+C 0x45CE 1: volumen
+C 0x45D2 el byte de la nota
+C 0x45D3 +0x0E bit 6: el byte es el periodo bajo
+C 0x45D9 +0x0E bit 5: volumen y periodo alto
+C 0x45DF nibble alto: el volumen; bajo: el periodo alto
+C 0x45E2 ...la baja el periodo alto
+C 0x45E4 el periodo bajo
+C 0x45E5 y el byte siguiente, el bajo
+C 0x45E6 +0x10
+C 0x45E9 +0x11
+C 0x45EC el volumen...
+C 0x45F1 ...a B
+C 0x45F4 +0x10
+C 0x45F9 el volumen...
+C 0x4600 el periodo alto...
+C 0x4603 ...+0x11
+C 0x4608 el volumen, nibble bajo
+C 0x460C el canal de turno
+C 0x460F los del PSG (1, 2, 4)...
+C 0x4613 ...con +0x0D bit 2...
+C 0x4619 ...volumen 16 (envolvente)
+C 0x461B + 2
+C 0x461D +0x12: el volumen de la nota
+C 0x4620 el volumen
+C 0x4623 0xD280 bits 0 y 4...
+C 0x4628 ...0x4CAE lo cambia
+C 0x462B guarda el volumen de la nota
+C 0x462E la nota empieza
+C 0x4631 +9 bit 7: solo la duracion
+C 0x4636 guarda la posicion
+C 0x4639 +0x13: la duracion...
+C 0x463C ...a la cuenta
+C 0x4640 +9 bit 7: solo la duracion
+L 0x4640 nota_bateria  +9 bits 2-4: la nota elige una secuencia de la tabla de 0x4677; se lee como musica (+9 bit 1) y se vuelve detras (+0x17/+0x18)
+C 0x4644 la duracion y la nota
+C 0x4647 B = la nota
+C 0x4648 HL = la tabla
+C 0x464B 2 bytes por nota
+C 0x4651 la direccion de su secuencia
+C 0x4654 HL = el guion
+C 0x4655 su primer byte
+C 0x4656 +9 bit 1: se lee como musica
+C 0x465A la lee
+C 0x465D fuera el bit 1...
+C 0x4661 ...y el 7
+C 0x4665 la duracion...
+C 0x4668 ...+0x19
+C 0x466B por donde va el guion
+C 0x466C +0x17/+0x18: donde se sigue
+C 0x466F guarda por donde va el guion de bateria (alto)
+C 0x4672 +0x0E bit 0: dentro de una secuencia
+C 0x4677 +9 bit 2
+L 0x4677 tabla_bateria  HL = la tabla de secuencias: por +9 (bit 2, 3 o 4) y +0x29 (0 o 1)
+C 0x467E +9 bit 3
+C 0x4685 +9 bit 4
+C 0x468C +0x29
+C 0x468F la octava 0
+C 0x4694 la 1
+L 0x4699 tabla_b2_0  0x55FC
+L 0x469D tabla_b2_1  0x56E3
+C 0x46A1 lee la octava, para elegir el guion de bateria
+L 0x46A1 tabla_b3  +9 bit 3, por +0x29
+C 0x46A4 la octava 0
+C 0x46A9 la 1
+L 0x46AE tabla_b3_0  0x57D1
+L 0x46B2 tabla_b3_1  0x57EA
+C 0x46B6 lee la octava, para elegir el guion de bateria
+L 0x46B6 tabla_b4  +9 bit 4, por +0x29
+C 0x46B9 la octava 0
+C 0x46BE la 1
+L 0x46C3 tabla_b4_0  0x5803
+L 0x46C7 tabla_b4_1  0x5803 (la misma)
+L 0x46CB avanza_m  guarda HL + 1 como la posicion (+2 y +3)
+C 0x46CC guarda por donde va la partitura (bajo)
+C 0x46CF guarda por donde va la partitura (alto)
+C 0x46D3 la forma de onda
+L 0x46D3 empieza_nota  pone a cero los efectos de la nota (+0x1D, +0x1E, +0x1F, +0x20, +0x31, +0x33 y varios bits de +0x0E, +0x0F, +0x30, +0x3C) y el volumen (+0x0C)
+C 0x46D6 +0x0E bit 4 fuera
+C 0x46DA +0x3C bit 4...
+C 0x46E1 ...pasa a bit 6
+C 0x46E5 +0x3C bit 5 fuera
+C 0x46E9 +0x0F: fuera los bits 3 y 5
+C 0x46EE guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x46F1 A = 0
+C 0x46F2 +0x1D
+C 0x46F5 +0x1E
+C 0x46F8 +0x31
+C 0x46FB +0x33
+C 0x46FE +0x30 bit 6
+C 0x4702 +0x30 bit 7
+C 0x4706 +0x0D bit 7
+C 0x470A +0x30 bit 5
+C 0x470E +0x30 bit 3
+C 0x4712 +0x1F
+C 0x4715 +0x20
+C 0x4718 +0x0F bit 2
+C 0x471C el volumen de la nota
+C 0x471F +0x0E bit 7: menos +0x15
+C 0x4729 si sale negativo, 0
+C 0x472C +0x0C: el volumen
+C 0x472F +0x30 bit 1
+C 0x4733 el canal de turno
+C 0x4736 los del PSG...
+C 0x473A ...con envolvente: ya esta
+C 0x473E ...no
+C 0x473F +0x30 bit 0
+C 0x4745 fuera +0x30 bits 2 y 1...
+C 0x4749 pone a cero el bit 1 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+C 0x474D ...y +0x0F bit 2
+C 0x4752 +0x0F bit 1
+C 0x4757 +0x25...
+C 0x475A ...al volumen
+C 0x475D +0x0F bit 2 fuera
+L 0x4762 cero  A = 0
+C 0x4764 +0x0E bit 0: secuencia
+L 0x4764 efectos_nota  mientras suena la nota, cada cuadro: dentro de una secuencia, su paso; si no, segun los bits: +0x3C bit 4 deslizamiento, +0x0E bit 2 vibrato, +0x0F bit 0 y bit 6 el volumen, +0x0D bit 6 0x4AF1
+C 0x4768 golpe_de_bateria: la bateria: al acabar la cuenta del golpe, el siguiente del guion
+C 0x476B +0x3C bit 4
+C 0x476F deslizamiento
+C 0x4772 +0x0E bit 2
+C 0x4776 vibrato
+C 0x4779 +0x0F bit 0
+C 0x477D volumen (envolvente)
+C 0x4780 +0x0F bit 6
+C 0x4784 volumen (la otra envolvente)
+C 0x4787 +0x0D bit 6
+C 0x478F la cuenta
+L 0x478F paso_secuencia  la cuenta de la secuencia (+0x19); al acabar, la nota siguiente de la secuencia (+0x17/+0x18); con 0xFF, fin
+C 0x4792 aun no
+C 0x4793 la posicion en la secuencia
+C 0x4796 lee por donde va el guion de bateria (alto)
+C 0x4799 el byte
+C 0x479A 0xFF: fin
+C 0x479E +9 bit 7: solo la duracion
+C 0x47A2 la nota siguiente
+C 0x47A6 +0x0E bit 0 fuera
+L 0x47A6 fin_secuencia  fuera de la secuencia: volumen 0 y +0x0D bits 0-3 a cero
+C 0x47AA volumen y modo a 0
+C 0x47AB volumen 0
+C 0x47AE +0x0D bits 0-3...
+C 0x47B3 ...a cero
+C 0x47B7 el periodo
+L 0x47B7 periodo_actual  +0x0A/+0x0B = el periodo (+0x10/+0x11), mas +0x26 si +0x0E bit 1
+C 0x47BA lee el divisor de la nota (alto)
+C 0x47BD +0x0E bit 1: desplazado
+C 0x47C3 + 0x26
+C 0x47CB al de ahora
+C 0x47CE guarda el periodo (alto)
+C 0x47D2 un cuadro mas
+L 0x47D2 vibrato  +0x1E cuenta cuadros: la primera vez espera +0x1A (si +0x0E bit 3), luego cada +0x1B cuadros suma y resta por turnos +0x1C al periodo de ahora
+C 0x47D5 lee la cuenta del vibrato
+C 0x47D8 +0x0E
+C 0x47DB bit 4: ya paso la espera
+C 0x47DF bit 3: con espera
+C 0x47E3 la espera
+C 0x47E7 a cero
+C 0x47EB espera pasada
+C 0x47F1 cada +0x1B cuadros
+C 0x47F5 el periodo de ahora
+C 0x47F8 lee el periodo (alto)
+C 0x47FB cuanto
+C 0x47FE +0x1D: arriba o abajo, por turnos
+C 0x4801 el vibrato va y viene
+C 0x4802 guarda hacia donde va el vibrato
+C 0x4806 sube o baja el periodo
+C 0x4809 suma
+C 0x4810 resta
+C 0x4815 guardado
+C 0x4818 guarda el periodo (alto)
+C 0x481B la cuenta a cero
+C 0x4820 el canal de turno
+L 0x4820 envolvente  el volumen de ahora (+0x0C) por la envolvente; los canales del PSG con envolvente del PSG no
+C 0x4823 los del PSG...
+C 0x4827 ...con envolvente
+C 0x482B los del PSG, si no llevan envolvente
+C 0x482C la envolvente
+C 0x482F el volumen nuevo
+C 0x4833 el volumen de ahora
+L 0x4833 paso_envolvente  E = el volumen; +0x1F cuenta los cuadros de la fase; las fases por +0x0F (bits 2, 3, 4, 5) y +0x30 (bits 1, 2)
+C 0x4836 un cuadro mas
+C 0x4839 B = los de la fase
+C 0x483C +0x24: cuando se suelta
+C 0x483F comparado con lo que queda de nota
+C 0x4842 a la fase final
+C 0x4845 +0x0F bit 5: fase final
+C 0x484C +0x0F bit 3
+C 0x4852 +0x0F bit 2
+C 0x4858 +0x30 bit 1: subida
+C 0x485E +0x30 bit 2
+C 0x4864 baja +0x35...
+C 0x4868 ...del volumen
+C 0x486A no por debajo de +0x34
+C 0x4873 el minimo
+C 0x4876 E = el volumen
+C 0x4877 a los +0x25 cuadros...
+C 0x487C ...+0x30 bit 2
+C 0x4881 el volumen de la nota
+L 0x4881 sube_a  sube de uno en uno hasta +0x12 - +0x36; luego +0x0F bit 2
+C 0x4884 menos +0x36
+C 0x4888 uno mas
+C 0x4889 sube uno
+C 0x488B llego?
+C 0x488C aun no ha llegado
+C 0x488D si: la fase siguiente
+C 0x4891 la cuenta a cero
+C 0x4895 el tope
+C 0x4897 el ataque: sube 1...
+L 0x4897 sube  sube de uno en uno hasta +0x12; luego +0x0F bit 2
+C 0x4898 uno mas
+C 0x489A llego?
+C 0x489E si: la fase siguiente
+C 0x48A2 el tope
+C 0x48A5 la cuenta a cero
+C 0x48AA baja 1...
+L 0x48AA baja  baja de uno en uno sin pasar de +0x34; a los +0x21 cuadros, +0x0F bit 3
+C 0x48AB uno menos
+C 0x48AC por debajo de 0...
+C 0x48AF ...o de +0x34...
+C 0x48B5 bien
+C 0x48B8 ...el minimo
+C 0x48BC los cuadros de la fase
+C 0x48BD +0x21
+C 0x48C1 la cuenta a cero
+C 0x48C5 la fase siguiente
+C 0x48CA +0x0F bit 4: otra forma
+L 0x48CA sostiene  cada +0x22 cuadros uno menos (sin pasar de +0x34), +0x23 veces; luego +0x0F bit 5
+C 0x48D1 cada +0x22 cuadros
+C 0x48D6 ...baja 1
+C 0x48D7 uno menos
+C 0x48E0 E = el volumen
+C 0x48E1 una vez mas
+C 0x48E4 lee la segunda cuenta de la envolvente
+C 0x48E7 +0x23 veces
+C 0x48EA la cuenta a cero
+C 0x48EF a la fase final
+C 0x48F4 el minimo
+C 0x48F9 de golpe: el volumen menos IX+22, sin pasar de IX+34; a los IX+23 cuadros, la caida final
+L 0x48F9 sostiene_2  baja +0x22 cada cuadro (sin pasar de +0x34); a los +0x23 cuadros, la fase final
+C 0x48FC D = lo que baja
+C 0x48FD menos +0x22
+C 0x48FE el volumen menos D, sin pasar del minimo
+C 0x4908 el minimo
+C 0x490B E = el volumen
+C 0x490C a los +0x23 cuadros...
+C 0x4911 ...la fase final
+C 0x4916 la caida: cuando la nota llega a IX+24...
+L 0x4916 suelta  fase final: cuando lo que queda de nota es +0x24 o menos, baja de uno en uno (sin pasar de +0x34)
+C 0x4919 lo que queda de nota
+C 0x491C aun no
+C 0x491F baja uno, sin pasar del minimo
+C 0x4920 uno menos
+C 0x4924 sin pasar de +0x34
+C 0x492B el minimo
+C 0x4930 pone a uno el bit 5 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+L 0x4930 a_suelta  +0x0F bit 5: la fase final
+C 0x4935 +0x3C bit 6: en marcha
+L 0x4935 deslizamiento  +0x3C bit 6: el periodo va hacia el de la nota en +0x3A pasos de +0x39 (bit 7 hacia abajo, bit 5 ya empezado)
+C 0x493A bit 7: hacia abajo
+C 0x4941 bit 5: ya empezado
+C 0x4948 el periodo de la nota
+C 0x494B lee el divisor de la nota (alto)
+C 0x494E +0x3A pasos
+C 0x4951 el periodo mas el paso, B veces
+C 0x4953 de +0x39
+C 0x4956 suma...
+C 0x4957 si da la vuelta, se deshace
+C 0x495A ...no
+C 0x495C los pasos
+C 0x4961 el de ahora...
+C 0x4964 lee el periodo (alto)
+C 0x4967 ...menos el paso
+C 0x496A el periodo menos el paso
+C 0x496B sin pasar de 0...
+C 0x496E sin bajar de 1
+C 0x4972 ...1
+C 0x4978 guardado
+C 0x497B guarda el periodo (alto)
+C 0x497E un paso menos
+C 0x4981 lee la cuenta del deslizamiento
+C 0x4985 aun quedan
+C 0x4986 acabado
+C 0x4989 bit 7: al reves, desde el divisor - IX+39 x IX+3A y subiendo IX+39 cada cuadro
+L 0x4989 desliza_abajo  como deslizamiento, al reves
+C 0x4990 el periodo de la nota
+C 0x4993 lee el divisor de la nota (alto)
+C 0x4996 +0x3A pasos
+C 0x4999 el periodo menos el paso, B veces
+C 0x499E resta...
+C 0x49A0 ...sin pasar de 0
+C 0x49A4 los pasos
+C 0x49A6 el de ahora
+L 0x49A6 desliza_empieza  el periodo de salida; +0x3C bit 5
+C 0x49A9 guarda el periodo (alto)
+C 0x49AC empezado
+C 0x49B1 el de ahora
+L 0x49B1 desliza_paso  un paso hacia arriba
+C 0x49B4 lee el periodo (alto)
+C 0x49B9 + el paso
+C 0x49BD guardado
+C 0x49C0 guarda el periodo (alto)
+C 0x49C3 un paso menos
+C 0x49C6 lee la cuenta del deslizamiento
+C 0x49CA aun quedan
+C 0x49CB parado
+L 0x49CB desliza_fin  fuera +0x3C bit 6, el periodo de la nota y los pasos otra vez de +0x3B
+C 0x49CF el periodo de la nota...
+C 0x49D2 lee el divisor de la nota (alto)
+C 0x49D5 ...el de ahora
+C 0x49D8 guarda el periodo (alto)
+C 0x49DB +0x3B...
+C 0x49DE ...los pasos
+C 0x49E2 el canal de turno
+L 0x49E2 envolvente_2  como envolvente, con paso_envolvente_2
+C 0x49E5 los del PSG...
+C 0x49E9 ...con envolvente
+C 0x49EE sube (0x4897) y baja (0x48AA) como la primera; despues, con decimales
+C 0x49F1 el volumen nuevo
+C 0x49F5 el volumen de ahora
+L 0x49F5 paso_envolvente_2  +0x0F bit 3 sostiene; bit 2 baja; si no, sube
+C 0x49F8 un cuadro mas
+C 0x49FB lee la cuenta de la envolvente
+C 0x49FE +0x0F bit 3
+C 0x4A04 +0x0F bit 2
+C 0x4A0B si no, sube
+C 0x4A0E +0x30 bit 3: acabada
+C 0x4A13 +0x0F bit 5: sube
+C 0x4A1A el paso
+L 0x4A1A baja_fino  baja con fraccion (+0x37, 4 bits de fraccion) +0x23 cada cuadro, desde el volumen menos +0x38, sin pasar de +0x34; a los +0x22 cuadros sube
+C 0x4A1D D = el sosten
+C 0x4A1E +0x30 bit 5: ya empezado
+C 0x4A22 la fraccion de ahora
+C 0x4A27 empieza
+C 0x4A2B el volumen menos +0x38...
+C 0x4A2C el volumen menos ix+0x38, sin pasar del minimo
+C 0x4A2F ...sin pasar de +0x34...
+C 0x4A36 ...el minimo
+C 0x4A39 +0x20: hasta donde sube luego
+C 0x4A3C el volumen con su fraccion (x 16)
+C 0x4A41 menos el paso
+C 0x4A42 por debajo de 0
+C 0x4A45 la fraccion nueva
+C 0x4A48 el volumen entero
+C 0x4A4C la parte entera, contra el minimo
+C 0x4A4E por debajo de +0x34
+C 0x4A54 redondea...
+C 0x4A5B ...media unidad arriba
+C 0x4A61 E = el volumen
+C 0x4A63 el volumen
+C 0x4A64 llego al minimo
+C 0x4A69 pone a uno el bit 4 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+L 0x4A69 en_minimo  +0x30 bit 4
+C 0x4A6D los cuadros
+L 0x4A6D fin_bajada  a los +0x22 cuadros: a subir (+0x0F bit 5), cuenta a cero
+C 0x4A72 a subir
+C 0x4A76 de nuevas
+C 0x4A7A la cuenta a cero
+C 0x4A7F el minimo...
+L 0x4A7F bajada_minimo  el minimo, con su fraccion
+C 0x4A82 el minimo con fraccion
+C 0x4A86 ...x 16
+C 0x4A8F el paso
+L 0x4A8F sube_fino  sube con fraccion +0x24 cada cuadro hasta +0x20 (si +0x30 bit 4) o 15; a los +0x22 cuadros, a bajar
+C 0x4A92 D = el paso del final
+C 0x4A93 ya empezado
+C 0x4A97 la fraccion de ahora
+C 0x4A9C empieza
+C 0x4AA0 el volumen
+C 0x4AA1 +0x30 bit 4: con tope +0x20
+C 0x4AA7 ya esta arriba
+C 0x4AAC x 16
+C 0x4AB0 mas el paso
+C 0x4AB1 la fraccion nueva
+C 0x4AB4 se pasa de 15
+C 0x4AB7 redondea
+C 0x4ABF el volumen entero
+C 0x4AC5 E = el volumen
+L 0x4AC5 pon_subida  E = el volumen; con tope +0x20 o a los +0x22 cuadros, a bajar
+C 0x4AC6 con tope?
+C 0x4ACC llego al tope
+C 0x4AD1 los cuadros
+C 0x4AD6 pone a cero el bit 5 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+L 0x4AD6 a_bajar  +0x0F bit 5 y +0x30 bit 5 fuera, la cuenta a cero
+C 0x4ADA pone a cero el bit 5 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+C 0x4ADE la cuenta de la envolvente = 0x00
+C 0x4AE3 el volumen con decimales de la segunda envolvente = 0xF0
+L 0x4AE3 tope_15  volumen 15
+C 0x4AEB pone a uno el bit 3 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+L 0x4AEB arriba  +0x30 bit 3: acabada
+C 0x4AF1 +0x30 bit 7: acabado
+L 0x4AF1 cambia_onda  +0x0D bit 6: cambia la forma de onda (+0x27/+0x28) segun +0x0D bits 4-5, con la cuenta +0x31 (paso +0x32 en +0x33)
+C 0x4AF6 +0x0D bit 7: ya empezado
+C 0x4AFC empieza: +0x33 = 0x10
+C 0x4B00 +0x30 bit 6 fuera
+C 0x4B04 empezado
+C 0x4B08 +0x0D bits 4-5: la forma
+C 0x4B0B los bits 4 y 5 de ix+0x0D
+C 0x4B0D 0: tabla 0x4B94 hasta la 14
+C 0x4B11 0x10: tabla 0x4B94 hasta la 8
+C 0x4B15 0x20: tabla 0x4BB3 hasta la 8
+C 0x4B17 0x30: el paso
+C 0x4B1A la fraccion
+C 0x4B1D mas el paso
+C 0x4B20 se paso: +0x30 bit 6
+C 0x4B24 guardada
+C 0x4B27 la parte entera...
+C 0x4B2D se paso?
+C 0x4B33 +0x31 bit 4
+C 0x4B39 sin pasarse
+C 0x4B41 16 mas
+C 0x4B43 guarda por donde va la onda que cambia (0-0x1F)
+L 0x4B43 pon_cuenta_onda  +0x31 = A, sin pasar de 0x1F
+C 0x4B46 menos de 0x20: vale
+C 0x4B49 si no, los 5 bits
+C 0x4B4B guarda por donde va la onda que cambia (0-0x1F)
+L 0x4B54 onda_de_tabla  DE = 0x4B94; con la cuenta en la ultima, a cero
+C 0x4B57 no es la ultima
+C 0x4B59 vuelta a la 0
+C 0x4B5F la cuenta
+L 0x4B5F onda_14  +0x0D bits 4-5 = 0: tabla 0x4B94, 14 pasos
+C 0x4B62 la 14?
+L 0x4B66 onda_b07  tabla 0x4BB3, 8 pasos
+L 0x4B6B onda_ae8  tabla 0x4B94, 8 pasos
+L 0x4B6E onda_8  la cuenta; en la 8, acabado
+C 0x4B71 la 8: acabado
+C 0x4B75 tabla + la cuenta
+L 0x4B75 lee_onda  la cuenta elige un numero de la tabla, y ese numero una direccion de forma de onda (0x4B94 + 2n) a +0x27/+0x28
+C 0x4B7A el numero...
+C 0x4B7B ...x 2
+C 0x4B81 la direccion de la forma de onda
+C 0x4B82 +0x27
+C 0x4B87 +0x28
+C 0x4B8A +0x30 a cero
+L 0x4B8F onda_acabada  +0x30 bit 7
+C 0x4C4E 0xD294: cada cuantos cuadros
+C 0x4C51 B = cuadros por paso
+C 0x4C55 C = pasos
+C 0x4C56 la cuenta de cuadros
+C 0x4C59 uno mas
+C 0x4C5B aun no
+C 0x4C5C aun no
+C 0x4C5D a cero
+C 0x4C5F la cuenta de veces: 0xD297
+C 0x4C62 todos: se acaba
+C 0x4C63 aun no
+C 0x4C64 acabado
+C 0x4C69 las dos cuentas a cero
+C 0x4C6A apunta a la cuenta del fundido (y 0xD297, los pasos dados)
+C 0x4C70 la musica del canal 0xD040...
+C 0x4C74 ...y la del 0xD080
+C 0x4C78 distintas: no se paran esos dos
+C 0x4C7A para el 0xD080...
+C 0x4C7E acaba el canal: todo a 0
+C 0x4C81 ...y el 0xD0C0
+C 0x4C85 acaba el canal: todo a 0
+C 0x4C88 0x40 bytes por canal
+C 0x4C8B para el 0xD000...
+C 0x4C8F acaba el canal: todo a 0
+C 0x4C92 ...el 0xD040
+C 0x4C94 acaba el canal: todo a 0
+C 0x4C97 el 0xD100...
+C 0x4C9B acaba el canal: todo a 0
+C 0x4C9E ...0xD140...
+C 0x4CA0 acaba el canal: todo a 0
+C 0x4CA3 ...0xD180...
+C 0x4CA5 acaba el canal: todo a 0
+C 0x4CA8 ...y 0xD1C0
+C 0x4CAA acaba el canal: todo a 0
+C 0x4CAE si los canales 0xD040 y 0xD080 llevan la misma musica...
+L 0x4CAE baja_por_fundido  E = el volumen menos 0xD297 (el fundido), o 0
+C 0x4CB5 ...distinto del del 3...
+C 0x4CB8 ...o el de turno no es el 4 ni el 8: nada
+C 0x4CBB ...los efectos (canales 3 y 4) no bajan con el fundido
+C 0x4CBE +0x0D bit 2: callado
+C 0x4CC2 con envolvente, el volumen a 0
+C 0x4CC4 la cuenta del fundido
+C 0x4CC8 el volumen menos la cuenta
+C 0x4CCC negativo: 0
+L 0x4CCF callado  E = 0
+C 0x4CD2 acaba el canal: todo a 0
+L 0x4CD2 para_canal  el canal a cero (+0, +1, +5, +6, +0x0A-+0x0F); en los del PSG, los bits de 0xD29C
+C 0x4CD3 +0: sin musica
+C 0x4CD6 +1: sin prioridad
+C 0x4CDF guarda el periodo (bajo)
+C 0x4CE2 guarda el periodo (alto)
+C 0x4CE5 guarda el volumen de ahora
+C 0x4CEB guarda las banderas de los efectos del canal
+C 0x4CEE guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4CF1 el canal de turno
+C 0x4CF4 los del SCC: ya esta
+C 0x4CF7 el canal 1
+C 0x4CF9 0xD29C: el ruido
+C 0x4CFE fuera el bit 1
+C 0x4D00 bit 3...
+C 0x4D03 ...pasa a bit 2
+L 0x4D08 para_canal_2  0xD29C bit 3 fuera
+C 0x4D0B menos de 0xE0
+L 0x4D0B orden  0xD0-0xDF a la tabla corta (0x4FDA); 0xE0-0xFE, la tabla 0x4D20 por los 5 bits bajos
+C 0x4D10 los 5 bits
+C 0x4D12 la partitura se guarda en la pila
+C 0x4D13 la tabla de ordenes
+C 0x4D16 2 bytes por orden
+C 0x4D1B la direccion
+C 0x4D1E a la orden, con el puntero de la partitura en la pila
+C 0x4D1F salta alli (el destino saca HL de la pila)
+L 0x4D5E orden_E0_E2  0xE0, 0xE2: tono y ruido (IX+0D bits 0-1) y la duracion fija (IX+13)
+C 0x4D5F pone a cero el bit 7 de las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4D63 la clase: bits 0-1
+C 0x4D66 guarda las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4D6A la duracion fija
+C 0x4D6F con clase 0, la duracion es de la nota
+C 0x4D74 HL en la orden
+L 0x4D74 orden_E1_E3  0xE1, 0xE3: lo mismo, con el ruido del canal en 0xD29C
+C 0x4D75 lee el bit del canal que se esta tocando
+C 0x4D7A lee que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4D7F el ruido de los efectos
+C 0x4D83 guarda que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4D88 el ruido de la musica
+C 0x4D8C guarda que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4D91 el periodo del ruido
+L 0x4D91 orden_E4  0xE4: el periodo del ruido (0xD29A en el canal 3, 0xD29B en los demas)
+C 0x4D94 5 bits
+C 0x4D97 lee el bit del canal que se esta tocando
+C 0x4D9F ...a 0xD29A, con el bit 0 de 0xD29C y sin el 1
+C 0x4DA2 lee que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4DA5 se manda
+C 0x4DA9 guarda que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4DAD en los demas, a 0xD29B...
+C 0x4DB0 ...con el bit 2 de 0xD29C y sin el 3
+C 0x4DB7 guarda que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+L 0x4DBB orden_E5  0xE5: la envolvente del PSG: la forma (0xD29D) y su periodo (0xD29F y 0xD29E)
+C 0x4DBC el byte siguiente
+C 0x4DBD pone a cero el bit 3 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4DC2 guarda la forma de la envolvente del PSG (registro 13)
+C 0x4DC5 apunta a que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4DC8 se manda la forma
+L 0x4DCF orden_E6  0xE6: el periodo de la envolvente del PSG, dos bytes: el alto (0xD29F, se manda con 0xD29C bit 6) y sigue como la 0xE7 con el bajo
+C 0x4DD0 un byte del periodo de la envolvente (0xD29F)...
+C 0x4DD1 el byte siguiente
+C 0x4DD2 guarda el periodo de la envolvente del PSG, alto (registro 12)
+C 0x4DD5 ...con el bit 6 de 0xD29C
+C 0x4DD8 se manda el periodo alto
+C 0x4DDC y el otro (0x4DE0)
+L 0x4DDF orden_E7  0xE7: el periodo bajo de la envolvente del PSG (0xD29E, se manda con 0xD29C bit 7) y el canal con envolvente (IX+0D bit 2)
+C 0x4DE1 el byte siguiente
+C 0x4DE2 guarda el periodo de la envolvente del PSG, bajo (registro 11)
+C 0x4DE5 apunta a que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4DE8 se manda el periodo bajo
+C 0x4DEC pone a uno el bit 2 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+L 0x4DF1 orden_E8  0xE8: sin ruido ni envolvente del PSG
+C 0x4DF2 apunta a que hay que mandar al PSG: bits 0-3 el ruido, 5-7 la envolvente
+C 0x4DF9 IX+0D bits 2-3 a cero
+L 0x4E02 orden_E9  0xE9: la unidad de duracion
+C 0x4E03 el tempo
+L 0x4E09 orden_EA  0xEA: el volumen (cifra baja) y lo que queda por debajo (cifra alta, IX+36)
+C 0x4E0B el nibble alto: con el, ataque
+C 0x4E14 lo que sube en el ataque
+C 0x4E17 pone a uno el bit 0 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+C 0x4E1D pone a cero el bit 0 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+C 0x4E21 el nibble bajo: el volumen
+L 0x4E28 orden_EB  0xEB: la primera envolvente: ataque, paso, cuanto baja y la caida final
+C 0x4E29 el byte siguiente
+C 0x4E2A lee las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E2F guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E32 el ataque, nibble alto
+C 0x4E39 8 o mas: subiendo
+C 0x4E3E pone a uno el bit 2 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E42 los 3 bits + 1
+C 0x4E45 mira el bit 2 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E4C pone a uno el bit 1 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E53 la caida, nibble bajo
+C 0x4E5B pone a uno el bit 4 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E5F los 3 bits + 1
+C 0x4E66 el sosten y el final
+C 0x4E76 pone a uno el bit 0 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+L 0x4E7B orden_EC  0xEC: sin envolvente
+C 0x4E7C lee las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4E81 guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+L 0x4E85 orden_ED  0xED: el volumen de arranque (cifra baja) y cuanto baja (alta, IX+35)
+C 0x4E91 con el, el bit 0 de ix+0x30
+C 0x4E94 el bajo: ix+0x25
+C 0x4E9A pone a uno el bit 0 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+C 0x4E9F pone a cero el bit 0 de las marcas IX+30 (la envolvente: ataque, bajada, segunda envolvente)
+L 0x4EA8 orden_EE  0xEE: lo que se suma al periodo
+C 0x4EAA el ajuste
+C 0x4EAE pone a uno el bit 1 de las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+L 0x4EB3 orden_EF  0xEF: sin sumar
+C 0x4EB4 pone a cero el bit 1 de las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+L 0x4EB9 orden_F0  0xF0: sin vibrato
+C 0x4EBA lee las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4EBF guarda las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+L 0x4EC3 orden_F1  0xF1: el vibrato: el paso (cifra alta) y cuanto mueve (baja)
+C 0x4EC5 lee las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4ECA guarda las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4ECD la amplitud, nibble bajo
+C 0x4ED3 la velocidad, nibble alto
+L 0x4EDE orden_F2  0xF2: la espera del vibrato
+C 0x4EE0 el retardo
+C 0x4EE4 lee las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4EE9 guarda las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+L 0x4EED orden_F3  0xF3: IX+0E bit 3 a cero
+C 0x4EEE pone a cero el bit 3 de las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+L 0x4EF3 orden_F4  0xF4: nada (pop hl / ret), igual que en Nemesis 3
+L 0x4EF5 orden_F5  0xF5: nada (pop hl / ret); en Nemesis 3 es el volumen y el periodo alto en una cifra cada uno (IX+0E bit 5)
+L 0x4EF7 orden_F6  0xF6: nada (pop hl / ret); en Nemesis 3 quita lo de la 0xF5 (IX+0E bits 5 y 6)
+L 0x4EF9 orden_F7  0xF7: nada (pop hl / ret); en Nemesis 3 resta IX+2F al volumen
+L 0x4EFB orden_F8  0xF8: la forma de onda del SCC (tabla 0x581C); con el bit 7, la onda que cambia y su velocidad
+C 0x4F02 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4F06 pone a cero el bit 7 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F0A pone a cero el bit 6 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F0E pone a cero el bit 3 de las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x4F12 la entrada A de la tabla de 0x581C (2 bytes)
+C 0x4F15 2 bytes por forma
+C 0x4F1B la direccion de la forma de onda
+C 0x4F21 guarda la forma de onda del SCC (alta)
+C 0x4F25 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4F29 pone a uno el bit 6 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F2D pone a uno el bit 7 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F31 pone a cero el bit 3 de las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x4F38 la entrada A de la tabla de 0x581C (2 bytes)
+C 0x4F41 pone a cero el bit 4 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F47 pone a uno el bit 4 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F4B el bit 6: el bit 5 de ix+0x0D
+C 0x4F4F pone a cero el bit 5 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x4F55 pone a uno el bit 5 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+L 0x4F5F orden_F9  0xF9: salta y guarda la vuelta (IX+7/8)
+C 0x4F60 salta_partitura: HL = la direccion de detras - 1
+L 0x4F6A orden_FA  0xFA: vuelve alli
+L 0x4F72 orden_FB  0xFB: repite: las veces y la direccion (cuenta en IX+5)
+C 0x4F73 el byte siguiente: cuantas vueltas
+C 0x4F77 una vuelta mas
+C 0x4F79 ya estan todas: sigue
+C 0x4F7E la direccion de la vuelta (2 bytes)...
+C 0x4F82 ...a HL, uno antes (se suma al leer)
+L 0x4F8C orden_FC  0xFC: otro bucle (cuenta en IX+6)
+C 0x4F91 una vuelta mas
+C 0x4F93 ya estan todas: sigue detras
+C 0x4F9A sigue detras de la direccion
+L 0x4FA1 orden_FD  0xFD: salta
+L 0x4FA4 orden_FE  0xFE: el modo del canal; al pasar al 1 guarda IX+0E/0F y al salir los devuelve
+C 0x4FA5 el byte siguiente: la clase
+C 0x4FAD a la clase 1: se guardan las banderas
+C 0x4FB3 de la clase 1: se devuelven
+C 0x4FB6 lee las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4FBC lee las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4FC2 los efectos a 0
+C 0x4FC3 guarda las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4FC6 guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4FD0 guarda las marcas IX+0E (bateria, desafinado, vibrato, periodo del SCC, volumen restado)
+C 0x4FD6 guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x4FDA el numero de la orden
+C 0x4FDD su manejador
+C 0x4FE0 x 2: su palabra
+C 0x4FE8 HL = el destino
+C 0x4FE9 la orden
+L 0x500A orden_D0_D5  0xD0-0xD5: la octava (y su copia en IX+29)
+C 0x500B el nibble bajo de la orden: la octava
+C 0x5011 guarda la octava, para elegir el guion de bateria
+L 0x5015 orden_D6  0xD6: el deslizamiento: IX+39 el paso, IX+3A los cuadros
+C 0x5016 lee las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x501B guarda las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x501E pone a cero el bit 7 de las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x5029 guarda la cuenta del deslizamiento
+C 0x502C guarda los cuadros del deslizamiento
+C 0x5030 HL en la orden
+L 0x5030 orden_D7  0xD7: lo mismo hacia el otro lado (IX+3C bit 7)
+C 0x5031 lee las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x5036 guarda las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x5039 el paso del deslizamiento
+C 0x503F cuantos pasos
+C 0x5040 guarda la cuenta del deslizamiento
+C 0x5043 guarda los cuadros del deslizamiento
+L 0x5047 orden_D8  0xD8: sin deslizamiento
+C 0x5048 lee las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+C 0x504B sin las banderas de deslizamiento
+C 0x504D guarda las marcas del deslizamiento (bit 6 en marcha, 7 hacia arriba)
+L 0x5051 orden_D9  0xD9: nada (pop hl / ret), igual que en Nemesis 3
+L 0x5053 orden_DA  0xDA: nada (pop hl / ret), igual que en Nemesis 3
+L 0x5055 orden_DB  0xDB: el volumen minimo
+C 0x5057 el volumen minimo
+L 0x505C orden_DC  0xDC: sin volumen minimo
+L 0x5062 orden_DD  0xDD: la segunda envolvente: ataque y paso de la cifra alta y baja; las bajadas del byte siguiente, en dieciseisavos (divididas por IX+22)
+C 0x5063 el byte siguiente
+C 0x5064 lee las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x5069 guarda las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x506C el ataque
+C 0x5073 8 o mas: subiendo
+C 0x5078 pone a uno el bit 2 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x507C los 3 bits + 1
+C 0x507F mira el bit 2 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x5086 pone a uno el bit 1 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x508D la caida
+C 0x5094 el sosten y el final
+C 0x50A8 lo que baja entre el sosten y el final
+C 0x50AC D:E = el sosten / la caida, con fraccion
+C 0x50B6 la parte entera
+C 0x50C2 la fraccion, de 16 en 16
+C 0x50D3 resta una vez
+L 0x50D3 divide_bajada_1  orden 0xDD: E = cuantas veces cabe B (IX+22) en A, restando; lo que queda, en IX+23
+C 0x50D4 no cabe: acabado
+C 0x50D6 una mas
+C 0x50D7 lo que queda, en IX+23
+C 0x50DA exacto?
+C 0x50DB si: acabado
+C 0x50DD otra vuelta
+C 0x50DF la fraccion (complemento)
+C 0x50E9 la parte entera en el nibble alto
+C 0x50F6 lo mismo con el final
+C 0x5100 la parte entera
+C 0x510C la fraccion
+C 0x511D resta una vez
+L 0x511D divide_bajada_2  lo mismo con la segunda bajada: E veces, lo que queda en IX+24
+C 0x511E no cabe: acabado
+C 0x5120 una mas
+C 0x5121 lo que queda, en IX+24
+C 0x5124 exacto?
+C 0x5125 si: acabado
+C 0x5127 otra vuelta
+C 0x5129 la fraccion (complemento)
+C 0x5133 la parte entera en el nibble alto
+C 0x5140 pone a uno el bit 6 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+L 0x5145 orden_DE_DF  0xDE, 0xDF: nada (pop hl / ret); en Nemesis 3 la 0xDE tampoco, pero la 0xDF si hace algo
+C 0x5147 registros_scc: los periodos que cambian, los volumenes, los canales y las ondas nuevas al SCC
+C 0x5224 periodos y volumenes
+L 0x5224 salida_psg_sin_llamar  los tres canales del PSG (0xD000, 0xD040, 0xD080: periodo y volumen), el ruido, la envolvente y el mezclador por WRTPSG
+C 0x5227 el ruido
+C 0x522A la envolvente
+C 0x522D el mezclador
+C 0x5231 las marcas
+L 0x5231 marca_cambios  de cada canal del SCC (0xD0C0, 0xD100, 0xD140, 0xD180, 0xD1C0) el periodo (+0x0A, +0x0B) y el volumen (+0x0C) contra la copia: si cambia, copia nueva y su marca (0xD2A0 bits 0-7 y 0xD2A1 bits 0-1 los periodos; 0xD2A1 bits 2-6 los volumenes)
+C 0x5235 las copias de los volumenes
+C 0x5238 las copias de los periodos
+C 0x523B el canal 1 del SCC (0xD0C0): su periodo, bajo
+C 0x523E la copia
+C 0x523F sin marca...
+C 0x5243 igual?
+C 0x5246 no: la marca...
+C 0x524A ...y la copia nueva
+C 0x524C el periodo, alto
+C 0x524F sin marca
+C 0x5253 igual?
+C 0x5256 no: marca y copia
+C 0x525C el volumen
+C 0x525E sin marca (0xD2A1 bit 2)
+C 0x5262 la copia del volumen: igual?
+C 0x5266 no: marca y copia
+C 0x526C el canal 2 (0xD100): igual, con los bits 2-3 y el 3 de 0xD2A1
+C 0x5271 igual?
+C 0x5278 no: marca y copia
+C 0x527E el siguiente
+C 0x5280 el periodo alto del canal 5: distinto de la copia?
+C 0x5281 igual?
+C 0x5288 si: la marca (0xD2A0 bit 3)...
+C 0x528C ...y la copia nueva
+C 0x528E el siguiente
+C 0x5290 el volumen: 0xD2A1 bit 3
+C 0x5294 distinto?
+C 0x5298 no: marca y copia
+C 0x529C la copia nueva
+C 0x529E el canal 3 (0xD140): bits 4-5 y el 4 de 0xD2A1
+C 0x52A3 igual?
+C 0x52AA no: marca y copia
+C 0x52B2 el periodo alto del canal 6: distinto?
+C 0x52BA la marca (0xD2A0 bit 5)...
+C 0x52BE ...y la copia nueva
+C 0x52C2 el volumen: 0xD2A1 bit 4
+C 0x52C6 distinto?
+C 0x52CE la copia nueva
+C 0x52D0 el canal 4 (0xD180): bits 6-7 y el 5 de 0xD2A1
+C 0x52D5 igual?
+C 0x52DC no: marca y copia
+C 0x52E4 el periodo alto del canal 7: distinto?
+C 0x52EC la marca (0xD2A0 bit 7)...
+C 0x52F0 ...y la copia nueva
+C 0x52F4 el volumen: 0xD2A1 bit 5
+C 0x52F8 distinto?
+C 0x5300 la copia nueva
+C 0x5302 el canal 5 (0xD1C0): 0xD2A1 bits 0-1 y el 6
+C 0x5307 igual?
+C 0x530E no: marca y copia
+C 0x5316 el periodo alto del canal 8: distinto?
+C 0x531E la marca (0xD2A1 bit 1)...
+C 0x5322 ...y la copia nueva
+C 0x5326 el volumen: 0xD2A1 bit 6
+C 0x532A distinto?
+C 0x5332 la copia nueva
+C 0x5336 ninguno
+L 0x5336 canales_que_suenan  E = un bit por canal del SCC con algo puesto en +0x0D; si no es lo de la copia (0xD2B1), copia nueva y 0xD2A1 bit 7
+C 0x5338 el canal 1 (0xD0CD)
+C 0x533B su bit
+C 0x533D algo puesto?
+C 0x5341 si: su bit a E
+C 0x5344 el 2 (0xD10D)
+C 0x5347 el bit siguiente
+C 0x5350 el modo del canal 6 (0xD14D)
+C 0x5353 su bit
+C 0x535C el del 7 (0xD18D)
+C 0x535F su bit
+C 0x5368 el del 8 (0xD1CD)
+C 0x536B su bit
+C 0x5374 la copia
+C 0x5378 igual?
+C 0x537B no: la nueva...
+C 0x537C ...y su marca (0xD2A1 bit 7)
+C 0x5382 igual: sin marca
+C 0x5388 las marcas
+L 0x5388 escribe_marcados  los 16 registros 0xB8A0-0xB8AF: el que tenga la marca puesta, de la copia al SCC
+C 0x538C las copias
+C 0x538F el primer registro: el periodo del canal 1 (0xB8A0)
+C 0x5392 cambio?
+C 0x5398 si: lo escribe
+C 0x539B el siguiente
+C 0x539D y asi con los 16 (bits de 0xD2A0 y luego 0xD2A1)
+C 0x5437 el ultimo, 0xB8AF (los que suenan)
+C 0x543C ...lo escribe
+C 0x5440 0x80...
+L 0x5440 escribe_registro  (DE) = (HL) en el SCC: 0x80 en 0xB000 abre sus registros en 0xB800 y 3 vuelve a poner el banco 3 de RAM
+C 0x5442 ...en el banco de 0xB000: los registros del SCC
+C 0x5445 la copia
+C 0x5446 al registro
+C 0x5447 y el banco 3 de RAM otra vez
+C 0x544D el canal 1
+L 0x544D ondas_nuevas  canal a canal del SCC: con +0x0F bit 7 (onda nueva) copia la onda de +0x27-+0x28 a sus 32 bytes (0xB800, 0xB820... 0xB880); con +0x0D bit 6 (la que cambia) la marca sigue puesta y se copia saltando +0x31
+C 0x5451 onda nueva?
+C 0x5457 ya se atiende
+C 0x545B la onda
+C 0x5461 la que cambia?
+C 0x5467 si: se volvera a copiar el cuadro siguiente
+C 0x546C la onda del canal 1
+C 0x546F onda_que_cambia_al_scc: la onda que cambia: 32 bytes de HL saltando IX+31
+C 0x5475 no: la onda tal cual
+C 0x5479 copia entera
+C 0x547C el canal 2, igual (0xB820)
+C 0x5480 mira el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x5486 pone a cero el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x5490 con la onda que cambia (IX+0D bit 6), saltando IX+31 entre muestras, y otra vez al cuadro siguiente
+C 0x5496 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x549E copia 32 muestras avanzando IX+31 cada vez
+C 0x54AB el 3 (0xB840)
+C 0x54AF mira el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54B5 pone a cero el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54BF mira el bit 6 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x54C5 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54CD copia 32 muestras avanzando IX+31 cada vez
+C 0x54D7 onda_al_scc: los 32 bytes de la onda de HL al canal DE del SCC, con los canales apagados mientras
+C 0x54DA el 4 (0xB860)
+C 0x54DE mira el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54E4 pone a cero el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54EE mira el bit 6 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x54F4 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x54FC copia 32 muestras avanzando IX+31 cada vez
+C 0x5506 onda_al_scc: los 32 bytes de la onda de HL al canal DE del SCC, con los canales apagados mientras
+C 0x5509 el 5 (0xB880: en este modo tiene onda propia)
+C 0x550D mira el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x5512 pone a cero el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x551C mira el bit 6 de las marcas IX+0D (bits 0-1 tono y ruido, 2-3 la envolvente del PSG, 4-7 la onda que cambia)
+C 0x5522 pone a uno el bit 7 de las marcas IX+0F (la envolvente de volumen; bit 7: onda nueva al SCC)
+C 0x552A onda_que_cambia_al_scc: la onda que cambia: 32 bytes de HL saltando IX+31
+C 0x5531 0x80...
+L 0x5531 onda_al_scc  los 32 bytes de HL al SCC en DE, con los canales callados mientras (0xB8AF = 0) y luego los de la copia 0xD2B1
+C 0x5533 ...en 0xB000: los registros del SCC
+C 0x5536 ninguno suena...
+C 0x5537 ...mientras se cambia la onda
+C 0x553A 32 bytes
+C 0x553C uno
+C 0x5540 los 32
+C 0x5542 los que suenan...
+C 0x5545 ...los de la copia
+C 0x554A y el banco 3 de RAM
+C 0x5550 0x80...
+L 0x5550 onda_que_cambia_al_scc  32 bytes de HL al SCC en DE, sumando +0x31 a L tras cada uno
+C 0x5552 ...en 0xB000: los registros del SCC
+C 0x5555 32 bytes
+C 0x5557 uno
+C 0x5559 el siguiente: +0x31 mas alla
+C 0x555E con acarreo
+C 0x5562 los 32
+C 0x5564 el banco 3 de RAM
+B 0x4000 =====  La imagen del cartucho de sonido de Yie Ar Kung-Fu II (sectores 0x200-0x23F, bancos 0-3 en 0x4000)  =====
+B 0x4041 -----  Los efectos por el PSG (3 canales de 14 bytes en 0xE010; registro 7 en 0xE040)  -----
+B 0x42E0 -----  La orden de sonido  -----
+D 0x4451 0x448D canal_inicial  como empieza un canal: los 60 bytes de +4 a +0x3F
+D 0x45BA 0x45C7 notas_scc  el periodo de las 12 notas de la octava mas alta en el SCC (y uno mas)
+D 0x4B94 0x4C4E tablas_onda  las tablas de cambio de forma de onda (0x4B94, 0x4BB3) y sus direcciones
+D 0x4D20 0x4D5E tabla_ordenes  las ordenes 0xE0-0xFE (31)
+B 0x5224 -----  La salida al SCC: copia de sus 16 registros (0xD2A2-0xD2B1) y, de cada uno, una marca de si cambio (0xD2A0-0xD2A1)  -----
+B 0x4D5E -----  Las ordenes de la partitura (0xD0-0xFE): cada una saca de la pila el puntero de la partitura (HL)  -----
+B 0x5224 -----  La salida al PSG de los canales de musica 1-3: NADIE LA LLAMA (ni call, ni jp, ni puntero en los modulos del disco; no se ejecuta con el motor sonando). Queda del motor de cartucho: aqui solo se escribe en el SCC  -----
+D 0x4FEA 0x500A tabla_ordenes_D0  las ordenes 0xD0-0xDF (16): la rutina de cada una, que 0x4FDA toma con (orden and 0x0F) x 2
+F 0x4FEA w8
+F 0x5568 w8
+F 0x581C w8
+# --- heredado del desensamblado del cartucho (los efectos PSG, el motor de sonido del propio juego) ---
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4041 El limite del bucle
+C 0x407F Queda apuntado
+C 0x4097 Dieciseis bytes cada una
+C 0x40B5 Callar la voz
+C 0x40B8 Que pieza lleva esta voz
+C 0x40BF El destello, a cero
+C 0x40EA A 1...
+C 0x40F7 Escribirlo
+L 0x4109 toca_la_nota  
+C 0x4110 Hay destello en marcha?
+C 0x4124 Con destello no se toca la envolvente
+C 0x412A La duracion de la nota...
+C 0x412D ...arranca la cuenta
+C 0x4130 Y el ataque...
+C 0x4134 ...marca cuando empieza a bajar
+C 0x4140 D = 1: apagar
+L 0x4140 apaga_la_voz_y_dejala_libre  
+C 0x4145 La voz queda libre
+C 0x414F Un cuadro menos
+C 0x4152 Se agoto: a por la orden siguiente
+C 0x4155 Con destello no hay envolvente
+C 0x415C Bajar el volumen
+C 0x4162 Ha llegado al final de la nota?
+C 0x4168 El suelo de la envolvente
+C 0x416B Por debajo no se baja
+C 0x4182 Escribirlo
+C 0x4186 Solo tras la ultima voz
+C 0x4189 Hay una pieza en cola?
+C 0x4192 Si es la 0x19, se deja
+C 0x4196 Sacarla de la cola...
+C 0x419A ...y pedirla
+C 0x419D La orden
+C 0x41B0 ...la envolvente
+C 0x41CC Su nibble bajo
+C 0x41CE El bit 3 lo enciende
+C 0x41D2 Y el bit 0...
+C 0x41D6 ...dice si es de subida...
+C 0x41DB ...o de bajada
+C 0x41FD ...bajado a las unidades: el volumen
+C 0x4202 Hay destello en marcha?
+L 0x4235 pon_el_periodo  
+C 0x4245 La cero es la de la tabla
+C 0x425E Por donde va el guion del destello
+C 0x4265 El 0xFF lo cierra
+C 0x4269 Y si no, seguir
+C 0x426C Un paso mas
+D 0x427B 0x4287 periodos_de_las_doce_notas  la octava mas alta; `pon_el_periodo` (0x4235) indexa por nota y luego duplica el valor una vez por octava con `add hl,hl`
+F 0x427B 12
+F 0x4287 w
+# --- A MANO: la peticion de un efecto PSG en la imagen de Yie Ar Kung-Fu II (leida) ---
+C 0x4210 la tabla de 0x4287
+C 0x4213 + 2 x A
+C 0x4219 el puntero de la tabla...
+C 0x421A ...al +12 y +13 del canal
+C 0x4222 y se sigue desde alli
+L 0x42E0 pide_efecto  la orden de sonido de efectos: con el bit 6 de 0xE002 a cero no hace nada; si no, a pide_efecto_a
+C 0x42E1 HL se guarda
+C 0x42E2 0xE002, bit 6:
+C 0x42E5 puesto por el juego
+C 0x42E7 a cero: nada
+C 0x42EA puesto: el efecto
+L 0x42EC pide_efecto_ya  la misma peticion, sin mirar 0xE002
+L 0x42EE pide_efecto_a  guarda los registros
+L 0x42F1 elige_el_canal  C = el efecto: por debajo del 0x13 una voz (0xE032), del 0x13 al 0x18 dos (0xE012), desde el 0x19 tres; el 0x11 se cambia por el 0x19 si 0xE041 lleva otro numero
+C 0x42F1 C = el numero pedido
+C 0x42F2 B = 2 voces
+C 0x42F4 0x3F: seis bits
+C 0x42F6 desde el canal de 0xE012
+C 0x42FA por debajo del 0x13...
+C 0x42FC ...a L_4305
+C 0x42FE del 0x13 al 0x18, dos voces
+C 0x4302 desde el 0x19, tres
+L 0x4305 efecto_de_una_voz  por debajo del 0x13: una voz en 0xE032; el 0x11 con 0xE041 distinto de cero y del que suena pasa a ser el 0x19
+C 0x4305 el 0x11...
+C 0x4309 el que suena en 0xE012
+C 0x430B 0xE041
+C 0x430E a cero: el 0x11 tal cual
+C 0x4311 igual al que suena: tal cual
+C 0x4314 si no, el 0x19...
+C 0x4316 ...y se elige otra vez
+C 0x4318 el canal de 0xE032
+C 0x431A una voz
+L 0x431B mira_si_se_cuela  un efecto del 0x13 en adelante entra encima de uno menor; si no, solo si su numero no es menor que el que suena
+C 0x431B el que suena en el canal
+C 0x431C seis bits
+C 0x431E el que suena es del 0x13 en adelante?
+C 0x4320 no: a comparar
+C 0x4322 si, y el pedido...
+C 0x4324 ...tambien lo es...
+C 0x4326 ...entra
+C 0x4328 el pedido
+C 0x4329 seis bits
+# --- los datos, medidos ejecutando el motor (tools/lee_datos_scc.py + datos_scc.py) y lo que no lee, comparado ---
+D 0x5568 0x55B4 tabla_musicas  38 punteros, uno por musica (A and 0x7F), a su cabecera; la entrada 0 no se pide; leidos 74 de 76 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+F 0x5568 w8
+D 0x55B4 0x55FC cabeceras_musicas  las cabeceras: empieza_musica (0x4385) copia 18 bytes de cada una (canales, prioridad y una direccion por canal); se solapan y la ultima sigue en las envolventes; leidos 72 de 72 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+D 0x55FC 0x581C envolventes  las tablas de envolventes de volumen (tabla_b2_0 a tabla_b4, segun +9 bits 2-4) y sus pasos; leidos 209 de 544 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+D 0x581C 0x5934 tabla_ondas  140 punteros a las ondas (orden 0xF8); leidos 24 de 280 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+F 0x581C w8
+D 0x5934 0x64DC ondas  las formas de onda del SCC: 32 muestras desde cada puntero (los punteros van de 32 en 32 y alguno se solapa); leidos 384 de 2984 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+F 0x5934 16
+D 0x64DC 0x686F efectos_64DC  datos de los efectos del cartucho (los lee su motor de efectos por el PSG: tabla de sonidos y guiones); leidos 728 de 915 bytes con todas las piezas y efectos que pide el juego (tools/lee_datos_scc.py)
+D 0x686F 0x71C4 partituras_686F  partituras de la musica SCC (las leen las rutinas del motor SCC): hasta el ultimo byte que lee con todas las musicas de su tabla y todos los efectos que pide el juego (tools/lee_datos_scc.py)
+D 0x71C4 0x7FB0 restos  3564 bytes que el motor no lee (con todas las musicas de su tabla y todos los efectos que pide el juego), iguales byte a byte a los de las de las otras tres imagenes de este disco en el mismo sitio: lo que quedaba del grabado de otra imagen
+D 0x7FB0 0x8000 banda  ceros y una banda de dieciseis 0xFF (0x7FD0-0x7FDF), como al final de las otras imagenes
+D 0x8000 0xC000 copia  la mitad alta (bancos 2 y 3 del cartucho de sonido): la mitad baja de la imagen de Yie Ar Kung-Fu (j2), byte a byte (16.384 de 16.384); el motor no lee nada de aqui
+# --- heredado del Vol. 2 tras desensamblar la salida al PSG ---
+# --- HEREDADO (hereda_notas.py) de S0, S2, S4: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x514B periodos y volumenes
+C 0x514E el ruido
+C 0x5151 la envolvente
+C 0x5154 el mezclador
+C 0x5158 registro 0...
+L 0x5158 psg_tres_canales  los registros 0-5 y 8-10 desde +0x0A, +0x0B y +0x0C de cada canal
+C 0x515A ...y el volumen en el 8
+C 0x515C el canal 1
+C 0x515F el periodo bajo
+C 0x5162 el 2
+C 0x5165 el periodo bajo
+C 0x5168 el 3
+C 0x516B el periodo bajo
+C 0x516F periodo bajo
+L 0x516F psg_un_canal  el periodo (registros B y B+1) y el volumen (registro C); el volumen no va si +0x0D bit 3 (envolvente ya puesta), y con el bit 2 lo marca
+C 0x5176 periodo alto
+C 0x517C el volumen
+C 0x5181 con la envolvente ya puesta, nada
+C 0x5183 ...no se escribe
+C 0x5184 el volumen
+C 0x5187 con envolvente...
+C 0x518A ...queda puesta
+C 0x518D que hay que mandar
+L 0x518D psg_ruido  el periodo del ruido al registro 6: 0xD29A (0xD29C bit 0) o 0xD29B (bit 2)
+C 0x5190 el de 0xD29A?
+C 0x5194 atendido; pasa al bit 1
+C 0x5198 0xD29A
+C 0x519C registro 6
+C 0x51A2 con el bit 1 puesto, el otro no
+C 0x51A5 el de 0xD29B?
+C 0x51A8 ...pasa al 3...
+C 0x51AC 0xD29B
+C 0x51B0 registro 6
+C 0x51B6 la envolvente del PSG: bit 7?
+L 0x51B6 psg_envolvente  registros 11 (0xD29E, bit 7 de 0xD29C), 12 (0xD29F, bit 6) y 13 (0xD29D, bit 5)
+C 0x51B9 el bajo?
+C 0x51BE el periodo bajo (0xD29E)...
+C 0x51C2 registro 11
+C 0x51C7 el alto?
+C 0x51CC ...el alto (0xD29F) al 12
+C 0x51D0 registro 12
+C 0x51D5 la forma?
+C 0x51DA ...la forma (0xD29D) al 13
+C 0x51DE registro 13
+C 0x51E4 la clase del canal 1
+L 0x51E4 psg_mezclador  el registro 7 con la clase de cada canal (+0x0D bits 0-1) por las tablas de 0x5218; copia en 0xD298
+C 0x51E8 su tabla
+C 0x51EE B
+C 0x51EF la del 2
+C 0x51F9 C
+C 0x51FA la del 3
+C 0x5204 los tres juntos
+C 0x5205 todos juntos
+C 0x5207 en E
+C 0x5208 la copia
+C 0x520B registro 7
+C 0x5211 IX+0D & 3...
+L 0x5211 suma_clase  HL + (A and 3)
+C 0x5216 ...en la tabla HL
+B 0x514B -----  La salida al PSG de los canales de musica 1-3: NADIE LA LLAMA (ni call, ni jp, ni puntero en los modulos del disco; no se ejecuta con el motor sonando). Queda del motor de cartucho: aqui solo se escribe en el SCC  -----
+D 0x5218 0x5224 mezclador_por_clase  el registro 7 por clase (un bit a 1 apaga: 0 nada, 1 solo ruido, 2 solo tono, 3 los dos; el bit 7, el puerto B de salida), 4 bytes por canal: 0x89 0x81 0x88 0x80 / 0x92 0x82 0x90 0x80 / 0xA4 0x84 0xA0 0x80
+F 0x5218 4
+# --- A MANO: lo suelto (leido) ---
+D 0x4B4F 0x4B54 suelto  `ld a,(ix+0x31) / cp 8` (el mismo trozo que en el Vol. 2): ni el trazado ni la ejecucion pasan por aqui
+D 0x400C 0x400D ret_suelto  un `ret` al que no se llega (ni el trazado ni la ejecucion), entre la tabla de entradas y el arranque (0x400D)
+D 0x4287 0x42E0 guiones_del_destello  cuatro punteros (0x428F, 0x4293, 0x42AC, 0x42C1) que 0x4210 indexa, y los guiones de volumen a los que apuntan (los recorre 0x425E hasta su 0xFF)
+F 0x4287 w4

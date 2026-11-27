@@ -1,0 +1,686 @@
+# GAME.USR: el mismo codigo que KING.USR de 0xB92D a 0xCED7, byte a byte (tests/test_cambios... y tools: cmp); las notas, copiadas de src/vol1_d2_king.notes
+D 0xB926 0xB92D cabecera_bload  La cabecera de BLOAD: 0xFE, inicio 0xB92D, fin 0xCED7, ejecucion 0xB92D. KING.USR carga GAME.USR alli encima de su propia cola (carga_la_fase, 0xB94B) para volver del editor al juego.
+D 0xCED9 0xD126 fuera_del_fichero  Fuera del fichero (5.554 bytes en la FAT): el resto de su ultimo sector en el disco.
+# --- A MANO (GAME.USR): sus llamadas a rutinas de KING.USR, que en este listado salen como numeros ---
+C 0xB94B a columna_decorativa de KING.USR: Dibuja 5 veces el mismo guion de 9 bytes en VRAM, 8 pixeles mas abajo...
+C 0xB96B a prepara_fcb de KING.USR: 0xDCB7 = el FCB (DE)
+C 0xB971 a registros_de_un_byte de KING.USR: en el FCB en uso
+C 0xB977 a pon_registro de KING.USR: el registro aleatorio del FCB en uso = HL (desde donde se lee)
+C 0xB97F el BDOS
+C 0xB985 a lee_bloque de KING.USR: BDOS 0x27, HL registros del FCB en uso
+C 0xB988 a cierra de KING.USR: BDOS 0x10 con el FCB en uso
+C 0xB9C1 a lee_bytes_en de KING.USR: lee BC bytes desde el byte HL del fichero a DE
+C 0xB9C7 a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xB9E2 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xB9E6 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xB9E9 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA0C a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA0F a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA2A a lee_bytes_en de KING.USR: lee BC bytes desde el byte HL del fichero a DE
+C 0xBA30 a lee_byte_en de KING.USR: A = el byte HL del fichero en uso
+C 0xBA33 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA39 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA40 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA44 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA47 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBA57 a campo_de_entidad_9 de KING.USR: Devuelve en HL la direccion del campo A de la entidad activa de la...
+C 0xBA9C a lee_byte_en de KING.USR: A = el byte HL del fichero en uso
+C 0xBAA0 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAAF a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAB2 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAB7 a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xBAC0 a lee_byte_en de KING.USR: A = el byte HL del fichero en uso
+C 0xBAC4 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAD1 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAD5 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAD8 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBAEF a suma_a_hl de KING.USR: HL += A con acarreo a H
+C 0xBB04 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBB07 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBB0E a lee_bytes_en de KING.USR: lee BC bytes desde el byte HL del fichero a DE
+C 0xBB2F a lee_byte_en de KING.USR: A = el byte HL del fichero en uso
+C 0xBB32 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBB3B a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBB3F a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBB42 a copia_byte_en de KING.USR: (DE) = el byte HL del fichero
+C 0xBBA2 a abre de KING.USR: BDOS 0x0F con el FCB en uso
+C 0xBBA5 a registros_de_un_byte de KING.USR: en el FCB en uso
+C 0xBBAB a pon_registro de KING.USR: el registro aleatorio del FCB en uso = HL (desde donde se lee)
+C 0xBBB3 el BDOS
+C 0xBBBA a lee_bloque de KING.USR: BDOS 0x27, HL registros del FCB en uso
+C 0xBBC6 el BDOS
+C 0xBBCD a cierra de KING.USR: BDOS 0x10 con el FCB en uso
+C 0xBBD7 a prepara_fcb de KING.USR: 0xDCB7 = el FCB (DE)
+C 0xBBFB a aparca_buffer_de_sprites de KING.USR: Deja en 0xE1 (-31) la Y de las 32 entradas del buffer de sprites de...
+C 0xBC04 a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xBC0D a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xBC13 a dibuja_guion_con_direccion de KING.USR: Variante de dibuja_guion que primero lee dos bytes de (DE) como...
+C 0xBC1F a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xBC31 a suma_a_hl de KING.USR: HL += A con acarreo a H
+C 0xBC74 a suma_a_hl de KING.USR: HL += A con acarreo a H
+C 0xBD4B a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xBD64 a suma_a_hl de KING.USR: HL += A con acarreo a H
+C 0xC440 a avanza_orden de KING.USR: Suma 1 al "orden" (0xD801), el sub-paso dentro de la tarea activa
+C 0xC487 a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xC4A4 a guarda_accion_pendiente de KING.USR: Guarda A en 0xD944 (la accion pendiente) y repinta el marcador que...
+C 0xC4B0 a dibuja_rectangulo_vram de KING.USR: Copia B filas de C bytes desde DE a la tabla de nombres, avanzando 32...
+C 0xC535 a dibuja_guion_con_direccion de KING.USR: Variante de dibuja_guion que primero lee dos bytes de (DE) como...
+C 0xC545 a dibuja_guion de KING.USR: El interprete de guiones
+C 0xC554 a dibuja_guion de KING.USR: El interprete de guiones
+C 0xC563 a dibuja_guion de KING.USR: El interprete de guiones
+C 0xC568 a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xC587 a guarda_accion_pendiente de KING.USR: Guarda A en 0xD944 (la accion pendiente) y repinta el marcador que...
+C 0xC58C a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xC5A5 a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xC5AE a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xC5B4 a dibuja_guion_con_direccion de KING.USR: Variante de dibuja_guion que primero lee dos bytes de (DE) como...
+C 0xC5E6 a dibuja_rectangulo_vram de KING.USR: Copia B filas de C bytes desde DE a la tabla de nombres, avanzando 32...
+C 0xC5F1 a rellena_vram de KING.USR: Arma VRAM en HL (prepara_escritura_vdp) y escribe A en el puerto de...
+C 0xC665 a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xC86A a avanza_orden de KING.USR: Suma 1 al "orden" (0xD801), el sub-paso dentro de la tarea activa
+C 0xC8D0 a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xC962 a aparca_buffer_de_sprites de KING.USR: Deja en 0xE1 (-31) la Y de las 32 entradas del buffer de sprites de...
+C 0xC96B a guarda_accion_pendiente de KING.USR: Guarda A en 0xD944 (la accion pendiente) y repinta el marcador que...
+C 0xC970 a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xC989 a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xC992 a dibuja_guion_x3_tercios de KING.USR: Ejecuta el mismo guion TRES veces, subiendo VRAM +0x800 cada vez
+C 0xC998 a dibuja_guion_con_direccion de KING.USR: Variante de dibuja_guion que primero lee dos bytes de (DE) como...
+C 0xC99E a dibuja_guion_con_direccion de KING.USR: Variante de dibuja_guion que primero lee dos bytes de (DE) como...
+C 0xC9CE a dibuja_rectangulo_vram de KING.USR: Copia B filas de C bytes desde DE a la tabla de nombres, avanzando 32...
+C 0xCA07 a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xCA49 a reproduce_efecto de KING.USR: Punto de entrada publico (28 llamadas desde el juego)
+C 0xCA66 a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xCABA a suma_a_de de KING.USR: El mismo truco que suma_a_hl pero sobre DE, para cuando el puntero a...
+C 0xCD37 a copia_guion_a_vram de KING.USR: Arma VRAM en HL y copia BC bytes de (DE) tal cual, sin repetir
+C 0xCD43 a copia_guion_a_vram de KING.USR: Arma VRAM en HL y copia BC bytes de (DE) tal cual, sin repetir
+C 0xCDEE a suma_a_hl de KING.USR: HL += A con acarreo a H
+C 0xCDFF a suma_a_hl de KING.USR: HL += A con acarreo a H
+D 0xCED8 0xCED9 byte_de_mas  Un byte mas del fichero (0x01) que el BLOAD no carga: la cabecera acaba en 0xCED7 (como en KING.USR).
+# --- COPIADO DE KING.USR (tools/game_de_king.py): sus notas de 0xB92D a 0xCED7; no editar aqui ---
+C 0xC421 vuelca el buffer de sprites a la SAT
+C 0xC425 solo el primer paso del orden hace lo de abajo
+C 0xC427 HL = 0xC7EF, la plantilla del registro del jugador
+C 0xC42A DE = 0xD934, el registro del jugador
+C 0xC42D BC = 12 bytes: estado, entrada, direccion, posicion y lo que sigue
+C 0xC432 y lo redibuja con la plantilla ya cargada
+C 0xC435 (0xD880) := 0xC443, el guion de parametros
+L 0xC447 tarea_10_paso_2  Segundo paso: da un paso a la maquina de estados del jugador y, cuando 0xD853 se libera, prepara la direccion y deja el contador en 2
+C 0xC449 la puesta a punto de 0x87C7
+C 0xC44C un paso de la maquina de estados del jugador
+C 0xC44F (0xD853): mientras siga puesto, se espera aqui
+L 0xC571 tarea_10_paso_5  Quinto paso: agota el contador de 0xD0 fotogramas y pasa a la tarea 8
+C 0xC573 HL = 0xD804, el contador
+C 0xC576 mientras quede, espera
+C 0xC57A (0xD800) := 8: a la tarea 8
+C 0xC57E aparca todos los sprites del buffer
+L 0xC57E tarea_10_pantalla_final  Sexto paso: monta la pantalla final. Aparca los sprites, deja la accion pendiente en 0x20, suena el efecto 0x8b, borra la sala entera (los 0x721 bytes del buffer de 0xCF00), dibuja los dos guiones grandes de 0xC67B y 0xC6C1, y remata con cinco rotulos y una franja de patron 0x96
+C 0xC581 el temporizador de 0x84FD; P = todavia no toca
+C 0xC585 accion pendiente := 0x20
+C 0xC58A efecto de sonido 0x8b
+C 0xC58F borra el dibujo de la sala
+C 0xC592 y borra tambien el buffer de sala entero
+C 0xC598 0x720 bytes: las 22 filas de 96 mas el remate
+C 0xC59F el guion 0xC67B en VRAM 0x2480
+C 0xC5A8 el guion 0xC6C1 en VRAM 0x0480
+C 0xC5B7 el primer rotulo, patron base 0x90
+C 0xC5C0 el segundo y el tercero, patron base 0x92
+C 0xC5CE el cuarto y el quinto, patron base 0x94, con el flanco puesto
+C 0xC5DD un rectangulo de 3x2 celdas desde 0xC7E2 en VRAM 0x3A1E
+C 0xC5E9 una franja de 32 celdas con el patron 0x96
+C 0xC600 el nombre de la sala
+C 0xC608 A = el byte bajo de la celda
+L 0xC608 pinta_celdas_sueltas  Escribe el patron 0x97 en las seis celdas de la fila 0x39xx cuyos bytes bajos lista la tabla de 0xC7E8
+C 0xC60A la fila alta es siempre 0x39
+C 0xC60C patron 0x97
+C 0xC614 y avanza el orden de la tarea
+C 0xC619 B := 0, el ancho arranca a cero y crece solo
+L 0xC619 rotulo_horizontal  Dibuja un rotulo que se estira: escribe el patron C en la celda de HL y va rellenando hacia la izquierda con C+1, bajando una fila (32 celdas) en cada vuelta hasta pasar de VRAM 0x3A80
+L 0xC61B fila_del_rotulo  Una fila del rotulo: rellena B celdas hacia la izquierda con el patron C+1 y remata con C
+C 0xC61D con B a cero, esta fila solo lleva la celda de remate
+L 0xC621 celda_de_relleno  Una celda de relleno del rotulo, con el patron C+1
+C 0xC622 A = C+1, el patron de relleno
+C 0xC624 lo escribe
+C 0xC628 una celda a la izquierda
+C 0xC629 con el flanco a cero avanza de una en una; con el flanco puesto, de dos en dos
+L 0xC630 remate_del_rotulo  Cierra la fila escribiendo el patron C (sin el +1) y salta a la fila siguiente, parando al pasar de VRAM 0x3A80
+C 0xC631 el ancho crece una celda para la fila siguiente
+C 0xC633 A = C, el patron de remate
+C 0xC634 lo escribe
+C 0xC639 HL += 32: la fila siguiente
+C 0xC63F tope: VRAM 0x3A80
+C 0xC645 mientras no se pase, otra fila
+D 0xC443 0xC447 parametros_75d4  Cuatro bytes; su direccion se guarda en (0xD880) por 0xC435, no se leen aqui
+F 0xC443 4
+D 0xC7E2 0xC7E8 bloque_final_3x2  Las seis celdas del rectangulo de 3x2 que tarea_10_pantalla_final dibuja en VRAM 0x3A1E (0xC5DD-0xC5E6: DE=0xC7E2, BC=0x0302)
+F 0xC7E2 2
+F 0xC7E8 1
+C 0xC603 y seis celdas sueltas con el patron 0x97, cuyas posiciones estan en 0xC7E8
+B 0xB92D -----  La parte del juego (0xB92D-0xCED7): la misma que GAME.USR; EDIT.USR la sustituye en el editor  -----
+L 0xB92D tabla_del_juego  siete saltos que llama el resto de KING.USR; EDIT.USR trae en el mismo sitio los suyos (diez)
+C 0xB92D 0: a 0xBD5B
+C 0xB930 1: cargar la fase (0xB94B)
+C 0xB933 2: a 0xBBFB
+C 0xB936 3: a 0xBC6C
+C 0xB939 4: a 0xC83F
+C 0xB93C 5: a 0xC41D
+C 0xB93F 6: a 0xCCD1
+L 0xB94B carga_la_fase  borra la RAM de la sala (0xD930-0xDC7F) y carga la fase de 0xD855: de su GAMEnn.DAT si esta en la lista de WORK.DAT (fases editadas), si no de DATA1 o DATA2
+C 0xB94E 0xD85E a cero
+C 0xB952 0xD930-0xDC7F...
+C 0xB95B ...a cero
+C 0xB95E 0xD853 = 1
+C 0xB962 los sprites fuera
+C 0xB965 el nombre "WORK    DAT"
+C 0xB968 en el FCB de 0xDD28
+C 0xB96E abre WORK.DAT
+C 0xB974 desde el byte 7: tras su cabecera BLOAD
+C 0xB97A a 0xDD4D...
+C 0xB982 ...0x40 bytes: la lista de las fases editadas
+C 0xB98B hasta 64 numeros
+C 0xB990 0xFF: fin de la lista
+C 0xB994 la fase actual...
+C 0xB997 ...esta en la lista?
+C 0xB998 si: de su GAMEnn.DAT
+C 0xB99E de DATA1/DATA2: HL = las dos palabras de su entrada (DE = donde empieza)
+C 0xB9A1 tres pantallas
+C 0xB9A3 el mapa en 0xCF00
+C 0xB9AE A = el byte de esta pantalla en la entrada
+C 0xB9B4 0: esa pantalla no esta
+C 0xB9BA 23 filas
+C 0xB9BE de 32 bytes
+C 0xB9C5 la fila siguiente, 0x60 mas alla (las tres pantallas van entrelazadas)
+C 0xB9CF la pantalla siguiente, 32 bytes mas alla
+C 0xB9D9 0xD9C4 = 4: las cuatro entradas de la fase
+L 0xB9E0 lee_los_elementos  lo que sigue al mapa en el fichero: las 4 entradas (6 bytes cada una, 0xD9C5), los bloques de 0xD94E, las entidades de 9 bytes (cuenta en 0xD9F3, lista en 0xD9F5), los de 0xDA87, la otra lista de entidades, las que se recogen (cuenta en 0xDAEF), los bloques que se abren (cuenta en 0xDB41) y los de 0xDC22, cada grupo con su cuenta delante
+C 0xB9E0 las 4 entradas
+C 0xB9EC la entrada de la fase...
+C 0xB9F6 ...la que toca marca 0x10
+C 0xB9FE las demas: segun 0xAB80, 0x00 o 0x80
+C 0xBA12 la siguiente
+C 0xBA18 la cuenta de 0xD94E
+C 0xBA22 x 4 bytes cada uno
+C 0xBA2D las entidades de 9 bytes (0xD9F3): la cuenta...
+C 0xBA37 B = cuantas
+C 0xBA38 una: estado 1 y sus datos
+C 0xBA50 y se colocan
+C 0xBA55 la entidad 0xD9F4...
+C 0xBA5F ...segun 0xAB80
+C 0xBA6A su celda en el mapa
+C 0xBA6E tres celdas por encima (una fila: -0x60)...
+C 0xBA72 ...con los caracteres 0x40, 0x41 y 0x42
+C 0xBA80 y la de su sitio, segun su campo 0
+C 0xBA8F la siguiente
+C 0xBA99 los de 0xDA87: la cuenta
+C 0xBAA8 cada uno, 5 bytes y 11 de hueco
+C 0xBABD la otra lista, las entidades que se recogen (0xDAEF): la cuenta
+C 0xBACC cada una: estado 1 y sus datos
+C 0xBADF y en el mapa, su celda a 0x80
+C 0xBAF6 los bloques que se abren (0xDB41): la cuenta
+C 0xBB03 cada uno, 2 + 3 bytes
+C 0xBB16 y se estampan en el mapa
+C 0xBB2C los de 0xDC22: la cuenta
+C 0xBB39 cada uno, 3 bytes
+C 0xBB49 una entidad de la lista de 9 bytes al azar (0xD803 + H, entre las que hay)
+C 0xBB57 0xDC78: su numero
+C 0xBB66 y sus 5 bytes
+L 0xBB77 rellena_el_mapa  0xCF60-0xD7FF a 0x14 (la celda vacia)
+L 0xBB90 carga_fase_editada  la fase de 0xD855 desde su GAMEnn.DAT: el mapa (0x900 bytes) en 0xCF00 y luego lo mismo que en DATA1/DATA2 (lee_los_elementos)
+C 0xBB90 la fase...
+C 0xBB94 ...tambien en 0xD854
+C 0xBB96 el nombre GAMEnn.DAT
+C 0xBB99 abre
+C 0xBB9C no esta: reinicia
+C 0xBBA8 desde el byte 0
+C 0xBBAE el mapa en 0xCF00
+C 0xBBB6 0x900 bytes
+C 0xBBBD 0xD9C4 = 4...
+C 0xBBC4 ...y lo demas detras
+C 0xBBCA lee_los_elementos
+L 0xBBD1 nombre_gamenn  pone en el FCB de 0xDD28 el nombre "GAMEnn  DAT" con nn = la fase de 0xD855 en decimal
+C 0xBBD1 "GAME01  DAT"...
+C 0xBBDA ...y sus dos cifras
+C 0xBBDD la fase
+C 0xBBE0 a BCD
+C 0xBBE3 decenas y unidades
+C 0xBBE6 la primera cifra en ASCII
+C 0xBBEB la segunda
+D 0xBB85 0xBB90 nombre_work  "WORK    DAT"
+D 0xBBF0 0xBBFB nombre_gamenn  "GAME01  DAT": las cifras las cambia nombre_gamenn
+L 0xBBFB pinta_el_mapa  la pantalla entre fases: dos guiones en los tres tercios (0xBD6A en 0x25F8 y 0xBEAB en 0x05F8), otro (0xBEE0), el efecto 0x9C, el dibujo del grupo de la fase de 0xD854 (pinta_el_grupo) y la marca de la fase (pon_la_marca)
+C 0xBBFE el guion de 0xBD6A...
+C 0xBC01 ...en 0x25F8
+C 0xBC07 el de 0xBEAB...
+C 0xBC0A ...en 0x05F8
+C 0xBC10 y el de 0xBEE0
+C 0xBC16 0xD930 y 0xD940 a cero: las cuentas de la animacion
+C 0xBC1D el efecto 0x9C
+C 0xBC22 la fase de la que se viene
+C 0xBC28 y la marca en su sitio
+L 0xBC2E pon_la_marca  la marca de una fase en el mapa: con A, el indice de 0xC3D5 da el desplazamiento en la tabla DE; sus dos bytes mas 0xD8FC/0xD8FD van a 0xD900/0xD901, y el tercero a 0xD902
+C 0xBC2E el desplazamiento de esta fase
+C 0xBC35 en la tabla de DE
+C 0xBC39 la base de 0xD8FC...
+C 0xBC3C ...y el resultado en 0xD900
+L 0xBC4C marca_de_llegada  la marca con la base 0x97/0x73 y la tabla de 0xC3EA (indice 1); despues 0xD8FC = 0xC3
+L 0xBC5E pinta_la_fase_nueva  el dibujo del grupo de la fase de 0xD855 y la marca de la de 0xD856 (tabla 0xC3EA)
+L 0xBC6C anima_el_mapa  un cuadro de la pantalla del mapa: el color de la marca al azar (tabla 0xC355), y la cuenta de 0xD930 lleva el paso de una fase a la otra; en los cambios de grupo (de la 15 a la 16, de la 30 a la 31, de la 45 a la 46) el paso es otro (0xBCE7)
+C 0xBC6C un numero al azar...
+C 0xBC71 ...de la tabla de 0xC355
+C 0xBC78 el color de las dos marcas
+C 0xBC84 la fase de la que se viene (0xD854) y la nueva (0xD855)
+C 0xBC88 de la 15 a la 16
+C 0xBC92 de la 30 a la 31
+C 0xBC9B de la 45 a la 46
+C 0xBCA3 cuantas fases se avanzan
+C 0xBCA9 la cuenta del paso
+C 0xBCAD 59 (0x3B): de la fase 60 a la 1
+C 0xBCB2 a los 0x58 cuadros, la fase nueva
+C 0xBCB6 a los 0xE0, se acaba
+C 0xBCB9 0xD80D = 0xE1
+L 0xBCBE vuelta_al_principio  con 0x3B en 0xD854 - 0xD855: a los 0x58 cuadros la marca de llegada; despues, cuando calla el sonido, 0x80 cuadros mas y a la tarea 0x0A
+C 0xBCC2 el canal de sonido de 0xD810
+C 0xBCC6 aun suena: espera
+C 0xBCC7 la cuenta de 0xD940
+C 0xBCCF 0xD858 + 1...
+C 0xBCD3 ...y 0xD859-0xD86A a cero
+C 0xBCDF la tarea 0x0A
+L 0xBCE7 paso_de_grupo  el paso entre dos grupos: a los 0x58 cuadros la fase nueva; a los 0xE0, la tarea 0x0D
+C 0xBCF4 la tarea 0x0D
+L 0xBD0E pinta_el_grupo  el dibujo del grupo de la fase A (hasta la 15: 0xC005; hasta la 30: 0xC0D5; hasta la 45: 0xC1A5; si no, 0xC275), 13 filas de 16 caracteres en 0x38EC; sus 4 colores (0xC345...) a 0xD904, y la base de las marcas (0xC35D + 2 x (A - 1)) a 0xD8FC con 0xE4
+C 0xBD0F hasta la 15...
+C 0xBD19 hasta la 30...
+C 0xBD23 hasta la 45...
+C 0xBD2D desde la 46
+C 0xBD34 en la fila 7, columna 12
+C 0xBD37 13 filas de 16
+C 0xBD3E sus 4 colores a 0xD904
+C 0xBD46 la base de la marca de la fase A
+C 0xBD58 0xE4
+L 0xBD5B copia_filas  C bytes del guion DE a la VRAM HL, B veces, 32 mas abajo cada vez
+C 0xBD5E una fila
+C 0xBD62 la siguiente: 32 mas abajo
+C 0xC41D B: el paso del orden
+C 0xC447 paso 2
+C 0xC454 0xD948 = 3
+C 0xC459 a avanza_orden
+L 0xC45B paso_3  0xD945 cuenta hacia atras: con su nibble bajo distinto de cero solo cambia 0xD93F (9 u 8 segun su bit 4); al llegar a cero alterna el bit 4, recarga la cuenta (4 u 8) y, con 8, baja 0xD948 con el efecto 0x45; con 0xD948 a cero, cierra (0xD934 y 0xD804 a cero, un rectangulo de 0xC801 en 0x3A2F) y al paso siguiente
+C 0xC45D al volver, 0x98D9
+C 0xC461 la cuenta de 0xD945
+C 0xC466 su nibble bajo
+C 0xC468 a cero: recarga
+C 0xC46B bit 4: 8; si no, 9
+C 0xC472 a 0xD93F
+C 0xC477 bit 4 puesto: cuenta 4
+C 0xC47D si no: cuenta 8...
+C 0xC481 ...0xD948 menos uno...
+C 0xC485 ...y el efecto 0x45
+L 0xC48C recarga_la_cuenta  0xD945 = su nibble alto con la cuenta de B, y alterna el bit 4; con 0xD948 a cero, cierra el paso
+C 0xC48D el nibble alto
+C 0xC48F con la cuenta nueva
+C 0xC490 alterna el bit 4
+C 0xC493 0xD948
+C 0xC497 aun no
+C 0xC49E 0xD934 a cero
+C 0xC4A1 0xD804 a cero
+C 0xC4A7 el rectangulo de 0xC801...
+C 0xC4AA ...en la fila 17, columna 15 (0x3A2F)
+C 0xC4AD 3 de ancho, 2 de alto
+C 0xC4B3 0xD939 + 3
+C 0xC4B9 y 0xC653 con 1
+L 0xC4C0 paso_4  0xD804 + 1; los sprites de 0xD8C8 (Y 0x84, X 0x7C, patron 0xD4 o 0xD0 segun el bit 4, color 0x0E); con el bit 6 de 0xD804, otro sprite (patron 0xDC en Y 0x94) y 0xD804 a cero
+C 0xC4C2 0xD804 + 1
+C 0xC4C7 el sprite de 0xD8C8: Y...
+C 0xC4CC ...X...
+C 0xC4D0 ...patron 0xD4...
+C 0xC4D6 ...o 0xD0 con el bit 4
+L 0xC4D8 color_y_otro_sprite  el color 0x0E y, con el bit 6 de 0xD804, el segundo sprite
+C 0xC4D9 color 14
+C 0xC4DB bit 6: el segundo
+C 0xC4DF el patron del primero, 0xD8
+C 0xC4E3 el segundo: Y 0x94...
+C 0xC4E6 ...X 0x7C...
+C 0xC4E9 ...patron 0xDC...
+C 0xC4EC ...color 14
+C 0xC4EE 0xD804 a cero
+L 0xC4F4 paso_5  mueve el sprite de 0xD8C8 segun los bits de 0xD804 (0: Y - 1; 1: X + 1 o - 1 segun el bit 4) y copia su posicion al de 0xD8CC (16 mas abajo)
+C 0xC4FD 0xD804
+C 0xC500 bit 0: la Y no se toca
+C 0xC504 si no, sube
+C 0xC506 bit 1: la X...
+C 0xC50A ...con el bit 4 a la izquierda...
+C 0xC511 ...si no, a la derecha
+L 0xC512 copia_al_segundo  el sprite de 0xD8CC en la Y del primero + 16 y su misma X
+C 0xC513 el segundo
+C 0xC518 Y + 16
+C 0xC51D la misma X
+C 0xC51F la Y del primero...
+C 0xC520 ...hasta 0x38
+C 0xC525 los dos sprites fuera (Y 0xC3)
+C 0xC529 y 0xC653 con 1
+L 0xC530 paso_6  "KEYWORD" (0xC807, en 0x38CC) y, si la fase de la que se viene es la 15, la 30 o la 45, la palabra clave de ese grupo en 0x3909: "CRYSTAL BALL", "NILE RIVER" o "KING SHIP"; despues el efecto 0x19
+C 0xC532 "KEYWORD"
+C 0xC538 la fase acabada
+C 0xC53B la 15...
+C 0xC53F ...CRYSTAL BALL
+C 0xC542 en la fila 8, columna 9
+C 0xC54A la 30...
+C 0xC54E ...NILE RIVER
+C 0xC559 la 45...
+C 0xC55D ...KING SHIP
+C 0xC566 el efecto 0x19
+C 0xC56C 0xD804 a cero
+D 0xC807 0xC812 texto_keyword  guion de texto: destino 0x38CC, 7 letras, "KEYWORD" (cada letra, su ASCII menos 0x20)
+D 0xC812 0xC822 clave_15  "[CRYSTAL BALL]" (14 caracteres; los corchetes son el 0x3B), la palabra clave del primer grupo
+D 0xC822 0xC831 clave_30  "NILE RIVER", entre espacios y corchetes: la del segundo grupo
+D 0xC831 0xC83F clave_45  "KING SHIP": la del tercero
+L 0xC648 parpadea_al_salir  0xD804 + 1, y con su bit 5 el dibujo 0 o 1 del personaje (0xC653)
+C 0xC64C bit 5: cada 32 cuadros
+L 0xC653 pon_el_personaje  dos sprites en 0xD8C0 en la posicion de 0xD937/0xD939 (la X dos menos con A = 0), con el patron de la tabla 0xC679 segun A y el siguiente + 4
+C 0xC653 la X...
+C 0xC659 ...y la Y
+C 0xC65A el buffer de sprites
+C 0xC660 A = 0: la X dos menos
+C 0xC662 el patron de la tabla 0xC679
+L 0xC66D un_sprite  Y, X, patron (y + 4 para el siguiente) en HL; HL avanza 4
+L 0xC83F secuencia_4  una secuencia por pasos (B = el paso del orden), con nueve sprites en 0xD8C8
+C 0xC844 paso 1
+C 0xC846 el registro del jugador de 0xCB9F...
+C 0xC849 ...a 0xD934 (12 bytes)
+C 0xC851 y 0xCA52 con 1
+C 0xC856 nueve sprites de 0xCC55...
+C 0xC859 ...al buffer de 0xD8C8
+C 0xC861 0xD948 = 3
+C 0xC866 0xD804 a cero
+L 0xC86D tras_la_fase_paso_2  0xD804 + 1; el patron de los nueve (0xD4 o 0xD0 segun su bit 4); con su bit 7, otros nueve sprites (0xCC79) y 27 bytes de 0xCC9D a 0xD96C, 0xD804 = 0x38, 0xD96A = 0 y 0xD96B = 0xFF
+C 0xC874 bit 4...
+C 0xC876 ...0xD4...
+C 0xC87A ...o 0xD0
+C 0xC87C nueve sprites
+C 0xC87E desde el patron del primero
+L 0xC881 pon_patron_9  el patron A en los nueve sprites, de 4 en 4
+C 0xC888 bit 7: cambio
+C 0xC88B los nueve de 0xCC79
+C 0xC896 27 bytes de 0xCC9D...
+C 0xC899 ...a 0xD96C
+C 0xC8A1 0xD804 = 0x38
+C 0xC8A7 0xD96A = 0...
+C 0xC8AD ...0xD96B = 0xFF
+L 0xC8B0 tras_la_fase_paso_3  cuenta 0xD804 hacia atras moviendo los sprites (0xC9D7, 0xCA7C); a cero alterna 0xD96A, sube 0xD96B y toma su cuenta de 0xCCB8; con 0xFF en la tabla, los nueve fuera (Y 0xE0) y 0xD804 = 0x20; con el bit 0 de 0xD96B, alterna el bit 0 de los nueve colores
+C 0xC8B2 mueve
+C 0xC8B5 la cuenta
+C 0xC8BA y 0xCA7C
+C 0xC8C0 aun no
+C 0xC8C2 0xD96A alterna...
+C 0xC8C9 ...0xD96B sube...
+C 0xC8CD ...y da la cuenta nueva de 0xCCB8
+C 0xC8D7 0xFF: se acabo
+C 0xC8D9 la cuenta nueva
+C 0xC8DA 0xD96B impar...
+C 0xC8E0 ...alterna el bit 0 de los nueve colores
+L 0xC8ED fuera_los_9  los nueve sprites a Y 0xE0, 0xD804 = 0x20, y al paso siguiente
+L 0xC902 tras_la_fase_paso_4  espera 0xD804 cuadros y pone los nueve sprites en Y 0xC3
+C 0xC909 Y 0xC3
+L 0xC919 tras_la_fase_paso_5  0xCA3E; con 0xD804 a 0x5F o mas, dos sprites (0xD8C2) fuera y 0xD804 = 0x20
+C 0xC91E hasta 0x5F
+C 0xC924 los dos de 0xD8C2 a Y 0xE0
+L 0xC939 tras_la_fase_paso_6  espera 0xD804 cuadros, los dos de 0xD8C0 a Y 0xC3 y 0xD804 = 0x40
+L 0xC955 tras_la_fase_paso_7  espera 0xD804 cuadros y pasa a la tarea 8 (0xD800)
+C 0xC95C la tarea 8
+L 0xC962 pantalla_final_4  como la pantalla final de 0xC57E: sprites fuera, la accion pendiente 0x20, el efecto 0x93, el mapa vacio, los guiones 0xCAF3 (0x2480) y 0xCB79 (0x0480), 0xC6DF y 0xCBAB, y diez y cinco rectangulos de 4x2 de las tablas 0xCC27/0xCC3B y 0xCC43/0xCC4D
+C 0xC965 el temporizador: aun no
+C 0xC969 la accion pendiente 0x20
+C 0xC96E el efecto 0x93
+C 0xC973 el mapa vacio...
+C 0xC976 ...y el buffer de sala a cero
+C 0xC983 el guion de 0xCAF3 en 0x2480 (tres tercios)
+C 0xC98C el de 0xCB79 en 0x0480
+C 0xC995 0xC6DF
+C 0xC99B 0xCBAB
+C 0xC9A1 diez rectangulos: posiciones en 0xCC27...
+C 0xC9A6 ...y dibujos desde 0xCC3B
+C 0xC9AD y cinco: 0xCC43 y 0xCC4D
+C 0xC9BC al paso siguiente
+L 0xC9C1 rectangulos  B rectangulos de 4x2: la posicion VRAM de cada uno de la tabla HL, el dibujo de IX (que avanza)
+C 0xC9C2 la posicion
+C 0xC9CB 4 de ancho, 2 de alto
+L 0xC9D7 mueve_en_la_secuencia  con 0xD934 a cero, la misma cuenta que paso_3 de 0xC45B (0xD945, 0xD93F, el efecto 0x45 y 0xD948); al acabar 0xD948 la repone a 3, 0xD934 = 1, alterna 0xD936 y 0xD940 = 0x10; con 0xD934 puesto, a 0xCA32
+C 0xC9D7 al volver, 0x98D9
+C 0xC9DB 0xD934 puesto...
+C 0xC9DF ...a 0xCA32
+C 0xC9E1 la cuenta de 0xD945
+L 0xCA0C recarga_4  como recarga_la_cuenta (0xC48C), y al llegar 0xD948 a cero la repone a 3 y cambia de sentido (0xD936)
+C 0xCA18 0xD948 = 3 otra vez
+C 0xCA1D 0xD934 = 1
+C 0xCA22 alterna 0xD936
+C 0xCA27 0xD940 = 0x10
+L 0xCCD1 entrada_de_claves  con el bit 6 de 0xD802, Ctrl+K abre una entrada de texto ("KEYWORD"): las letras van a 0xDC92 (hasta 16) y, con RETURN, se comparan con las cuatro claves de 0xCE30: CRYSTAL BALL (a la fase 16), NILE RIVER (31), KING SHIP (46) y YOSHITAKA ITOH (60)
+C 0xCCD1 0xD802...
+C 0xCCD5 ...bit 6: si no, nada
+C 0xCCD8 0xDC80 bit 7: la entrada ya esta abierta
+C 0xCCDF fila 6, bit 1: Ctrl
+C 0xCCE8 fila 4, bit 0: la K
+C 0xCCF1 Ctrl+K: se abre
+C 0xCCF3 los 4 bytes de 0xCE70 a 0xDC88
+L 0xCD00 teclea  con el bit 4 de 0xD808 (la barra) un espacio; si no, la tecla de 0xCDB5; la letra va a 0xDC92 y, con 16, se cierra
+C 0xCD00 0xD808 bit 4...
+C 0xCD05 ...un espacio (0)
+C 0xCD09 la tecla pulsada
+C 0xCD0D ninguna: pinta y mira RETURN
+C 0xCD0F a su sitio en 0xDC92
+C 0xCD17 hasta 16
+C 0xCD1E acarreo: la entrada sigue
+L 0xCD22 pinta_la_entrada  el recuadro (0xCE7D, 18x5 en 0x3947), "KEYWORD" (0xCE74, en 0x3969) y lo tecleado (0xDC92, en 0x39A8); con RETURN (fila 7 bit 7) compara con las claves
+C 0xCD22 el recuadro...
+C 0xCD25 ...en la fila 10, columna 7...
+C 0xCD28 ...5 filas de 18
+C 0xCD2E "KEYWORD"
+C 0xCD3A lo tecleado
+C 0xCD46 fila 7...
+C 0xCD4B ...bit 7: RETURN
+C 0xCD4F CRYSTAL BALL?
+C 0xCD57 la fase 16 (0xD855) y 0xD856 = 1
+L 0xCD5D a_la_fase_de_la_clave  0xABBB y 0xD857 = 2; despues 0xD80D = 1 y la entrada se cierra
+L 0xCD65 cierra_la_entrada  0xD80D = 1 y el bit 7 de 0xDC80 a cero
+L 0xCD72 otras_claves  NILE RIVER: fase 31 (0x1F), 0xD856 = 4; KING SHIP: fase 46 (0x2E), 0xD856 = 1; YOSHITAKA ITOH: fase 60 (0x3C) y 0xD856 = 8 (0xD857 = 4, que a_la_fase_de_la_clave deja en 2); ninguna: se cierra sin cambiar nada
+C 0xCD72 NILE RIVER?
+C 0xCD7A la fase 31, 0xD856 = 4
+C 0xCD82 KING SHIP?
+C 0xCD8A la fase 46, 0xD856 = 1
+C 0xCD92 YOSHITAKA ITOH?
+C 0xCD9A la fase 60...
+C 0xCDA0 ...0xD856 = 8 y 0xD857 = 4
+L 0xCDA8 compara_clave  Z si los 16 bytes de DE son los de 0xDC92
+L 0xCDB5 lee_tecla  A = el caracter de la tecla recien pulsada (filas 2 a 5 de la matriz contra las de antes, por la mascara de 0xCE2C y la tabla de 0xCE04), 0 si ninguna
+C 0xCDB5 lo de antes a 0xDC8C
+C 0xCDC0 la mascara de cada fila
+C 0xCDC6 desde la fila 2
+C 0xCDC9 la fila
+C 0xCDCC a 1 lo pulsado, con su mascara
+C 0xCDD3 hasta la 5
+C 0xCDD7 cuatro filas
+C 0xCDDD lo de antes...
+C 0xCDDF ...y lo de ahora: recien pulsado
+L 0xCDE8 tecla_a_caracter  el caracter de la tabla de esa fila (0xCE04) por el bit pulsado
+C 0xCDE9 la fila
+C 0xCDF8 el numero del bit
+C 0xCE02 el caracter
+D 0xCE30 0xCE70 claves  las cuatro claves, 16 bytes cada una (letra = ASCII - 0x20): "CRYSTAL BALL", "NILE RIVER", "KING SHIP" y "YOSHITAKA ITOH"; la cuarta no sale en ninguna pantalla
+D 0xCE70 0xCE7D textos_entrada  4 bytes que se copian a 0xDC88 y "KEYWORD" para la entrada
+C 0xCAB6 el patron de la tabla 0xCAEB
+C 0xC9F6 bit 4 de la cuenta: 4 u 8
+C 0xCA52 la X del jugador
+C 0xCA58 su Y
+C 0xCAA2 la Y del sprite, / 4...
+C 0xCAA7 ...ocho dibujos
+C 0xBAA8 una entrada de 0xDA87
+C 0xC66D la Y
+C 0xC66F la X
+C 0xC671 el patron
+C 0xCA6E la Y
+C 0xCA70 la X
+C 0xCA72 el patron
+C 0xCDE8 D = los bits pulsados
+C 0xBAE5 cada una de la otra lista
+C 0xBAE7 su celda...
+C 0xBAEA ...a 0x80
+C 0xBB1A estampa un bloque
+C 0xBB1D el siguiente, 7 bytes mas alla
+C 0xBC4C la base de la marca...
+C 0xBC50 ...0x97, 0x73
+C 0xBC55 la marca 1 de 0xC3EA
+C 0xBC5B y despues 0xD8FC = 0xC3
+C 0xBC5E la fase nueva
+C 0xBC64 y su marca
+C 0xBC67 la tabla de 0xC3EA
+C 0xBC6A a pon_la_marca
+C 0xC8F4 Y en el sprite
+C 0xC8F5 de 4 en 4
+C 0xC92B Y en el sprite
+C 0xC92C de 4 en 4
+C 0xC947 Y en el sprite
+C 0xC948 de 4 en 4
+C 0xC910 Y en el sprite
+C 0xC911 de 4 en 4
+C 0xCA7C 0xD96A...
+C 0xCA80 ...y la cuenta de 0xD804
+C 0xCA83 0xD96A puesto: a 0xCAD6
+C 0xCA85 cuadros impares: nada
+C 0xC8E3 alterna el bit 0 del color
+C 0xC8E7 de 3 en 3...
+C 0xCA32 la cuenta de 0xD940
+C 0xCA37 aun no
+C 0xCACA el patron (+ 0x60 en impares)
+C 0xCACD la siguiente entrada de 0xD96C, 3 bytes mas alla
+C 0xCCBF 0xDC92-0xDCA1 a cero...
+C 0xCCC2 ...y el puntero de la entrada al principio
+C 0xC939 paso 6
+C 0xC93B la cuenta
+C 0xCA3E 0xD804 + 1
+C 0xCA42 a los 0x20...
+C 0xCA47 ...el efecto 0x16
+C 0xCA91 una de las nueve
+C 0xCA92 su estado
+C 0xCA96 bit 0: sube; si no, baja
+C 0xCAE3 Y
+C 0xCDAD un byte de la clave
+C 0xCDAE contra lo tecleado
+C 0xBB77 0xCF60...
+C 0xBB7D ...0x89F bytes...
+C 0xBB80 ...a 0x14
+C 0xCABF la Y al sprite
+C 0xCAC1 la X
+C 0xCAC4 impar...
+C 0xCAC8 ...+ 0x60
+C 0xCA01 0xD948 - 1...
+C 0xCA05 ...con el efecto 0x45
+C 0xBAA9 dos bytes que no se leen
+C 0xBAAB tres del fichero
+C 0xBAB5 y 11 de hueco: 16 por entrada
+D 0xC67B 0xC6AB guion_dibujo_76d6  Guion para 0x451A del cartucho, cargado en 0x7642 del cartucho (por su puntero; hasta donde los bytes son los del cartucho)
+D 0xC6C1 0xC6DC guion_7707  Guion para 0x451A del cartucho, cargado en 0x764B del cartucho (por su puntero; hasta donde los bytes son los del cartucho)
+D 0xC7EE 0xC7FB plantilla_registro_del_jugador  Los doce bytes con que tarea_10_reinicia_al_jugador (0x75B8 del cartucho-0x75C1 del cartucho) recarga el registro del jugador de 0xD934: estado, entrada, direccion, posicion y el resto de campos. La copia empieza en 0xC7EF, un byte dentro de este bloque
+D 0xC355 0xC35D colores_del_aviso  Los ocho colores por los que pantalla_en_reposo (0x77BC del cartucho) hace ciclar los sprites 19 y 20, uno por cada valor de (0xD803) mod 8
+D 0xBD6E 0xBE17 guion_dibujo_7836_disco  Guion para 0x451A del cartucho, cargado por 0x773C del cartucho. Es el guion de 0x7836 del cartucho, corrido aqui a 0xBD6E, con 43 bytes distintos del cartucho.
+D 0xBB6F 0xBB77 ocho_bytes_bb6f  00 00 00 0E 00 00 04 06; ninguna instruccion trazada los lee.
+D 0xBCFC 0xBD0E felicitacion_suelta  Codigo que el trazado no alcanza: el guion de 0xC3F6 (CONGRATULATION) por 0x8705 y dos veces 0x85FA con DE = 0x5000.
+D 0xBD6A 0xBD6E cabeza_guion_mapa  Los cuatro primeros bytes del guion de 0xBD6A (el mapa entre fases, en VRAM 0x25F8, por 0xBBFE); desde 0xBD6E sigue como el de 0x7836 del cartucho.
+D 0xBE17 0xBEAB sigue_guion_mapa  Sigue el guion de 0xBD6A: no hay otra referencia hasta 0xBEAB.
+D 0xBEAB 0xBEE0 guion_mapa_2  El guion del mapa que 0xBC07 dibuja en los tres tercios (VRAM 0x05F8).
+D 0xBEE0 0xC005 guion_mapa_3  El guion con direccion del mapa, por 0xBC10.
+D 0xC005 0xC0D5 grupo_1  El dibujo del grupo de las fases 1-15: 13 filas de 16 caracteres (pinta_el_grupo, 0xBD11).
+D 0xC0D5 0xC1A5 grupo_2  El dibujo del grupo de las fases 16-30.
+D 0xC1A5 0xC275 grupo_3  El dibujo del grupo de las fases 31-45.
+D 0xC275 0xC345 grupo_4  El dibujo del grupo de las fases 46-60.
+D 0xC345 0xC355 donde_va_cada_grupo  Cuatro grupos de 4 bytes (HL de pinta_el_grupo), uno por dibujo de grupo.
+D 0xC35D 0xC3D5 sesenta_parejas  120 bytes, 60 parejas de valores (0x3F-0x87, 0x62-0xD2); ninguna instruccion trazada apunta aqui.
+D 0xC3D5 0xC3DE desplazamiento_por_marca  El desplazamiento de cada marca del mapa (indice A, por pon_la_marca 0xBC2E).
+D 0xC3DE 0xC3EA marcas_de_la_fase  La tabla de marcas de la fase de la que se viene (DE de 0xBC2B): tres bytes por marca, dos sumados a 0xD8FC/0xD8FD.
+D 0xC3EA 0xC3F6 marcas_fase_nueva  La de la fase nueva (DE de 0xBC67).
+D 0xC3F6 0xC41D guion_congratulation  Guion de texto con direccion (VRAM 0x38C9): CONGRATULATION y SPECIAL BONUS (ASCII-0x20). Solo lo apunta el codigo suelto de 0xBCFC.
+D 0xC679 0xC67B patrones_c679  Dos patrones (0xC0, 0xC8) que 0xC662 escoge por suma_a_de.
+D 0xC6AB 0xC6C1 cola_guion_c67b  22 bytes entre el guion de 0xC67B y el de 0xC6C1; ninguna instruccion trazada apunta a ellos.
+D 0xC6DC 0xC6DF tres_bytes_c6dc  18 D0 00; nada apunta aqui (el guion siguiente empieza en 0xC6DF).
+D 0xC6DF 0xC7E2 guion_c6df  Guion con direccion que dibujan 0xC5B1 y 0xC995.
+D 0xC7E8 0xC7EE celdas_sueltas  Los bytes bajos de las seis celdas de la fila 0x39xx que pinta_celdas_sueltas (0xC603) llena con el patron 0x97.
+D 0xC7FB 0xC801 rectangulo_c7fb  Rectangulo de 3x2 caracteres que 0xC5F7 pone en VRAM 0x3A2F (el nombre de la sala).
+D 0xC801 0xC807 rectangulo_c801  El rectangulo de 3x2 que 0xC4A7 pone en VRAM 0x3A2F.
+D 0xCA7A 0xCA7C patrones_ca7a  Dos patrones (0xC0, 0xC8) que 0xCA63 escoge por suma_a_de.
+D 0xCAEB 0xCB9F datos_caeb  180 bytes antes del registro del jugador; empiezan como patrones_del_enemigo (0x70B6 del cartucho, 8 de 11 bytes iguales); ninguna instruccion trazada apunta a 0xCAEB.
+D 0xCB9F 0xCBAB registro_del_jugador_inicial  Los 12 bytes que 0xC846 copia a 0xD934: el registro del jugador al empezar.
+D 0xCBAB 0xCC55 datos_cbab  170 bytes entre el registro del jugador y los sprites; ninguna instruccion trazada apunta aqui.
+D 0xCC55 0xCC79 nueve_sprites_1  Nueve sprites (36 bytes) que 0xC856 copia al buffer de 0xD8C8.
+D 0xCC79 0xCC9D nueve_sprites_2  Otros nueve que 0xC88B copia al mismo buffer cuando sale el bit 7.
+D 0xCC9D 0xCCBF datos_cc9d  Los 27 bytes que el paso 2 copia a 0xD96C, y siete mas.
+D 0xCE04 0xCE0C filas_de_teclas  Cuatro punteros (0xCE0C, 0xCE14, 0xCE1C, 0xCE24): el caracter de cada bit en las filas 2 a 5 de la matriz (tecla_a_caracter, 0xCDEB).
+D 0xCE0C 0xCE2C caracteres_de_teclas  Los caracteres de esas cuatro filas, ocho por fila (0 = ninguno).
+D 0xCE2C 0xCE30 mascaras_de_filas  La mascara de cada fila (C0 FF FF FF), por 0xCDC0.
+D 0xCE7D 0xCED8 recuadro_de_claves  El recuadro de la entrada de claves: 18 x 5 = 90 ceros que pinta_la_entrada (0xCD22) pone en VRAM 0x3947; detras, un 0xFF en 0xCED7, el ultimo byte que carga el BLOAD.
+C 0xB9A7 una pantalla: guarda la cuenta, el puntero de la entrada y el destino
+C 0xB9AD HL = el puntero de la entrada
+C 0xB9B2 IX = el destino de esta pantalla
+C 0xB9B7 DE = IX: su sitio en el mapa
+C 0xB9BC una fila
+C 0xB9C1 32 bytes del fichero a DE
+C 0xB9C7 DE += 0x60
+C 0xB9CB las 23 filas
+C 0xB9D6 el byte siguiente de la entrada
+C 0xB9D7 las tres pantallas
+C 0xB9DE HL = 0xD9C5, la primera entrada
+C 0xB9DF DE = las entradas; HL vuelve a ser la posicion en el fichero
+C 0xB9E2 su primer byte
+C 0xB9E5 DE salta un byte
+C 0xB9E6 y dos mas
+C 0xBA0A el byte de la marca
+C 0xBA0C y dos bytes mas del fichero
+C 0xBA16 las cuatro
+C 0xBA1F HL al byte siguiente del fichero
+C 0xBA2A esos bytes a 0xD94E
+C 0xBA33 la cuenta tambien va a 0xD9F3
+C 0xBA39 su byte 0
+C 0xBA40 el siguiente
+C 0xBA4A tres bytes de hueco: 9 por entidad
+C 0xBA4E todas
+C 0xBA57 HL = el campo 2 de la entidad
+C 0xBA5B 0xAB80 decide si se queda
+C 0xBA75 la fila siguiente, una celda a la izquierda (0x60 - 1)
+C 0xBA7B dos celdas a la derecha
+C 0xBA96 hasta la cuenta de 0xD9F3
+C 0xBA9C A = la cuenta
+C 0xBAA0 que tambien se copia a 0xDA87
+C 0xBAC4 la cuenta tambien a 0xDAEF
+C 0xBAD1 sus tres bytes
+C 0xBADC todas
+C 0xBAE4 B = la cuenta; HL = la primera, dos bytes mas alla
+C 0xBAEF HL += 5: la siguiente
+C 0xBAF9 HL al byte siguiente del fichero
+C 0xBAFD la cuenta a 0xDB41
+C 0xBAFF ninguno: a los de 0xDC22
+C 0xBB01 DE = el primero, tras la cuenta
+C 0xBB02 B = cuantos
+C 0xBB04 dos bytes...
+C 0xBB0A ...un hueco...
+C 0xBB0B ...y tres seguidos
+C 0xBB11 y otro hueco: 7 por bloque
+C 0xBB13 todos
+C 0xBB15 guarda la posicion en el fichero
+C 0xBB22 la cuenta de los estampados (0xDB40)...
+C 0xBB28 ...hasta la de 0xDB41
+C 0xBB2B HL vuelve a ser la posicion en el fichero
+C 0xBB2F A = la cuenta...
+C 0xBB32 ...que tambien se copia
+C 0xBB36 ninguno: se acaba
+C 0xBB38 B = cuantos
+C 0xBB3A un hueco y un byte del fichero
+C 0xBB3E otro hueco y dos bytes
+C 0xBB46 todos
+C 0xBB4F baja hasta quedar por debajo de la cuenta de 0xD9F4
+C 0xBB5B 0xDC79 a cero
+C 0xBB5E DE = 0xDC7B
+C 0xBB61 esa es la entidad activa
+C 0xBB6C a 0xDC7B
+C 0xBB9F otra vez el nombre...
+C 0xBBA2 ...y se abre de verdad
+C 0xBBA5 registros de un byte
+C 0xBBB1 la zona de transferencia en 0xCF00
+C 0xBBB9 HL = 0x900, la posicion tras el mapa (se guarda)
+C 0xBBCD y cierra

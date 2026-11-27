@@ -1,0 +1,7 @@
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x41B4   # en el cartucho, 0x4251
+0x4200   # en el cartucho, 0x429D
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x41BE   # en el cartucho, 0x425B
+# a mano
+!tabla 0x403C   # DESPACHA: salta por la tabla que va tras su `call` (con la forma de traza.py no la encuentra)

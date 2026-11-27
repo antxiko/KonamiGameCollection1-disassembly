@@ -1,0 +1,974 @@
+# --- HEREDADO (hereda_notas.py) de KV: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xB95F el guion 0xA333 en VRAM 0x0228
+C 0xB973 el guion 0xA397 en VRAM 0x03B8
+C 0xB97C seis repeticiones del mismo guion, una cada 8 filas
+C 0xB981 DE = el guion 0xA329
+L 0xB981 repite_franja_seis_veces  Bucle que dibuja el guion 0xA329 seis veces, bajando 8 filas de VRAM en cada vuelta
+C 0xB986 lo dibuja en los tres tercios
+C 0xB98B la vuelta siguiente, 8 filas mas abajo
+C 0xB991 rematado el bucle, el guion 0xA3AC en VRAM 0x0430
+C 0xC154 HL = VRAM 0x3820, la primera fila util de la pantalla
+L 0xC154 vuelca_la_vista  Vuelca a la tabla de nombres (desde VRAM 0x3820) la ventana del buffer de sala que empieza en DE, traduciendo cada celda con traduce_celda_a_patron
+C 0xC160 A = el byte del buffer de sala
+L 0xC160 escribe_fila_de_celdas  Escribe una fila de B celdas del buffer de sala en el puerto de datos del VDP, traduciendo cada byte con traduce_celda_a_patron
+C 0xC161 traducido a numero de patron
+C 0xC165 al puerto de datos del VDP
+C 0xC169 hasta acabar la fila
+C 0xC5B7 HL = 0xD9C4
+C 0xC5BA := 4, las cuatro entradas fijas de esta lista
+C 0xC5BF B := 0, el contador de las cuatro
+L 0xC5C1 reparte_una_de_las_cuatro  Una entrada: el 0xFF del descriptor marca la que no existe (se copia tal cual y se saltan sus siete bytes); el resto se descomprime
+C 0xC5C9 A = (0xD856)
+C 0xC5CC su mitad, topada en 3
+C 0xC5D4 comparada con el indice de esta entrada
+C 0xC5D6 por defecto, el byte vale 0x10
+C 0xC5D8 si coincide, se queda en 0x10
+L 0xC5E1 siguiente_de_las_cuatro  Final del bucle de las cuatro entradas fijas, y de ahi al reparto de los enemigos
+C 0xC5E2 una entrada mas
+C 0xC5E3 hasta cuatro
+C 0xC5E9 A = cuantos ENEMIGOS trae la sala
+C 0xC5EA anotado en 0xD964, el tope de la lista de enemigos
+C 0xC5F9 copiados de golpe a 0xD94E
+C 0xC5FB DE = 0xD9F3, el tope de la lista de objetos
+C 0xC5FE A = cuantos objetos trae la sala
+C 0xC614 los tres bytes que quedan del registro
+C 0xC645 mas 0x40: el patron del objeto en la sala
+L 0xC649 siguiente_objeto_a_estampar  Final del bucle de estampado, y de ahi al reparto de la lista de 17 bytes
+C 0xC64C el indice sube uno
+C 0xC64F contra el tope de 0xD9F3
+C 0xC653 DE = 0xDA87, el tope de la lista de 17
+C 0xC657 anotado
+C 0xC65B con cero, esa lista se salta entera
+L 0xC65E reparte_una_de_diecisiete  Una entidad de la lista de 17 bytes: solo la posicion descomprimida, y el salto de 0x0B+2 = 13 bytes hasta la siguiente
+C 0xC66A 0x0B mas los dos inc de arriba: el paso dentro del descriptor
+C 0xC674 anotado
+C 0xC678 con cero, esta lista se salta entera
+C 0xC67C el campo 0 vale 1
+C 0xC68B HL = 0xDAEF, para recorrerla otra vez y marcar sus celdas
+C 0xC68E B = cuantas hay
+C 0xC693 lee su celda de sala
+C 0xC696 y le pone 0x80
+C 0xC69B HL += 5: la entrada siguiente
+C 0xC6A2 A = cuantos bloques
+L 0xC6A2 reparte_los_bloques  Anota en 0xDB41 cuantos bloques que se abren trae la sala y reparte sus campos
+C 0xC6A4 DE = 0xDB41, el tope de la lista de bloques
+C 0xC6A9 sin bloques, se salta entera
+L 0xC6AD reparte_un_bloque  Un bloque: copia dos bytes tal cual y parte el tercero en tres campos -la X alineada a 8, el bit 1 y los bits que acaban en 0x0C-
+C 0xC6AE los dos primeros bytes, tal cual
+C 0xC6BD IX = 0xDB42, para estampar los bloques recien repartidos
+C 0xC6C1 estampa este bloque
+L 0xC6C1 estampa_un_bloque  Estampa en el buffer de sala el bloque numero (0xDB40) y pasa al siguiente, siete bytes mas alla
+C 0xC6C4 IX += 7: el bloque siguiente
+C 0xC6CC el indice sube uno
+C 0xC6D3 DE = 0xDC22, el tope de la lista de trampas
+L 0xC6D3 reparte_las_trampas  Anota en 0xDC22 cuantas trampas trae la sala y descomprime la posicion de cada una
+C 0xC6D6 A = cuantas hay
+C 0xC6DA sin trampas, se salta entera
+L 0xC6DD reparte_una_trampa  Una trampa: solo su posicion descomprimida
+# --- HEREDADO (hereda_notas.py) de KING.USR: el mismo codigo instruccion a instruccion ---
+# --- HEREDADO (hereda_notas.py) de KING: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xC5A7 ...a cero
+C 0xC618 todas
+C 0xC621 HL = el campo 2 de la entidad
+C 0xC63A y la de su sitio, segun su campo 0
+C 0xC649 la siguiente
+C 0xC65E una entrada de 0xDA87
+C 0xC67B cada una: estado 1 y sus datos
+C 0xC688 todas
+C 0xC690 B = la cuenta; HL = la primera, dos bytes mas alla
+C 0xC691 cada una de la otra lista
+C 0xC6A7 la cuenta a 0xDB41
+C 0xC6AC B = cuantos
+C 0xC6AD cada uno, 2 + 3 bytes
+C 0xC6BA todos
+C 0xC70C y sus 5 bytes
+C 0xC79F otra vez el nombre...
+C 0xC7A8 desde el byte 0
+C 0xC7B1 la zona de transferencia en 0xCF00
+C 0xC825 y cierra
+C 0xC829 "GAME01  DAT"...
+
+
+# --- A MANO: EDIT.USR, el editor (2026-11-27). Lo carga KING.USR en 0xB92D, encima de GAME.USR; la tabla de 0xB92D es la misma que la de GAME.USR con tres entradas mas ---
+D 0xB926 0xB92D cabecera_bload  La cabecera de BLOAD: 0xFE, inicio 0xB92D, fin 0xC940, ejecucion 0xB92D.
+L 0xB92D tabla_del_editor  Diez saltos que llama KING.USR: las siete de GAME.USR en el mismo orden (0-6) y tres solo del editor (7-9: cada cuadro del editor, su pantalla y el paso a la tarea 1)
+C 0xB92D 0: copia_filas, la misma de GAME.USR (0xBD5B)
+C 0xB930 1: la carga de la fase del editor (0xC597)
+C 0xB933 2: el mapa entre fases (0xBBFB)
+C 0xB936 3: lo que KING.USR hace cada cuadro con el bit 0 de 0xD851 a cero (0xBC6C)
+C 0xB939 4: la secuencia de 0xC83F
+C 0xB93C 5: la de 0xC41D
+C 0xB93F 6: en GAME.USR, las claves; aqui 0xB94B, que vuelve sin acarreo
+C 0xB942 7: cada cuadro del editor (KING.USR 0x8472)
+C 0xB945 8: dibuja la pantalla del editor (KING.USR 0x8479)
+C 0xB948 9: pone el editor en el estado 1, el menu (KING.USR 0x8485)
+L 0xB94B sin_claves  La entrada 6: `or a / ret`, sin acarreo; KING.USR (0x96E7) sigue con el bucle de juego
+L 0xB94D pinta_el_editor  La pantalla del editor: el marco (0xC2D5), los guiones de KING.USR del fondo del juego, y los valores de partida de 0xDC82-0xDCA1
+C 0xB94D el guion con direccion de 0xC2D5
+C 0xB953 el guion de 0xA1F2 de KING.USR en los tres tercios (VRAM 0x2200)
+C 0xB95C la columna decorativa de KING.USR
+C 0xB968 voltea 15 patrones de 0x2340 a 0x23B8 (voltea_patrones de KING.USR)
+C 0xB99A once bytes de 0xB9B6...
+C 0xB99D ...a 0xDC82: el cursor y lo demas al empezar
+C 0xB9A5 0xDC92 = 0x13...
+C 0xB9AB ...y 0xDC93 = 0x0C
+C 0xB9AD 0xDCA0 y 0xDCA1 = 2
+D 0xB9B6 0xB9C1 partida_del_editor  Once bytes que pinta_el_editor copia a 0xDC82 (son 0x11 los que copia: los seis siguientes son el principio de cada_cuadro_del_editor)
+L 0xB9C1 cada_cuadro_del_editor  La entrada 7: las teclas de funcion (fila 6 de la matriz, con flanco en 0xDC90) y Q; luego salta por el estado de 0xDC80
+C 0xB9C1 B = el estado del editor (0xDC80)
+C 0xB9C5 la fila 6 de la matriz: F3 F2 F1 CODE CAPS GRAPH CTRL SHIFT
+C 0xB9CA a 1 lo pulsado
+C 0xB9CB 0xDC91: la muestra anterior
+C 0xB9D0 los bits recien pulsados...
+C 0xB9D3 ...en 0xDC90
+C 0xB9D4 CTRL recien pulsada: sigue el editor
+C 0xB9D8 la fila 4: Q es el bit 6
+C 0xB9DD sin Q: sigue el editor
+C 0xB9E1 con Q: la tarea 0 (0xD800-0xD803 a cero)...
+C 0xB9EA ...y 0xDC80-0xDCAF a cero: se sale del editor
+L 0xB9F8 estado_1_menu  Estado 1, el menu de caracteres: F3 elige, F2 pregunta si se borra todo, F4 y F5 las otras pantallas; si no, los cursores mueven la eleccion (0xDC81)
+C 0xB9F8 estado 1?
+C 0xB9FD cinco bytes de 0xC1C4 al sprite de 0xD8B4
+C 0xBA09 A = los recien pulsados de la fila 6
+C 0xBA0A F3: elegir
+C 0xBA0E F2: borrar
+C 0xBA12 la fila 7: F4 es el bit 0, F5 el 1
+C 0xBA17 F4
+C 0xBA1B F5
+C 0xBA1F si no, la eleccion del menu (0xDC81)...
+C 0xBA22 ...sube o baja con los cursores (flanco de 0xD808)
+C 0xBA28 de 0 a 15
+C 0xBA2B y su posicion en la tabla de 0xC175...
+C 0xBA35 ...va al sprite de la flecha (0xD8B0)
+L 0xBA39 patron_y_parpadeo  El patron 0xA0 del sprite y su color: 8 o 0 segun el bit 3 del contador de cuadros (parpadea)
+C 0xBA3A el patron 0xA0
+C 0xBA3D el contador de cuadros...
+C 0xBA42 ...color 0 con el bit 3...
+C 0xBA45 ...y 8 sin el
+L 0xBA48 a_cambiar_la_piramide  F5: "CHANGE THE PYRAMID" (0xC2B9) y el estado 0x0E
+C 0xBA48 borra la zona del texto
+C 0xBA4B el guion de 0xC2B9
+C 0xBA51 0xDCB0 = 1, 0xDCB1 = 1...
+C 0xBA5A ...0xDCB2 = 0x10, 0xDCB3 = 0x11
+C 0xBA5F el estado 0x0E
+L 0xBA63 a_guardar_o_cargar  F4: 0xDCB1 = 1, la pantalla de 0xC8BD y el estado 9
+L 0xBA6D pon_el_estado  0xDC80 = A
+L 0xBA71 a_borrar_todo  F2: "ARE YOU SURE TO CLEAR DATA" (0xC1A5) y el estado 3
+C 0xBA74 el guion de 0xC1A5
+L 0xBA7C a_guardar_o_cargar_2  La eleccion 15 (SAVE OR LOAD): el estado 0x0D y el texto de 0xC29C
+C 0xBA81 el guion de 0xC29C
+L 0xBA88 elige  F3: segun la eleccion del menu (0xDC81: 0 NULL, 1 WALL, 2 y 3 STEPS, 4 SWORD, 5 PICK, 6 ENEMY, 7 ENEMY DELETE, 8-13 CRYSTAL, 14 CLEAR DOOR, 15 SAVE OR LOAD), el estado: 4 y 5 las escaleras, 6 la puerta, 7 y 8 los enemigos, 0x0D guardar o cargar, y 2 (poner el caracter) las demas
+C 0xBA88 redibuja la vista
+C 0xBA8B A = la eleccion
+C 0xBA90 15 (SAVE OR LOAD): el estado 0x0D
+C 0xBA94 2 (STEPS): el estado 4
+C 0xBA98 3 (STEPS, la otra): el 5
+C 0xBA9C 14 (CLEAR DOOR): el 6
+C 0xBAA0 6 (ENEMY): el 7
+C 0xBAA4 7 (ENEMY DELETE): el 8; las demas, el 2 (0xC066)
+L 0xBAAE dos_estados_mas  0xDC80 += 2
+L 0xBAB4 estado_2_coloca  Estado 2: la flecha fuera y el cursor por la sala; con la barra pone el caracter elegido en la celda; F1 vuelve al menu
+C 0xBAB4 estado 2?
+C 0xBAB8 0xC3: los sprites de 0xD8B4 y 0xD8B8 fuera...
+C 0xBAC0 ...y 0xD0 en 0xD8DC: fin de la lista
+C 0xBAC5 A = los recien pulsados de la fila 6
+C 0xBAC9 F1: al menu
+L 0xBACD al_menu  El estado 1: borra la zona de texto y pinta "CHARACTER MENU" (0xC1C9); es tambien la entrada 9
+C 0xBAD2 borra la zona de texto
+C 0xBAD5 el guion de 0xC1C9
+L 0xBADC mueve_el_cursor  Mueve el cursor de la sala (fila en 0xDC82, de 3 a 21; columna en 0xDC83, de 1 a 30) con los cursores, y su sprite en 0xD8B0; con la barra, pone el caracter elegido en el mapa de 0xCA80
+C 0xBADC la fila del cursor...
+C 0xBAE2 ...arriba y abajo
+C 0xBAE8 no menos de 3
+C 0xBAEE ni mas de 21
+C 0xBAF5 la Y del sprite: fila x 8 - 2
+C 0xBAFD la columna, con izquierda y derecha
+C 0xBB03 no menos de 1
+C 0xBB08 ni mas de 30
+C 0xBB0F la X del sprite: columna x 8 - 1
+C 0xBB15 el patron y el parpadeo
+C 0xBB18 la barra (bit 4 de 0xD808, aqui en el bit 0)?
+C 0xBB1D la eleccion...
+C 0xBB21 ...da el caracter de la tabla de 0xC195
+C 0xBB29 la fila x 32...
+C 0xBB33 ...mas la columna...
+C 0xBB37 ...en el mapa de 0xCA80
+C 0xBB3B el caracter, puesto
+C 0xBB3C y se redibuja la vista
+L 0xBB3F estado_3_borra  Estado 3, tras ARE YOU SURE TO CLEAR DATA: con la barra, el mapa vacio (el RLE de 0xC338) y al menu; con F1, al menu sin borrar
+C 0xBB41 la barra?
+C 0xBB48 el mapa vacio, RLE de 0xC338
+L 0xBB51 f1_al_menu  Con F1 (0xDC90 bit 5), al menu
+L 0xBB58 estado_4_escalera  Estado 4 (STEPS): una escalera desde el cursor de 0xDCA0; comprueba que las celdas de alrededor la dejan y la dibuja en sprites (0xD8E0)
+C 0xBB58 estado 4?
+C 0xBB5C los sprites de 0xD8B0, 0xD8B4 y 0xD8B8 fuera
+C 0xBB6A F1: al menu
+C 0xBB6D el cursor de escalera: A = su celda
+C 0xBB70 0x17 o 0x18: no se puede
+C 0xBB7A ni en una celda que no sea 0x1n
+C 0xBB81 la de la derecha...
+C 0xBB83 ...no puede ser 0x17
+C 0xBB88 la de arriba (-32)...
+C 0xBB90 ...no puede ser 0x1n
+C 0xBB95 ni la de abajo (+32)
+C 0xBBA1 copia el sprite del cursor (0xD8DC) a 0xD8E0
+C 0xBBAE con el patron 0xB4
+C 0xBBB1 hasta veinte sprites de escalera
+C 0xBBB6 la celda del sprite: Y + 9...
+C 0xBBBB ...X + 16
+C 0xBBBF fuera por abajo: no
+C 0xBBC5 su celda en el mapa
+C 0xBBCA 0x22 o 0x23: no
+C 0xBBD4 al llegar a una 0x1n, se acaba
+C 0xBBDA el sprite siguiente: Y + 8, X + 8 y el mismo patron y color
+C 0xBBF3 el siguiente
+L 0xBBF7 escalera_completa  Quita los sprites de mas (0xC0CD)
+L 0xBBFA pon_la_escalera  Con la barra, la escalera se escribe en el mapa: las celdas de los sprites de 0xD8E0 pasan a 0x13/0x15 y 0x21/0x13/0x16
+C 0xBBFA la barra?
+C 0xBC00 el primer sprite: 0xC3, ninguno
+C 0xBC07 su celda (Y+1, X)
+C 0xBC12 3: 0x15; si no, 0x13
+C 0xBC1A la de la derecha
+C 0xBC1C 0x21: a cero
+C 0xBC22 0: 0x21
+C 0xBC2B 3: 0x16; si no, 0x13
+C 0xBC33 el sprite siguiente
+L 0xBC37 pon_la_escalera_2  Los demas sprites de la escalera: sus dos celdas a 0x20 y 0x21 (o a cero si ya lo eran)
+C 0xBC38 0xC3: se acaba
+C 0xBC40 su celda
+C 0xBC46 0x2n: a cero; si no, 0x20
+C 0xBC52 la de la derecha: 0x2n a cero; si no, 0x21
+C 0xBC5F y se redibuja la vista
+L 0xBC65 borra_la_escalera  0xD8E0-0xD92F a 0xC3: ningun sprite de escalera
+C 0xBC6E (0x4F bytes)
+L 0xBC73 estado_5_escalera  Estado 5 (la otra STEPS): como el 4, con la escalera hacia la izquierda (X - 8 en cada peldano) y el patron 0xB8
+C 0xBC73 estado 5?
+C 0xBC77 los sprites de 0xD8B0, 0xD8B4 y 0xD8B8 fuera
+C 0xBC85 F1: al menu
+C 0xBC88 el cursor de escalera: A = su celda
+C 0xBC8B 0x15 o 0x16: no se puede
+C 0xBC93 ni en una celda que no sea 0x1n
+C 0xBC99 la de la izquierda...
+C 0xBC9B ...no puede ser 0x16
+C 0xBC9F la de arriba (-32 desde la de la izquierda)...
+C 0xBCAB ...ni la de abajo
+C 0xBCB6 copia el sprite del cursor a 0xD8E0
+C 0xBCC3 con el patron 0xB8...
+C 0xBCC7 ...y la X 8 a la izquierda
+C 0xBCCE hasta veinte peldanos
+C 0xBCD0 la celda del sprite: Y + 9...
+C 0xBCD5 ...X - 8
+C 0xBCD9 en el borde izquierdo: no
+C 0xBCDD su celda en el mapa
+C 0xBCE2 0x20 o 0x21: no
+C 0xBCEC al llegar a una 0x1n, se acaba
+C 0xBCF2 el peldano siguiente: Y + 8, X - 8, el mismo patron y color
+C 0xBD0B el siguiente
+L 0xBD0F escalera_izq_completa  Quita los sprites de mas (0xC0CD)
+L 0xBD12 pon_la_escalera_izq  Con la barra, la escalera hacia la izquierda se escribe en el mapa: 0x22/0x13/0x17 y 0x13/0x18 arriba, 0x22 y 0x23 en los peldanos
+C 0xBD12 la barra?
+C 0xBD18 el primer sprite: 0xC3, ninguno
+C 0xBD1F su celda (Y+1, X)
+C 0xBD28 0x22: a cero; 0: 0x22
+C 0xBD37 3: 0x17; si no, 0x13
+C 0xBD3F la de la derecha: 3 da 0x18; si no, 0x13
+C 0xBD4B el sprite siguiente
+L 0xBD4F peldanos_izq  Los demas peldanos: sus dos celdas a 0x22 y 0x23 (o a cero si ya eran 0x2n). La entrada 0 de la tabla (0xB92D, jp 0xBD5B) cae en medio de este bucle: es la direccion de copia_filas en GAME.USR, y ningun call/jp de KING.USR va a 0xB92D
+C 0xBD50 0xC3: se acaba
+C 0xBD58 su celda
+C 0xBD5E 0x2n: a cero; si no, 0x22
+C 0xBD67 la de la derecha: 0x2n a cero; si no, 0x23
+C 0xBD77 y se redibuja la vista
+L 0xBD7D estado_6_puerta  Estado 6 (CLEAR DOOR): la puerta de salida, cinco sprites (0xD8BC-0xD8CF, patrones 0xA4, 0xA8 y 0xAC, color 8) que se mueven de 8 en 8 pixeles; su sitio en 0xDC84 (Y) y 0xDC85 (X)
+C 0xBD7D estado 6?
+C 0xBD81 los sprites de 0xD8B0, 0xD8B4 y 0xD8B8 fuera
+C 0xBD8C y 0xD0 en 0xD8DC
+C 0xBD94 F1: al menu
+C 0xBD97 los cursores (flanco)
+C 0xBD9E la Y, de 8 en 8 (arriba y abajo)
+C 0xBDA1 no menos de 0x18
+C 0xBDA7 ni mas de 0xA0
+C 0xBDAE la Y de los sprites: los tres de arriba...
+C 0xBDBA ...y los dos de abajo, 16 mas
+C 0xBDC3 la X, de 8 en 8 (izquierda y derecha)
+C 0xBDC6 no menos de 0x18
+C 0xBDCC ni mas de 0xE0
+C 0xBDD3 la X de los sprites: -16, -8 y +8
+C 0xBDE8 los patrones: 0xA4...
+C 0xBDED el color 8 en los cinco
+C 0xBDFE ...0xA8...
+C 0xBE06 ...y 0xAC
+L 0xBE0F estado_7_enemigos  Estado 7 (ENEMY): tres enemigos; la barra cambia cual se mueve (0xDC86, de 0 a 2) y los cursores mueven el suyo (0xDC87 + 2 x el numero), en el sprite de 0xD8D0 + 4 x el numero (patron 0xB0, color 4)
+C 0xBE0F estado 7?
+C 0xBE22 F1: al menu
+C 0xBE28 los cursores y la barra (flanco)
+C 0xBE32 la barra: el enemigo siguiente
+C 0xBE38 de 0 a 2
+C 0xBE3E su posicion, en 0xDC87 + 2 x el numero...
+C 0xBE45 ...y su sprite, en 0xD8D0 + 4 x el numero
+C 0xBE49 la Y, de 8 en 8
+C 0xBE4C no menos de 0x10
+C 0xBE52 ni mas de 0xA0
+C 0xBE5A la X
+C 0xBE5D no menos de 8
+C 0xBE62 ni mas de 0xE8
+C 0xBE69 al sprite: Y - 1...
+C 0xBE6F ...y X
+C 0xBE73 el patron 0xB0 y el color 4
+L 0xBE79 estado_8_borra_enemigo  Estado 8 (ENEMY DELETE): un cursor (0xDC92/0xDC93, sprite 0xD8DC, patron 0xA0 color 8); con la barra sobre un enemigo, su sprite pasa a color 0: borrado
+C 0xBE79 estado 8?
+C 0xBE87 0xD0 en 0xD8E0: fin de la lista de sprites
+C 0xBE8F F1: al menu
+C 0xBE96 la Y del cursor, de 8 en 8...
+C 0xBE9F ...entre 0x13 y 0xA3
+C 0xBEAF la X, entre 0x0C y 0xEC
+C 0xBEC2 el patron 0xA0 y el color 8
+C 0xBEC7 la barra?
+C 0xBECA los tres enemigos (0xD8D0, 0xD8D4, 0xD8D8)
+C 0xBED2 el cursor - 4 en Y...
+C 0xBEDA ...y en X: si coinciden, es ese enemigo
+C 0xBEE2 si: su color a 0
+C 0xBEE5 el siguiente
+L 0xBEEC estado_9_monta_la_fase  Estado 9 (tras F4): monta en 0xCD80 la fase en el formato de los ficheros de fase (lo que lee lee_los_elementos de KING.USR): las cuatro entradas con la puerta, los enemigos, y del mapa de 0xCA80 los cristales (0x4n, hasta 10), las espadas (0x3n, hasta 6) y los picos (0x8n, hasta 15); y pasa al estado 10
+C 0xBEF0 tres ceros en 0xCD80
+C 0xBEFC la puerta (0xDC84) y 0xDCB4...
+C 0xBF04 ...en la primera entrada: Y, X, 0 y los dos de 0xDCB4
+C 0xBF11 copiada tres veces mas: las cuatro entradas
+C 0xBF16 IX = la cuenta de enemigos
+C 0xBF1A los tres sprites de enemigo: su color...
+C 0xBF27 color 0: no esta
+C 0xBF2A su posicion (0xDC87 + 2 x el numero)...
+C 0xBF34 ...dos bytes y dos ceros
+C 0xBF40 uno mas
+C 0xBF46 la cuenta
+C 0xBF4E todo el mapa (0x300 celdas)
+L 0xBF56 busca_cristales  Las celdas 0x4n del mapa: (n << 4) | 1, su posicion en pixeles (0xC124) y un cero; hasta diez
+C 0xBF5B 0x4n?
+C 0xBF61 (n << 4) | 1
+C 0xBF6B la posicion de la celda en pixeles
+C 0xBF79 la cuenta: con diez, se acaba
+L 0xBF80 siguiente_celda_4  La celda siguiente
+C 0xBF87 la cuenta de cristales
+L 0xBF97 busca_espadas  Las celdas 0x3n: su posicion y un cero; hasta seis
+C 0xBF9C 0x3n?
+C 0xBFA2 la posicion
+C 0xBFAE la cuenta: con seis, se acaba
+L 0xBFB6 siguiente_celda_3  La celda siguiente
+C 0xBFBD la cuenta de espadas
+L 0xBFCD busca_picos  Las celdas 0x8n: su posicion y un cero; hasta quince
+C 0xBFD2 0x8n?
+C 0xBFD8 la posicion
+C 0xBFE4 la cuenta: con quince, se acaba
+L 0xBFEC siguiente_celda_8  La celda siguiente
+C 0xBFF3 la cuenta de picos
+C 0xBFF7 y el final: 0, 0, 0, 1, 0xFF
+C 0xC004 0xD804 = 0x20
+C 0xC009 y el estado siguiente
+L 0xC00B lista_llena  Con la lista llena: deja el bucle (saca la vuelta y los dos de la pila) y salta 8 bytes mas alla en el codigo de quien llamo, al cierre de esa lista
+L 0xC015 estado_10_prueba  Estado 10: los sprites fuera y la tarea 3 de KING.USR (0xD800 = 3, jp 0x82D5): se juega la fase montada
+C 0xC018 los sprites fuera
+C 0xC01B la tarea 3...
+C 0xC020 ...de KING.USR
+L 0xC023 estado_11  Estado 11: a 0xC3A9
+L 0xC028 estado_12  Estado 12: a 0xC3A9
+L 0xC02D estado_13_s_o_l  Estado 13, tras SAVE OR LOAD: S (fila 5, bit 0) al estado 11, L (fila 4, bit 1) al 12
+C 0xC02F la fila 5: S es el bit 0
+C 0xC034 S
+C 0xC038 la fila 4: L es el bit 1
+C 0xC03F ni S ni L: sigue esperando
+C 0xC040 L: estado 12
+L 0xC047 a_guardar  S: estado 11
+L 0xC04C borra_el_nombre  0xC3A2 a 1 y borra la zona de texto
+L 0xC055 estado_14  Estado 14: a 0xC73B (CHANGE THE PYRAMID)
+L 0xC05A estado_15  Los estados de mas: CHARACTER MENU, el mapa vacio (RLE de 0xC338) y un estado mas
+C 0xC05A el guion de 0xC1C9
+C 0xC060 el mapa vacio
+L 0xC066 estado_mas_uno  0xDC80 + 1
+L 0xC06B con_arriba_y_abajo  B = (HL) - 1 con el bit 0 de A (arriba), + 1 con el 1 (abajo); A = B y C = A desplazado dos bits (izquierda y derecha quedan en los bits 0 y 1)
+C 0xC06B B = el valor
+C 0xC06C arriba: menos uno
+C 0xC070 abajo: mas uno
+C 0xC074 C = los bits que quedan
+L 0xC077 de_ocho_en_ocho  A = (HL) - 8 con el bit 0 de C, + 8 con el 1; C se queda desplazado dos bits
+C 0xC078 el bit 0: -8
+C 0xC07E el bit 1: +8
+L 0xC086 cursor_de_escalera  Mueve el cursor de escalera (0xDCA0 fila de 2 a 20, 0xDCA1 columna de 2 a 29) y su sprite (0xD8DC, patron 0xA0 color 15); A = la celda de su derecha en el mapa
+C 0xC08C los cursores (flanco)
+C 0xC08F la fila
+C 0xC092 no menos de 2
+C 0xC098 ni mas de 20
+C 0xC09F la Y del sprite: fila x 8 - 1
+C 0xC0A6 la columna
+C 0xC0AC no menos de 2
+C 0xC0B2 ni mas de 29
+C 0xC0B9 la X: columna x 8
+C 0xC0BF el patron 0xA0...
+C 0xC0C2 ...y el color 15
+C 0xC0C4 la celda del sprite, una a la derecha
+L 0xC0CD corta_la_escalera  Tras el ultimo peldano bueno, 0xC3 en todos los que quedan (B); si el primero ya es 0xC3, la lista se corre uno
+C 0xC0D0 0xC3: el primero de los que sobran
+C 0xC0D5 4 x B - 1 bytes mas
+C 0xC0DF si solo hay uno...
+C 0xC0E6 ...se corre
+L 0xC0EF borra_texto_y_flecha  La flecha fuera (0xD0 en 0xD8B0) y borra_texto
+L 0xC0F4 borra_texto  0x2E0 ceros en VRAM 0x3820: la tabla de nombres de la zona de la sala
+C 0xC0FB rellena_vram de KING.USR
+L 0xC0FF copia_rle  RLE a RAM, como los mapas de Konami: dos bytes de destino; luego n repite el byte siguiente n veces, 0x80 | n copia n bytes; 0x00 acaba y 0x80 empieza otro destino
+C 0xC100 el destino
+C 0xC105 el byte de cuenta...
+C 0xC106 ...sin el bit 7
+C 0xC10B cero: fin o destino nuevo
+C 0xC10D sin el bit 7: repetir
+L 0xC110 copia_n  0x80 | n: n bytes tal cual
+L 0xC118 repite_n  n: el byte siguiente n veces
+L 0xC120 fin_o_destino  0x00 acaba; 0x80, otro destino
+L 0xC124 celda_a_pixeles  De la direccion de una celda del mapa de 0xCA80 mas uno (HL, como queda tras ld a,(hl) / inc hl) a sus coordenadas en pixeles: L = fila x 8 (Y) y H = columna x 8 (X)
+L 0xC137 pixeles_a_celda  De Y (L) y X (H) en pixeles a la direccion de su celda en el mapa: 0xCA80 + (Y/8) x 32 + X/8
+C 0xC147 la parte alta, sobre 0xCA00...
+C 0xC14B ...mas 0x80
+L 0xC151 redibuja_la_vista  La vista entera desde el mapa de 0xCAA0 (vuelca_la_vista)
+C 0xC15A 22 filas
+C 0xC15E de 32 celdas
+C 0xC16C la fila siguiente del mapa
+L 0xC3A9 guarda_o_carga  Estados 11 (guardar) y 12 (cargar): pasos de 0xC3A2. 1: el rotulo; 2: la cifra del fichero (EDATA0-EDATA9) hasta RETURN; 3: abre y, si se puede, guarda o carga 0xDC80-0xDCAF y el mapa de 0xCA80; 4: ALREADY EXIST o FILE NOT FOUND; 5: RETURN sobrescribe, F1 al menu; 6: espera y al menu
+C 0xC3A9 B = el paso
+C 0xC3AD A = el estado: 11 guardar, 12 cargar
+C 0xC3B0 paso 1
+C 0xC3B5 "DATA SAVE" y "FILE NAME 0" (0xC528)
+C 0xC3BE al cargar, "LOAD" encima (0xC57F)
+C 0xC3C4 la cifra empieza en "0" (0x10, ASCII - 0x20)
+L 0xC3CB paso_2_cifra  Paso 2: una cifra del teclado y, con RETURN, el paso siguiente
+L 0xC3D1 paso_siguiente  0xC3A2 + 1
+L 0xC3D6 paso_3_abre  Paso 3: el nombre EDATAn en el FCB y abre: al guardar, si ya esta, al paso 4 (ALREADY EXIST); al cargar, si no esta, al paso 4 (FILE NOT FOUND)
+C 0xC3DB el nombre EDATAn
+C 0xC3DF guardar?
+C 0xC3E3 cargar: abre; no esta, al paso 4
+C 0xC3EA guardar: abre; ya esta, al paso 4
+L 0xC3EF guarda_o_carga_ya  "SAVE START" (0xC54C; al cargar, con "LOAD" en VRAM 0x392D), crea o abre el fichero y escribe o lee 0x30 bytes en 0xDC80 y 0x300 en 0xCA80; cierra y "END" (0xC55E)
+C 0xC3F5 el guion de 0xC54C
+C 0xC3FF al cargar, "LOAD" (0xC581) en 0x392D
+C 0xC408 el FCB otra vez
+C 0xC40D guardar: crea el fichero (crea_fichero de KING.USR)
+C 0xC412 cargar: lo abre
+C 0xC415 registros de un byte, desde el 0
+C 0xC41E la zona de transferencia en 0xDC80 (el estado del editor)
+C 0xC426 0x30 bytes...
+C 0xC42B ...escritos (escribe_bloque de KING.USR)...
+C 0xC430 ...o leidos
+C 0xC433 la zona de transferencia en el mapa (0xCA80)
+C 0xC43B 0x300 bytes
+C 0xC447 cierra
+C 0xC44A "END" (0xC55E)
+L 0xC450 al_paso_6  El paso 6 y su cuenta de 0xFF cuadros (0xC3A3)
+L 0xC459 paso_4_aviso  Paso 4: al guardar, "ALREADY EXIST" y "DELETE" (0xC566) y al paso 5; al cargar, "FILE NOT FOUND" (0xC586) y al 6
+C 0xC45B cargar?
+C 0xC45F el guion de 0xC566
+L 0xC468 no_esta  "FILE NOT FOUND" (0xC586) y al paso 6
+L 0xC470 paso_5_sobrescribe  Paso 5: con F1 al menu; con RETURN borra el aviso y guarda encima
+C 0xC472 la fila 6: F1 es el bit 5
+C 0xC479 F1: al menu
+C 0xC47C RETURN?
+C 0xC480 borra 0x100 nombres desde VRAM 0x3949
+C 0xC48A y guarda
+L 0xC48D paso_6_espera  Paso 6: baja la cuenta de 0xC3A3 y, a cero, al menu
+L 0xC495 nombre_edata  "EDATA0     " (0xC397) en el FCB de 0xDD28, con la cifra de 0xC3A8 (+ 0x20) en su sexta letra
+C 0xC49B prepara_fcb de KING.USR
+C 0xC4A1 la cifra...
+C 0xC4A5 ...en ASCII
+L 0xC4A9 lee_la_cifra  Una cifra del teclado (lee_cifra) en 0xC3A8 y en VRAM 0x38D4; Z si RETURN no esta pulsada
+C 0xC4AC ninguna: se queda la de antes
+C 0xC4B5 en pantalla
+L 0xC4BB return  NZ con RETURN pulsada (fila 7, bit 7)
+L 0xC4C4 lee_cifra  A = la cifra recien pulsada (filas 0 y 1 de la matriz, con las mascaras de 0xC526 y la tabla de 0xC512), o 0
+C 0xC4C4 la muestra anterior a 0xC3A6
+C 0xC4CF las mascaras de 0xC526
+C 0xC4D6 la fila (0 y 1)...
+C 0xC4DA ...a 1 lo pulsado...
+C 0xC4DB ...con su mascara
+C 0xC4E5 las dos filas
+L 0xC4EB recien_pulsada  Un bit que esta ahora y no antes
+C 0xC4F5 ninguno: A = 0
+L 0xC4F6 cifra_de_la_tecla  El puntero de la fila (0xC512) y el bit: el caracter
+C 0xC4F9 la tabla de punteros por fila
+L 0xC506 cuenta_el_bit  C = el numero del bit pulsado
+C 0xC50D el caracter de esa fila por el bit
+L 0xC597 carga_la_fase_del_editor  La entrada 1: como carga_la_fase de GAME.USR, pero sin ficheros: el mapa del editor (0xCA80) copiado a las tres pantallas de 0xCF00 y los elementos de la fase montada en 0xCD83 (estado 9)
+C 0xC597 la columna decorativa de KING.USR
+C 0xC59A 0xD85E a cero
+C 0xC59E 0xD930-0xDC7F a cero
+C 0xC5AA 0xD853 = 1
+C 0xC5AE los sprites fuera
+C 0xC5B1 el mapa a las tres pantallas
+C 0xC5B4 los elementos, desde 0xCD83
+C 0xC5BD DE = 0xD9C5, HL = los elementos
+C 0xC5C2 dos bytes, un hueco y dos mas
+C 0xC5DD y otros dos
+C 0xC5ED HL al byte siguiente
+C 0xC5F1 x 4 bytes cada uno
+C 0xC5FF la cuenta tambien a 0xD9F3
+C 0xC602 B = cuantos
+C 0xC606 uno: su primer byte, 1, y sus otros datos
+C 0xC61A guarda HL
+C 0xC61B desde la entidad 0
+C 0xC61F HL = el campo 2 de la entidad
+C 0xC624 su celda en el mapa
+C 0xC628 una fila por encima, con los caracteres 0x40, 0x41 y 0x42
+C 0xC62F la fila siguiente, una celda a la izquierda
+C 0xC635 dos celdas a la derecha
+C 0xC639 y la de su sitio, segun su campo 0
+C 0xC652 HL vuelve a los elementos
+C 0xC659 DE = la primera
+C 0xC65D B = cuantas
+C 0xC65F dos bytes de hueco...
+C 0xC661 ...y tres de los elementos
+C 0xC670 DE = 0xDAEF
+C 0xC67A B = cuantas
+C 0xC680 sus tres bytes
+C 0xC68A guarda HL
+C 0xC68F HL = la primera, dos bytes mas alla
+C 0xC6A3 HL al byte siguiente
+C 0xC6AB DE = la primera
+C 0xC6B2 un hueco y tres bytes
+C 0xC6B8 y otro hueco: 7 por bloque
+C 0xC6BC guarda HL
+C 0xC6C9 la cuenta de los estampados (0xDB40)...
+C 0xC6CF ...hasta la de 0xDB41
+C 0xC6D2 HL vuelve a los elementos
+C 0xC6D7 la cuenta, copiada
+C 0xC6DE un hueco y un byte...
+C 0xC6E1 ...otro hueco y dos bytes
+L 0xC6E9 entidad_al_azar  Como en GAME.USR (0xBB48): una entidad de la lista de 9 bytes al azar (0xD803 + H) va a 0xDC78, con sus 5 bytes del campo 2 en 0xDC7B; aqui, si no hay ninguna, nada
+C 0xC6EA sin entidades: nada
+C 0xC6EF el contador de cuadros + H...
+C 0xC6F3 ...de 0 a 3
+C 0xC6F5 baja hasta quedar por debajo de la cuenta de 0xD9F4
+C 0xC6FD 0xDC78: su numero
+C 0xC702 0xDC79 a cero
+C 0xC704 DE = 0xDC7B
+C 0xC707 esa es la entidad activa
+C 0xC70A y los 5 bytes de su campo 2...
+C 0xC70F ...a 0xDC7B
+L 0xC715 mapa_a_las_tres_pantallas  El mapa del editor (0xCA80, 23 filas de 32) copiado tres veces a 0xCF00, cada pantalla 32 bytes mas alla (las filas del mapa de juego son de 0x60)
+C 0xC715 tres pantallas
+C 0xC71C desde el mapa del editor
+C 0xC71F 23 filas
+C 0xC723 de 32 bytes
+C 0xC729 la fila siguiente, 0x60 mas alla
+C 0xC731 la pantalla siguiente
+L 0xC73B estado_14_piramide  Estado 14 (F5, CHANGE THE PYRAMID): arriba y abajo cambian el numero (0xDCB0, en BCD, de 01 a 60); RETURN guarda la fase editada en GAMEnn.DAT y la apunta en WORK.DAT; F3 la borra; F1 al menu
+C 0xC73B con ALREADY CHANGED en pantalla...
+C 0xC742 F1: al menu
+C 0xC747 F3: borra la fase editada
+C 0xC74C la fila 7: RETURN
+C 0xC754 RETURN: guarda
+C 0xC756 uno de cada ocho cuadros...
+C 0xC75C ...arriba o abajo (0xD809, la entrada sin flanco)
+C 0xC762 B = la tecla
+C 0xC763 el numero, en BCD
+C 0xC767 + 1...
+C 0xC76A ...o, con abajo, - 1
+C 0xC771 de 00 pasa a 60
+C 0xC776 y de 61 a 01
+C 0xC77D en binario y en letras
+C 0xC780 las dos cifras en VRAM 0x39CF
+L 0xC78D guarda_la_piramide  RETURN: monta la fase (mapa a las tres pantallas, la puerta de 0xC8BD, los elementos del estado 9) y, si GAMEnn.DAT no esta, la escribe (0x900 bytes del mapa y 0x100 de elementos) y anade nn a WORK.DAT; si ya esta, ALREADY CHANGED
+C 0xC78D el mapa a las tres pantallas
+C 0xC790 la puerta de esa fase
+C 0xC793 los elementos (el estado 9)...
+C 0xC796 ...sin pasar de estado
+C 0xC797 GAMEnn.DAT
+C 0xC79A ya esta: ALREADY CHANGED
+C 0xC7A2 crea el fichero
+C 0xC7A5 registros de un byte, desde el 0
+C 0xC7AE el mapa (0xCF00)...
+C 0xC7B6 ...0x900 bytes
+C 0xC7BC los elementos (0xCD83)...
+C 0xC7C4 ...0x100 bytes
+C 0xC7CA cierra
+C 0xC7CD la lista de WORK.DAT
+L 0xC7D3 busca_el_final  El 0xFF del final de la lista
+C 0xC7D8 el numero de la fase...
+C 0xC7DD ...y otro 0xFF
+C 0xC7DF WORK.DAT reescrito
+L 0xC7E3 ya_cambiada  "ALREADY CHANGED" (0xC92E) y 0xDCB6 = 0xFF
+L 0xC7EF quita_el_aviso  Con F2, borra el aviso (32 nombres desde VRAM 0x3A00) y 0xDCB6 a cero
+C 0xC7EF F2?
+L 0xC800 borra_la_piramide  F3: borra GAMEnn.DAT (BDOS 0x13) y saca nn de la lista de WORK.DAT
+C 0xC800 GAMEnn.DAT
+C 0xC806 BDOS 0x13: borrar
+C 0xC80B la lista de WORK.DAT
+L 0xC811 busca_en_la_lista  Busca nn en la lista de 0xDD4D y corre lo que sigue un byte hacia atras
+C 0xC814 0xFF: no esta
+C 0xC817 la fase?
+C 0xC81D si: todo lo de detras, un byte atras
+L 0xC825 reescribe_work  WORK.DAT reescrito
+L 0xC829 nombre_gamenn  "GAME01  DAT" (0xC918) en el FCB de 0xDD28, con las dos cifras de 0xDCB2 (+ 0x20). La entrada 4 de la tabla (jp 0xC83F, la direccion de GAME.USR) cae en su penultima instruccion
+C 0xC82F prepara_fcb de KING.USR
+C 0xC832 las dos cifras
+L 0xC843 bcd_a_binario  0xDCB1 = el numero de 0xDCB0 (BCD) en binario, y sus dos cifras en letras (ASCII - 0x20) en 0xDCB2 y 0xDCB3
+C 0xC846 A = el BCD
+C 0xC849 las decenas (rld)...
+C 0xC84C ...x 10...
+C 0xC852 ...mas las unidades
+C 0xC856 en 0xDCB1
+C 0xC858 y las dos cifras
+L 0xC864 cifra_en_letra  El nibble bajo de A como letra (0x10 + n, o + 7 de la A en adelante) en (DE), y DE - 1
+L 0xC872 lee_work  WORK.DAT (0xC923) abierto y sus 0x40 bytes, desde el 7 (tras su cabecera BLOAD), en 0xDD4D
+C 0xC87B abre
+C 0xC881 desde el byte 7
+C 0xC887 a 0xDD4D
+C 0xC88F 0x40 bytes
+L 0xC896 escribe_work  WORK.DAT creado de nuevo y los 0x40 bytes de 0xDD4D escritos desde el byte 7; cierra
+C 0xC89F crea
+C 0xC8AB desde 0xDD4D
+C 0xC8B3 0x40 bytes
+L 0xC8BD puerta_de_la_fase  La salida de la fase 0xDCB1 en el juego: de las cuatro entradas de la fase original (DATA1 hasta la 29, DATA2 desde la 30) la que lleva a la fase siguiente (su byte 3 = fase + 1); sus bytes 3 y 4 en 0xDCB4. Sin ninguna, o en la 60, 0x01 0x08
+C 0xC8BD la fase
+C 0xC8C0 la 60: la de por defecto
+C 0xC8C4 de la 30 en adelante...
+C 0xC8C7 ...el FCB de DATA2
+C 0xC8CC ...o el de DATA1
+C 0xC8CF en uso
+C 0xC8D5 en DATA2, restando 29
+C 0xC8D7 (fase - 1) x 4 + 2...
+C 0xC8DF ...la palabra que dice donde esta la fase
+C 0xC8E2 sus entradas, tres bytes mas alla
+C 0xC8E5 cuatro entradas
+C 0xC8E7 su primer byte: 0xFF, no hay
+C 0xC8EE de 5 en 5 bytes
+L 0xC8F4 puerta_por_defecto  0x01, 0x08
+L 0xC8F7 guarda_la_puerta  0xDCB4 = D, 0xDCB5 = E
+L 0xC8FE mira_la_entrada  Si el byte 3 de la entrada es la fase + 1: DE = ese byte y el 4, y sale de puerta_de_la_fase
+C 0xC902 el byte 3
+C 0xC906 la fase + 1?
+C 0xC90E el byte 4
+C 0xC912 sale de las dos rutinas
+D 0xC918 0xC923 nombre_game01  "GAME01  DAT": el nombre de las fases editadas (nombre_gamenn cambia las cifras)
+D 0xC923 0xC92E nombre_work  "WORK    DAT": la lista de las fases editadas
+D 0xC92E 0xC941 guion_already_changed  Guion de texto con direccion (VRAM 0x3A08): "ALREADY CHANGED" (ASCII - 0x20, 0xFF acaba), y el ultimo byte del fichero
+D 0xC941 0xCD26 fuera_del_fichero  Fuera del fichero (4.123 bytes en la FAT): el resto de sus sectores en el disco, con restos de otros datos (CRYSTAL BALL, NILE RIVER, KING SHIP, YOSHITAKA ITOH, KEYWORD: los textos de la cola de KING.USR)
+D 0xB9B6 0xB9C1 partida_del_editor  Once bytes que pinta_el_editor copia a 0xDC82 con 0x11 de largo (los seis siguientes son ya codigo): la fila y la columna del cursor (3, 1), la puerta (0x18, 0x18) y los tres enemigos
+D 0xC175 0xC195 flecha_del_menu  Las 16 posiciones (Y, X) de la flecha del menu de caracteres, una por eleccion: dos columnas de ocho
+D 0xC195 0xC1A5 caracter_de_cada_eleccion  El caracter del mapa de cada eleccion del menu: NULL 0x00, WALL 0x13, SWORD 0x30, PICK 0x80, CRYSTAL 1-6 0x43-0x48 (las escaleras, enemigos, puerta y guardar no ponen caracter)
+D 0xC1A5 0xC1C4 guion_borrar  Guion de texto con direccion: "ARE YOU SURE TO CLEAR DATA <"
+D 0xC1C4 0xC1C9 sprite_del_menu  Un sprite (Y 0x8C, X 0x0C, patron 0xB0 -el de los enemigos-, color 4) y el 0xD0 que cierra la lista: estado_1_menu lo copia a 0xD8B4
+D 0xC1C9 0xC29C guion_menu  El menu de caracteres: "CHARACTER MENU" y las 16 elecciones (NULL, WALL, STEPS, STEPS, SWORD, PICK, ENEMY, ENEMY DELETE, CRYSTAL 1-6, CLEAR DOOR, SAVE OR LOAD), en guion de texto con direccion
+D 0xC29C 0xC2B9 guion_save_or_load  "SAVE  OR  LOAD", "[S]" y "[L]"
+D 0xC2B9 0xC2D5 guion_piramide  "CHANGE THE PYRAMID" y "[01]"
+D 0xC2D5 0xC338 marco_del_editor  El guion con direccion (destino 0x1D00) que pinta_el_editor dibuja primero, y lo que le sigue hasta el mapa vacio
+D 0xC338 0xC397 mapa_vacio  El mapa vacio en RLE (copia_rle) sobre 0xCA80: una fila vacia, paredes (0x13) en los dos bordes, una fila de 0x13 y 0x14 y otra vacia abajo
+D 0xC397 0xC3A2 nombre_edata  "EDATA0     ": los ficheros del editor (la cifra la cambia nombre_edata)
+D 0xC3A2 0xC3A9 pasos_de_guardar  Variables de guarda_o_carga dentro del propio fichero: 0xC3A2 el paso, 0xC3A3 la cuenta, 0xC3A4-0xC3A7 las filas de cifras (ahora y antes), 0xC3A8 la cifra
+D 0xC512 0xC516 filas_de_cifras  Dos punteros, uno por fila de la matriz (0 y 1): a sus caracteres
+D 0xC516 0xC526 cifras  "0123456789" (ASCII - 0x20) y ceros: las cifras de las filas 0 y 1
+D 0xC526 0xC528 mascaras_de_cifras  Las mascaras de las filas 0 (0xFF) y 1 (0x03): las diez teclas de cifra
+D 0xC528 0xC597 guiones_de_guardar  Los textos de guardar y cargar: "DATA SAVE", "FILE NAME 0", "DATA SAVE START", "END", "ALREADY EXIST", "DELETE", "LOAD", "FILE NOT FOUND"
+
+C 0xB94B NC: KING.USR sigue con el bucle de juego
+C 0xB950 dibuja_guion_con_direccion de KING.USR
+C 0xB956 el guion de 0xA1F2 de KING.USR...
+C 0xB959 ...en los tres tercios
+C 0xB962 el guion 0xA333
+C 0xB965 en los tres tercios
+C 0xB96B hasta 0x23B8
+C 0xB96E 15 patrones
+C 0xB970 voltea_patrones de KING.USR
+C 0xB976 en VRAM 0x03B8
+C 0xB97E desde VRAM 0x2430
+C 0xB984 guarda la posicion y la cuenta
+C 0xB98F seis veces
+C 0xB994 en VRAM 0x0430
+C 0xB9A0 0x11 bytes
+C 0xB9B0 el cursor de escalera en la fila 2...
+C 0xB9B3 ...columna 2
+C 0xB9C4 B = el estado
+C 0xB9CE C = la muestra anterior
+C 0xB9CF guarda la nueva
+C 0xB9D1 solo los recien pulsados
+C 0xB9DF sin Q, al estado que toque
+C 0xB9E4 0xD800-0xD803 a cero: la tarea 0
+C 0xB9F5 0x30 bytes a cero
+C 0xB9F7 fuera del editor
+C 0xB9F9 los demas estados
+C 0xBA06 la flecha en el menu
+C 0xBA0C F3
+C 0xBA10 F2
+C 0xBA19 F4 (a cero lo pulsado)
+C 0xBA1D F5
+C 0xBA25 con arriba y abajo...
+C 0xBA2A ...la eleccion nueva
+C 0xBA31 dos bytes por eleccion
+C 0xBA37 Y y X de la flecha
+C 0xBA39 HL = el patron del sprite
+C 0xBA40 el bit 3 del contador
+C 0xBA4E el guion de texto (0x819F de KING.USR)
+C 0xBA53 0xDCB0 = 1 (la piramide 01, en BCD)...
+C 0xBA58 ...0xDCB1 = 1 (en binario)...
+C 0xBA5D ...y sus letras "0" y "1"
+C 0xBA61 al estado 14
+C 0xBA63 la fase 1...
+C 0xBA68 ...su puerta
+C 0xBA6B al estado 9: montar la fase
+C 0xBA6D el estado
+C 0xBA77 el guion de texto (0x819F de KING.USR)
+C 0xBA7A al estado 3
+C 0xBA7C HL = 0xDC80: el estado 0x0D
+C 0xBA84 el guion de texto (0x819F de KING.USR)
+C 0xBA8E A = la eleccion, HL = el estado
+C 0xBAA9 cada inc, un estado mas
+C 0xBAB1 + 2
+C 0xBAB5 los demas estados
+C 0xBABA y 0xD8B8
+C 0xBACB sin F1: el cursor
+C 0xBACD el estado 1
+C 0xBAD8 el guion de texto (0x819F de KING.USR)
+C 0xBADF el sprite del cursor
+C 0xBAE5 con arriba y abajo
+C 0xBAEC 2 pasa a 3
+C 0xBAF2 22 pasa a 21
+C 0xBAF4 la fila
+C 0xBAFA la Y
+C 0xBAFE con izquierda y derecha
+C 0xBB01 de 0 a 31
+C 0xBB06 0 pasa a 1
+C 0xBB0C 31 pasa a 30
+C 0xBB0E la columna
+C 0xBB13 la X
+C 0xBB1B sin barra: solo se redibuja
+C 0xBB27 B = el caracter
+C 0xBB2A HL = la fila...
+C 0xBB2D ...x 32
+C 0xBB46 sin barra
+C 0xBB4E y al menu
+C 0xBB52 F1?
+C 0xBB59 los demas estados
+C 0xBB72 0x17 o 0x18 debajo: fuera la escalera
+C 0xBB7E sin suelo (0x1n): fuera
+C 0xBB85 0x17 a la derecha: fuera
+C 0xBB8B HL - 32: la fila de arriba
+C 0xBB98 HL + 32: la de abajo
+C 0xBBAA los cuatro bytes del cursor
+C 0xBBB0 el patron del primer peldano
+C 0xBBB4 B = 20
+C 0xBBC1 0xF8 o mas: fuera de la sala
+C 0xBBC8 A = la celda
+C 0xBBCC 0x22 o 0x23: otra escalera
+C 0xBBD8 0x1n: hasta aqui llega
+C 0xBBDC HL = el peldano, DE = el siguiente
+C 0xBBE1 Y + 8
+C 0xBBE7 X + 8
+C 0xBBED el patron
+C 0xBBF1 y el color
+C 0xBBF5 y ya
+C 0xBBF7 los que sobran fuera
+C 0xBBFF sin barra: nada
+C 0xBC06 ninguno: nada
+C 0xBC0C la celda del primer peldano
+C 0xBC14 0x13 o 0x15
+C 0xBC1E 0x21 pasa a 0
+C 0xBC27 0 pasa a 0x21
+C 0xBC2D 0x13 o 0x16
+C 0xBC34 el peldano siguiente, 4 bytes mas alla
+C 0xBC3A el ultimo: se acaba
+C 0xBC3B la Y + 1...
+C 0xBC3D ...y la X
+C 0xBC48 0x2n pasa a 0; si no, 0x20
+C 0xBC54 0x2n pasa a 0; si no, 0x21
+C 0xBC5B el siguiente, 4 bytes mas alla
+C 0xBC6B 0x50 bytes
+C 0xBC74 los demas estados
+C 0xBC8D 0x15 o 0x16 debajo: fuera
+C 0xBC97 sin suelo: fuera
+C 0xBC9D 0x16 a la izquierda: fuera
+C 0xBCA2 la fila de arriba
+C 0xBCAE la de abajo
+C 0xBCBF los cuatro bytes del cursor
+C 0xBCC5 el patron del primer peldano
+C 0xBCD8 D = X - 8
+C 0xBCDA X a cero: el borde
+C 0xBCE0 A = la celda
+C 0xBCE4 0x20 o 0x21: otra escalera
+C 0xBCF0 0x1n: hasta aqui llega
+C 0xBCF9 Y + 8
+C 0xBCFF X - 8
+C 0xBD05 el patron
+C 0xBD09 y el color
+C 0xBD0D y ya
+C 0xBD0F los que sobran fuera
+C 0xBD17 sin barra: nada
+C 0xBD1E ninguno: nada
+C 0xBD24 la celda del primer peldano
+C 0xBD2A 0x22 pasa a 0
+C 0xBD33 0 pasa a 0x22
+C 0xBD4C el peldano siguiente
+C 0xBD52 el ultimo: se acaba
+C 0xBD5B A = la celda
+C 0xBD7B el siguiente
+C 0xBD7E los demas estados
+C 0xBDA5 0x10 pasa a 0x18
+C 0xBDAB 0xA8 pasa a 0xA0
+C 0xBDAD la Y de la puerta
+C 0xBDCA 0x10 pasa a 0x18
+C 0xBDD0 0xE8 pasa a 0xE0
+C 0xBDD2 la X de la puerta
+C 0xBE10 los demas estados
+C 0xBE34 sin barra: el mismo enemigo
+C 0xBE3C 3 vuelve a 0
+C 0xBE50 0x08 pasa a 0x10
+C 0xBE56 0xA8 pasa a 0xA0
+C 0xBE58 la Y del enemigo
+C 0xBE60 0 pasa a 8
+C 0xBE66 0xF0 pasa a 0xE8
+C 0xBE68 la X del enemigo
+C 0xBE7A los demas estados
+C 0xBEA3 0x0B pasa a 0x13
+C 0xBEA9 0xAB pasa a 0xA3
+C 0xBEAB la Y, en el cursor y en su sprite
+C 0xBEB6 0x04 pasa a 0x0C
+C 0xBEBC 0xF4 pasa a 0xEC
+C 0xBEBE la X, en el cursor y en su sprite
+C 0xBEC9 sin barra: nada
+C 0xBEE4 y ya
+C 0xBEE6 el enemigo siguiente, 4 bytes mas alla
+C 0xBEED los demas estados
+C 0xBF08 un cero
+C 0xBF0B y 0xDCB4 (Y, X de la salida)
+C 0xBF14 las tres entradas mas
+C 0xBF1F la cuenta, a cero en A'
+C 0xBF21 el color del sprite
+C 0xBF2D el numero del enemigo (0 a 2)...
+C 0xBF31 ...su posicion
+C 0xBF35 Y...
+C 0xBF39 ...X
+C 0xBF3C y dos ceros
+C 0xBF41 la cuenta + 1
+C 0xBF44 los tres
+C 0xBF47 la cuenta delante de la lista
+C 0xBF4D IX = la cuenta de cristales
+C 0xBF57 A = la celda
+C 0xBF64 n << 4...
+C 0xBF68 ...| 1
+C 0xBF6E Y...
+C 0xBF71 ...X...
+C 0xBF74 ...y un cero
+C 0xBF85 las 0x300
+C 0xBF8B IX = la cuenta de espadas
+C 0xBF98 A = la celda
+C 0xBFA5 Y...
+C 0xBFA7 ...X...
+C 0xBFAA ...y un cero
+C 0xBFBB las 0x300
+C 0xBFC1 IX = la cuenta de picos
+C 0xBFCE A = la celda
+C 0xBFDB Y...
+C 0xBFDD ...X...
+C 0xBFE0 ...y un cero
+C 0xBFF1 las 0x300
+C 0xC00C fuera la vuelta de la llamada...
+C 0xC00D ...y el contador y el puntero del bucle
+C 0xC00F + 8: tras el bucle, en quien llamo
+C 0xC013 y alli sigue
+C 0xC016 los demas estados
+C 0xC023 estado 11
+C 0xC028 estado 12
+C 0xC02D estado 13
+C 0xC045 y la zona de texto
+C 0xC047 S: estado 11
+C 0xC04F el paso 1
+C 0xC055 estado 14
+C 0xC05D el guion de texto (0x819F de KING.USR)
+C 0xC063 copia_rle
+C 0xC06F arriba
+C 0xC073 abajo
+C 0xC077 sin nada, 0
+C 0xC07C arriba o izquierda: -8
+C 0xC082 abajo o derecha: +8
+C 0xC084 mas el valor
+C 0xC094 1 pasa a 2
+C 0xC09A 21 pasa a 20
+C 0xC09E la fila
+C 0xC0A3 la Y
+C 0xC0AA de 0 a 31
+C 0xC0B0 1 pasa a 2
+C 0xC0B6 30 pasa a 29
+C 0xC0B8 la columna
+C 0xC0BC la X
+C 0xC0C8 su celda
+C 0xC0CB A = la celda
+C 0xC0CD el peldano siguiente
+C 0xC0D2 DE = el byte siguiente
+C 0xC0DD 0xC3 en todos
+C 0xC0E2 el segundo peldano...
+C 0xC0E5 ...ya es bueno: nada
+C 0xC0EC el primero, un sprite atras
+C 0xC0F1 la flecha fuera
+C 0xC0F4 desde VRAM 0x3820...
+C 0xC0F7 ...0x2E0 nombres...
+C 0xC0FA ...a cero
+C 0xC103 HL = el destino
+C 0xC110 un byte...
+C 0xC112 ...tal cual
+C 0xC114 n veces
+C 0xC118 el byte...
+C 0xC11A ...n veces
+C 0xC121 0x80: otro destino
+C 0xC123 0x00: se acaba
+C 0xC124 HL x 8
+C 0xC127 A = H x 8...
+C 0xC12E ...- 0xA0: la fila x 8 (Y)
+C 0xC131 L - 8: la columna x 8 (X)
+C 0xC134 H = X
+C 0xC135 L = Y
+C 0xC137 la Y / 8...
+C 0xC13C ...con la X / 8 en el byte bajo
+C 0xC145 las dos filas de mas
+C 0xC151 desde el mapa de 0xCAA0 (la fila 1)
+C 0xC157 arma la escritura en VRAM (0x8727 de KING.USR)
+C 0xC172 las 22
+C 0xC3AC B = el paso
+C 0xC3B8 el guion de texto (0x819F de KING.USR)
+C 0xC3C1 el guion de texto (0x819F de KING.USR)
+C 0xC3C6 en 0xC3A8
+C 0xC3CB paso 2
+C 0xC3CD la cifra y RETURN...
+C 0xC3D0 ...sin RETURN, se sigue aqui
+C 0xC3D6 paso 3
+C 0xC3E6 no esta: paso 4
+C 0xC3E8 esta: a cargar
+C 0xC3ED ya esta: paso 4
+C 0xC3F2 guardar?
+C 0xC3F8 el guion de texto (0x819F de KING.USR)
+C 0xC405 el guion de texto en HL (0x81A7 de KING.USR)
+C 0xC418 desde el byte 0
+C 0xC423 BDOS 0x1A
+C 0xC438 BDOS 0x1A
+C 0xC44D el guion de texto (0x819F de KING.USR)
+C 0xC453 paso 6...
+C 0xC456 ...y 0xFF cuadros de espera
+C 0xC459 paso 4
+C 0xC462 el guion de texto (0x819F de KING.USR)
+C 0xC465 al paso 5
+C 0xC46B el guion de texto (0x819F de KING.USR)
+C 0xC46E al paso 6
+C 0xC470 paso 5
+C 0xC47F sin RETURN, se espera
+C 0xC490 la cuenta
+C 0xC492 a cero: al menu
+C 0xC4A8 y vuelve
+C 0xC4AF la cifra nueva
+C 0xC4B2 A = la cifra
+C 0xC4B8 WRTVRM
+C 0xC4C0 a 1 lo pulsado
+C 0xC4C1 RETURN es el bit 7
+C 0xC4D2 a 0xC3A4
+C 0xC4E1 hasta la fila 1
+C 0xC4E8 las dos filas, ahora y antes (B = 2)
+C 0xC4EB A = lo de antes...
+C 0xC4ED ...negado y con lo de ahora: lo recien pulsado
+C 0xC4F2 C = la fila
+C 0xC4F6 D = los bits
+C 0xC4FC HL = el puntero de esa fila
+C 0xC504 C = 0
+C 0xC506 el bit siguiente...
+C 0xC50C A = el numero del bit
+C 0xC510 A = el caracter

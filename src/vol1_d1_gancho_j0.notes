@@ -1,0 +1,75 @@
+# --- HEREDADO (hereda_notas.py) de G0, G2, G4: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xC800 lee el estado del VDP
+L 0xC800 interrupcion  la interrupcion del juego: el motor de sonido (motor_scc), y si el juego no esta ya dentro, sus dos rutinas de cada cuadro (0x444C y 0x4058); vuelve sin `ei`
+C 0xC803 0xD506: 1 mientras se atiende
+C 0xC808 ya habia una a medias
+C 0xC809 marca: dentro
+C 0xC80A el motor de sonido
+C 0xC80D fuera
+C 0xC811 0xE005: la marca del propio juego
+C 0xC816 el juego aun no acabo su paso
+C 0xC818 marca del juego
+C 0xC819 interrupciones abiertas
+C 0xC81A rutina del juego (0x444C)
+C 0xC81D rutina del juego (0x4058)
+C 0xC821 0xE005 a cero
+C 0xC824 lee el estado del VDP
+C 0xC827 sin `ei` (los ganchos de Antarctic y Yie Ar Kung-Fu lo llevan)
+C 0xC828 guarda AF, BC, HL y DE...
+L 0xC828 suena  la orden de sonido de Knightmare (19 `call` y 8 `jp` a 0xC828): guarda todos los registros y va a suena_a
+C 0xC829 ...y los de recambio
+C 0xC82C ...y los de recambio
+C 0xC830 el trabajo
+C 0xC833 los saca en orden inverso
+C 0xC836 los normales
+C 0xC83B interrupciones abiertas
+L 0xC83D suena_a  con el cartucho de sonido, la orden de la imagen SCC (0x4003, A = el sonido); sin el, la de la ROM (0x4878)
+C 0xC83E el cartucho de sonido
+C 0xC843 no esta
+C 0xC845 el cartucho en la pagina 2...
+C 0xC84A ...y en la pagina 1
+C 0xC84D ...en la pagina 1
+C 0xC852 A = el sonido
+C 0xC853 imagen SCC: la orden de sonido
+C 0xC856 la RAM en la pagina 1
+C 0xC85E y en la pagina 2
+L 0xC867 suena_rom  sin cartucho: la orden de la ROM
+C 0xC868 0x4878
+C 0xC86B guarda AF, BC, HL y DE...
+L 0xC86B suena_2  la otra orden de sonido de Knightmare (10 `call` y 7 `jp` a 0xC86B): como suena, con 0x4009 de la imagen SCC o 0x4883 de la ROM
+C 0xC86F ...y los de recambio
+C 0xC873 el trabajo
+C 0xC876 los saca en orden inverso
+C 0xC879 los normales
+C 0xC87E interrupciones abiertas
+L 0xC880 suena_2_a  con el cartucho, 0x4009 de la imagen SCC; sin el, 0x4883
+C 0xC881 el cartucho de sonido
+C 0xC886 no esta
+C 0xC888 el cartucho en la pagina 2...
+C 0xC88D ...y en la pagina 1
+C 0xC895 A = el sonido
+C 0xC896 imagen SCC: la segunda orden
+C 0xC899 la RAM en la pagina 1
+C 0xC8A1 y en la pagina 2
+L 0xC8AA suena_2_rom  sin cartucho: la orden de la ROM
+C 0xC8AB 0x4883
+L 0xC8AE motor_scc  una vez por cuadro: el motor de la imagen SCC (0x4006); sin cartucho, el de la ROM (0x4937)
+C 0xC8AF el cartucho de sonido
+C 0xC8B4 no esta: el de la ROM
+C 0xC8B7 el cartucho en la pagina 2...
+C 0xC8BC ...y en la pagina 1
+C 0xC8C4 imagen SCC: el motor, un cuadro
+C 0xC8C7 la RAM en la pagina 1
+C 0xC8CF y en la pagina 2
+C 0xC8DC el cartucho de sonido
+C 0xC8E1 no esta
+C 0xC8E3 el cartucho en la pagina 2
+C 0xC8E8 IY alto = la ranura (0xD514)
+C 0xC8EC 0x4000 de la imagen SCC
+C 0xC8F0 CALSLT
+C 0xC8F3 la RAM en la pagina 2
+B 0xC800 =====  El gancho de Konami's Boxing (sector 0x300 en 0xC800)  =====
+# --- A MANO: la cola del sector ---
+D 0xC900 0xCA00 relleno  bandas de dieciseis 0x00 y dieciseis 0xFF hasta el final del sector; Knightmare solo llama a 0xC828, 0xC86B y 0xC8D7, y el trazado no llega aqui
+
+L 0xC8D7 inicia_scc  la llama Knightmare una vez: llama a 0x492E de la ROM con A = 0xB8 y, con el cartucho, CALSLT a 0x4000 de la imagen SCC (su arranque del sonido)

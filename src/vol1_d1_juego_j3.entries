@@ -1,0 +1,49 @@
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4092   # en el cartucho, 0x4131
+0x40B8   # en el cartucho, 0x4157
+0x41A1   # en el cartucho, 0x4240
+0x41BF   # en el cartucho, 0x425E
+0x48D5   # en el cartucho, 0x4970
+0x5046   # en el cartucho, 0x50E1
+0x5715   # en el cartucho, 0x57B0
+0x645C   # en el cartucho, 0x64F7
+0x8004   # en el cartucho, 0x809D
+0x8045   # en el cartucho, 0x80DE
+0x82AB   # en el cartucho, 0x8344
+0x82BC   # en el cartucho, 0x8355
+0x82D0   # en el cartucho, 0x8369
+0x82E1   # en el cartucho, 0x837A
+0x8487   # en el cartucho, 0x8520
+0x84A2   # en el cartucho, 0x853B
+0x84BA   # en el cartucho, 0x8553
+0x8699   # en el cartucho, 0x8732
+0x86B1   # en el cartucho, 0x874A
+0x86C3   # en el cartucho, 0x875C
+0x86D1   # en el cartucho, 0x876A
+0x8717   # en el cartucho, 0x87B0
+0x8902   # en el cartucho, 0x899B
+0x8913   # en el cartucho, 0x89AC
+0x8928   # en el cartucho, 0x89C1
+0x8AE0   # en el cartucho, 0x8B79
+0x8AF1   # en el cartucho, 0x8B8A
+0x8CD8   # en el cartucho, 0x8D71
+0x8CEC   # en el cartucho, 0x8D85
+0x8E8F   # en el cartucho, 0x8F28
+0x8EB0   # en el cartucho, 0x8F49
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x409F   # en el cartucho, 0x413E
+0x84C9   # en el cartucho, 0x8562
+0x869E   # en el cartucho, 0x8737
+0x86B4   # en el cartucho, 0x874D
+0x8919   # en el cartucho, 0x89B2
+0x892A   # en el cartucho, 0x89C3
+0x8AF4   # en el cartucho, 0x8B8D
+0x8CEF   # en el cartucho, 0x8D88
+0x8E98   # en el cartucho, 0x8F31
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x8932   # en el cartucho, 0x89CB
+0x8B06   # en el cartucho, 0x8B9F
+0x8CFC   # en el cartucho, 0x8D95
+0x8EA1   # en el cartucho, 0x8F3A
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x8B0E   # en el cartucho, 0x8BA7

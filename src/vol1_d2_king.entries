@@ -1,0 +1,10 @@
+# a mano
+0x801F   # la ejecucion del BLOAD (AUTOEXEC.BAS: BLOAD "king.usr",R)
+0x8160   # la interrupcion: 0x812C-0x8134 la pone en H.KEYI (jp 0x8160)
+!tabla 0x8187   # despachadora: add a,a / pop hl / add a,l ... jp (hl) (la de 0x4C7F... del cartucho)
+0xA6C4   # ld hl,0xA6C4 / push hl en 0xA3C3: la vuelta de la rutina por la tabla
+0xAE19   # ld hl,0xAE19 / push hl en 0xAC99
+0xAF9A   # ld hl,0xAF9A / push hl en 0xAEC6
+0xB3F1   # ld hl,0xB3F1 / push hl en 0xB2ED y 0xB32C: el cierre de cada enemigo
+0x9648   # crea_fichero: la llama EDIT.USR (0xC40D, 0xC7A2, 0xC89F)
+0x9672   # escribe_bloque: la llama EDIT.USR (0xC42B, 0xC440)

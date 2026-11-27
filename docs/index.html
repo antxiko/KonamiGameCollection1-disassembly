@@ -1,0 +1,98 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konami Game Collection Vol. 1 - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Konami Game Collection Vol. 1">
+  <p class="claim">Two floppies. On the first, four Konami cartridges: Knightmare, Antarctic Adventure, Yie Ar Kung-Fu and Yie Ar Kung-Fu II, rebuilt to run in RAM and with new music if an SCC sound cartridge with RAM is plugged in. On the second, a secret edition of King's Valley with 60 stages and an editor to make your own and save them on the disk.</p>
+  <p class="ficha">Konami - <b>(c) 1988</b> - RA006 - <b>2 disks</b> of 720 KB - <b>MSX</b> - Dumps <b>e4f74b4d</b> and <b>906f91a8</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots here.</b> The screens come from <b>running the disk itself</b> on a Z80 written for this (tools/kgc_run.py and tools/king_run.py) and painting the video memory with our own code (tools/pantallas.py), and they have been compared byte for byte with openMSX's. The music comes from running the disk's own SCC sound driver.</p>
+<nav><a href="THE-DISK.html">The first disk</a><a href="THE-GAMES.html">The games</a><a href="THE-EDITOR.html">King's Valley and its editor</a><a href="THE-MUSIC.html">The music</a><a href="THE-TEXTS.html">The texts</a><a href="THE-PICTURES.html">The pictures</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html">Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The disks in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>5</b><span>games on two 720 KB disks, and a stage editor</span></div><div class="cifra"><b>19</b><span>modules that rebuild both disks byte for byte</span></div><div class="cifra"><b>276,480</b><span>bytes disassembled</span></div><div class="cifra"><b>82,966</b><span>bytes of code</span></div><div class="cifra"><b>16</b><span>tunes for the SCC cartridge, as MP3</span></div><div class="cifra"><b>40.0%</b><span>of the listing commented</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-DISK.html">The first disk</a>: how it starts, the title, the menu, the sound cartridge and the jump to disk 2.</li><li><a href="THE-GAMES.html">The games</a>: the four games against their cartridges: every byte that changes and why.</li><li><a href="THE-EDITOR.html">King's Valley and its editor</a>: the second disk: a 60-stage King's Valley, its keywords and the stage editor.</li><li><a href="THE-MUSIC.html">The music</a>: the 16 SCC tunes of the four games, played by the disk's own driver.</li><li><a href="THE-TEXTS.html">The texts</a>: every new text on the two disks, translated, with who writes it.</li><li><a href="THE-PICTURES.html">The pictures</a>: every new graphic on the two disks with the routine that puts it on screen.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="CURIOSITIES.html">Curiosities</a>: a hidden fourth keyword, leftovers of Knightmare inside Yie Ar Kung-Fu II, an editor that leans on the game's own code and what is still not known.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: rebuilding both disks, the sector maps, the 19 modules and the tools.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Konami, and the disks image is not distributed.</p></footer>

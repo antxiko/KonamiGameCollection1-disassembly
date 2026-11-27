@@ -1,0 +1,14 @@
+# a mano
+0xB92D   # el inicio y la ejecucion del BLOAD
+# la tabla de saltos de 0xB92D (7 en el juego, 10 en el editor) y 0xB94B: KING.USR llama a estas entradas, sea cual sea el fichero cargado alli
+0xB92D
+0xB930
+0xB933
+0xB936
+0xB939
+0xB93C
+0xB93F
+0xB942
+0xB945
+0xB948
+0xB94B

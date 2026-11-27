@@ -1,0 +1,31 @@
+B 0xC000 =====  El sector de arranque del disco 2: el de MSX-DOS 1, tal cual lo deja el formateo (nombre MELCOFD2)  =====
+D 0xC000 0xC01E cabecera  `EB FE 90`, el nombre "MELCOFD2" y la geometria de un disco de 720 KB: 512 bytes por sector, 2 por cluster, 1 reservado, 2 FAT de 3 sectores, 112 entradas de directorio, 1440 sectores, F9, 9 por pista, 2 caras
+L 0xC01E arranque  la entrada que llama el Disk BASIC (con el acarreo a cero la primera vez: vuelve sin hacer nada); guarda DE y A, y pone en HL la direccion de 0xC056
+C 0xC01E la primera llamada: nada
+C 0xC01F DE: la direccion de la rutina que da el Disk BASIC
+C 0xC023 A: distinto de cero si se pidio arrancar MSX-DOS
+C 0xC026 0xC056 en (HL): el Disk BASIC lo usa al volver
+L 0xC02B busca_msxdos  abre MSXDOS.SYS (FCB en 0xC09F) y, si esta, lo lee entero en 0x0100 y salta alli
+C 0xC02B la pila
+C 0xC02E el FCB de MSXDOS.SYS
+C 0xC031 BDOS 0x0F: abrir
+C 0xC036 0xFF + 1 = 0: no esta
+C 0xC037 sin MSX-DOS
+C 0xC03A la zona de transferencia...
+C 0xC03D ...BDOS 0x1A, en 0x0100
+C 0xC042 registros de un byte
+C 0xC045 en el FCB
+C 0xC048 hasta 0x3F00 bytes
+C 0xC04B el FCB
+C 0xC04E BDOS 0x27: lectura aleatoria de bloque
+C 0xC053 a MSX-DOS
+D 0xC056 0xC063 rutina_basic  la direccion 0xC058 y un trozo de codigo que la usa (`call 0` -parcheado con DE-, `ld a,c / and 0xFE / cp 2 / jp nz,0xC06A`): lo que el Disk BASIC llama por el puntero de 0xC026
+L 0xC063 sin_msxdos  sin MSXDOS.SYS: si no se pidio MSX-DOS, al BASIC (0x4022); si se pidio, "Boot error" y a esperar una tecla para reintentar
+C 0xC063 se pidio MSX-DOS?
+C 0xC067 no: al BASIC, que ejecutara AUTOEXEC.BAS
+C 0xC06A el texto de error
+C 0xC06D BDOS 0x09: escribe hasta el `$`
+C 0xC072 BDOS 0x07: espera una tecla
+C 0xC077 y otra vez a buscar MSXDOS.SYS
+D 0xC079 0xC09F texto_error  "Boot error", CR LF, "Press any key for retry", CR LF y el `$` de fin
+D 0xC09F 0xC200 fcb  el FCB de MSXDOS.SYS (unidad 0, "MSXDOS  SYS") y ceros hasta el final del sector

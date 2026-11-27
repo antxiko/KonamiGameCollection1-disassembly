@@ -1,0 +1,74 @@
+# --- HEREDADO (hereda_notas.py) de G0, G2, G4: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xC800 lee el estado del VDP
+C 0xC803 0xD506: 1 mientras se atiende
+C 0xC808 ya habia una a medias
+C 0xC809 marca: dentro
+C 0xC840 interrupciones abiertas
+C 0xC841 rutina del juego (0x4046)
+C 0xC844 rutina del juego (0x40A9)
+C 0xC848 0xE005 a cero
+C 0xC84B lee el estado del VDP (la ROM, si tenia el bit 7, volvia a llamar a 0x7993)
+C 0xC850 guarda AF, BC, HL y DE...
+L 0xC850 suena  la orden de sonido de Antarctic Adventure, la unica (13 `call` a 0xC850): guarda todos los registros y va a suena_a
+C 0xC851 ...y los de recambio
+C 0xC854 ...y los de recambio
+C 0xC858 el trabajo
+C 0xC85B los saca en orden inverso
+C 0xC85E los normales
+C 0xC863 interrupciones abiertas
+L 0xC865 suena_a  con el cartucho, 0x4003 de la imagen SCC (A = el sonido); sin el, 0x792C de la ROM
+C 0xC866 el cartucho de sonido
+C 0xC86B no esta
+C 0xC86D el cartucho en la pagina 2...
+C 0xC872 ...y en la pagina 1
+C 0xC875 ...en la pagina 1
+C 0xC87A A = el sonido
+C 0xC87B imagen SCC: la orden de sonido (0x4003)
+C 0xC87E la RAM en la pagina 1
+C 0xC886 y en la pagina 2
+L 0xC88F suena_rom  sin cartucho: la orden de la ROM
+C 0xC890 0x792C
+L 0xC893 motor_scc  una vez por cuadro: el motor de la imagen SCC (0x4006); sin cartucho, el de la ROM (0x7993)
+C 0xC894 el cartucho de sonido
+C 0xC899 no esta: el de la ROM
+C 0xC89C el cartucho en la pagina 2...
+C 0xC8A1 ...y en la pagina 1
+C 0xC8A9 imagen SCC: el motor, un cuadro
+C 0xC8AC la RAM en la pagina 1
+C 0xC8B4 y en la pagina 2
+C 0xC8BC el cartucho de sonido
+C 0xC8C1 no esta
+C 0xC8C3 el cartucho en la pagina 2
+C 0xC8C8 IY alto = la ranura (0xD514)
+C 0xC8CC 0x4000 de la imagen SCC
+C 0xC8D0 CALSLT
+C 0xC8D3 la RAM en la pagina 2
+B 0xC800 =====  El gancho de Konami's Boxing (sector 0x300 en 0xC800)  =====
+# --- A MANO: la cola del sector ---
+D 0xC8E0 0xC8F6 restos_de_codigo  22 bytes de codigo sin principio: el final de una rutina como la de 0xC895 del gancho de Yie Ar Kung-Fu (ENASLT, CALSLT a 0x4000 de la imagen SCC, la RAM otra vez); Antarctic solo llama a 0xC850 y 0xC8BC
+D 0xC8F6 0xC900 stubs  `ld a,0x25 / jp 0xC829` y `ld a,0x3D / jp 0xC828`, iguales en los ganchos de Antarctic, Yie Ar Kung-Fu y Yie Ar Kung-Fu II, y seis ceros: ningun byte del juego nombra 0xC8F6 ni 0xC8FB
+D 0xC900 0xCA00 relleno  bandas de dieciseis 0x00 y dieciseis 0xFF hasta el final del sector
+
+L 0xC800 interrupcion  la interrupcion de Antarctic Adventure: el motor de sonido (motor_scc) si 0xE000 no es cero, y si el juego no esta ya dentro, sus dos rutinas de cada cuadro (0x4046 y 0x40A9)
+L 0xC8BC inicia_scc  la llama Antarctic Adventure una vez: con el cartucho, CALSLT a 0x4000 de la imagen SCC (su arranque del sonido); sin el, el sonido 0x95 por suena# --- A MANO: lo propio de la interrupcion de Antarctic Adventure ---
+C 0xC80A 0xE000: el estado del juego
+C 0xC80D con 0 no suena nada
+C 0xC80E el motor de sonido
+C 0xC811 fuera
+C 0xC815 0xE005: la marca del propio juego
+C 0xC819 a medias?
+C 0xC81A el juego aun no acabo su paso
+C 0xC81C marca del juego
+C 0xC81D el estado otra vez
+C 0xC820 del 0x0C en adelante...
+C 0xC822 ...solo las dos rutinas de cada cuadro
+C 0xC824 0xE140 + 0xE142
+C 0xC82B si no da cero, sin 0x4C26
+C 0xC82D rutina del juego (0x4C26)
+C 0xC830 rutina del juego (0x45D4)
+C 0xC833 0xE081, bit 7...
+C 0xC838 ...pasa a 0xE0FC como 0 o 1
+C 0xC83D 0xE0FC
+C 0xC84E interrupciones abiertas
+C 0xC8DB sin cartucho: el sonido 0x95...
+C 0xC8DD ...por suena

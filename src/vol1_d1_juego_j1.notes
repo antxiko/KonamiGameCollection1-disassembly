@@ -1,0 +1,1408 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4025 Estado 1: arranca. El cerrojo de 0xE005 se pone para que la interrupcion no entre todavia
+C 0x402A Registros del VDP, PSG y VRAM a cero
+C 0x4033 Estado 1 en 0xE000; ya puede empezar la maquina de estados
+C 0x403C el indice por dos, que la tabla es de palabras
+L 0x403C DESPACHA  Salta al destino A de la tabla que va detras del CALL
+C 0x403D La direccion de retorno es la tabla
+C 0x4041 la palabra apuntada es el destino, y el `jp (hl)` salta sin volver aqui
+C 0x4046 antes del estado 7 no hay nada que leer: no se juega
+L 0x4046 LEE_MANDOS  Deja en 0xE009 lo pulsado ahora y en 0xE008 lo de antes
+C 0x4049 Antes del estado 7 (la demo) no se lee nada
+C 0x404F Bit 6 de 0xE002: sin partida, los mandos salen de la grabacion de la demo
+C 0x4059 Registro 14 del PSG: el puerto del joystick
+C 0x405D Bits 0-3 direcciones, 4 y 5 gatillos, en logica positiva
+L 0x405F GUARDA_MANDOS  0xE009 = ahora, 0xE008 = el fotograma anterior
+C 0x4062 C hace de tercera mano: lo que estaba en 0xE009 baja a 0xE008 sin tocar A
+L 0x4067 LEE_TECLADO  Monta con las filas 7 y 8 de la matriz el mismo mapa de bits que el joystick
+C 0x4069 Fila 7: flechas arriba y ...
+C 0x406C El `cpl` endereza la logica negativa de SNSMAT y la rotacion baja la tecla al bit 5: el segundo gatillo
+C 0x4073 Fila 8: el resto de flechas y la barra espaciadora
+C 0x407A Tres tandas de rotaciones recolocan la fila 8 en el mapa del joystick: izquierda al bit 2, derecha y espacio al 3 y al 4, arriba y abajo al 0 y al 1
+L 0x408D LEE_MANDOS_GRABADOS  Los mandos de la demo, leidos de la ROM
+C 0x4094 0xE0EB es el contador; solo cada 32 fotogramas se avanza
+L 0x40A2 REPITE_MANDO  Entre byte y byte se mantiene la direccion anterior
+C 0x40A9 0xE003 es el contador de fotogramas, y se usa de reloj por todo el juego
+L 0x40A9 PASO_DE_JUEGO  Un paso de la maquina de estados: cuenta el fotograma y despacha por 0xE000
+C 0x40AD Mira si se ha pulsado 1 o 2 para empezar la partida
+L 0x40D6 ESTADO_00_PARADO  Estado 0: no hace nada. Es el que deja INIT hasta que se pone el 1
+C 0x40D7 Estado 1: el titulo, con la cortinilla ya montada
+L 0x40D7 ESTADO_01_ARRANCA  Estado 1: prepara la pantalla de presentacion
+C 0x40E0 el rotulo se prepara antes de dibujarlo, que va letra a letra
+C 0x40E6 mientras DIBUJA_ROTULO devuelva acarreo, sigue escribiendo
+L 0x40E6 ESTADO_04_ROTULO  Estado 4: dibuja el rotulo columna a columna; mientras dibuja, vuelve con acarreo
+C 0x40EA "PLAY SELECT", "1 JOYSTICK" y "2 KEYBOARD"
+L 0x40F4 ESTADO_05_ESPERA  Estado 5: otra espera de 0xE004 fotogramas
+C 0x40FC la cortinilla devuelve el signo: mientras sea negativo, sigue
+L 0x40FC ESTADO_06_CORTINILLA  Estado 6: borra la pantalla por columnas; sale cuando la cortinilla vuelve negativa
+C 0x4103 0xE001 es el paso dentro del estado, y tiene su propia tabla
+L 0x4103 ESTADO_07_DEMO  Estado 7: la partida de demostracion, en tres pasos
+C 0x410F la demo empieza como una partida: se reinicia todo igual
+L 0x410F DEMO_0_ARRANCA  Paso 0: pone a cero la partida y arranca la grabacion
+C 0x4115 Bit 6 a cero: no hay partida de verdad, asi que no se puntua
+C 0x4117 1852 pasos de demostracion
+C 0x411D Aqui empieza la tira de mandos grabados
+C 0x4123 Y a partir de aqui, como una fase normal
+C 0x4126 El texto de 0x5742 pero en otro sitio: aqui empieza el cuerpo, sin la palabra de destino
+L 0x4126 DEMO_1_CORRE  Paso 1: mientras corre la demo, escribe el aviso y descuenta
+C 0x4131 0xE133: el reloj de la fase corre
+C 0x4134 Un paso de partida
+C 0x413A un paso menos de los 1852
+C 0x4141 al agotarse se para el reloj y se pasa de estado
+L 0x4147 DEMO_2_SALE  Paso 2: cortinilla, y vuelta al estado 0
+C 0x414B el estado vuelve a 0: la demo termina donde empezo
+L 0x4152 ESTADO_08_MENU  Estado 8: el menu de eleccion de mando, en cuatro pasos
+C 0x4160 el menu se monta con la pantalla limpia: sprites y nombres
+L 0x4160 MENU_0_PINTA  Paso 0: limpia y prepara el rotulo
+C 0x416B Sonido 0x92
+C 0x4171 el rotulo se dibuja poco a poco, y mientras haya acarreo se vuelve
+L 0x4171 MENU_1_ROTULO  Paso 1: dibuja el rotulo entero de una vez, sin repartirlo por fotogramas
+C 0x417C seis parpadeos de la opcion elegida antes de entrar
+C 0x417E Seis parpadeos
+L 0x4184 MENU_2_PARPADEA  Paso 2: parpadea la linea elegida, ocho fotogramas encendida y ocho apagada
+C 0x4187 ocho fotogramas por medio parpadeo: el `and 7` deja pasar uno de cada ocho...
+C 0x418C ...y el bit 3 dice si toca encender o apagar
+C 0x4190 0x3A00 es la fila 16 de la tabla de nombres
+C 0x4193 0x20 casillas: la fila entera
+C 0x4196 Bit 4 de 0xE002: 0 joystick (fila 16), 1 teclado (fila 18)
+C 0x41A2 el tile 1 es el blanco: apagar la linea es rellenarla con el
+C 0x41A6 y encenderla es volver a escribir el texto
+L 0x41A6 MENU_2_ENCIENDE  La otra mitad del parpadeo: repinta el texto
+C 0x41AF y un parpadeo menos
+C 0x41B4 la cortinilla otra vez, y detras el reinicio de la partida
+L 0x41B4 MENU_3_CORTINILLA  Paso 3: cortinilla y a empezar la partida
+C 0x41B7 el `ret p` vuelve mientras la cortinilla no acabe
+C 0x41BE 0xE0E8: la fase dentro del recorrido, 0-9
+L 0x41BE ESTADO_09_PREPARA  Estado 9: saca de la tabla la distancia y el tiempo de la fase que toca
+C 0x41C4 Cuatro bytes por fase
+C 0x41CD Centenas de metros y posicion en el mapa
+C 0x41D4 Al tiempo de la fase se le resta lo que sobro de esa misma fase la vuelta anterior
+C 0x41DE Menos de 0x10 guardado: no se descuenta nada
+C 0x41E2 el `daa` detras de cada resta: el tiempo va en BCD y hay que ajustarlo a mano
+C 0x41E5 y del tiempo de la fase se descuenta lo que sobro
+C 0x41E9 la resta se lleva una centena
+L 0x41EC PREPARA_AJUSTA  
+L 0x41ED PREPARA_GUARDA  
+C 0x41EE El tiempo de la fase, en BCD
+L 0x41EE PREPARA_TIEMPO  
+C 0x41F2 el panel y la fuente se montan antes de que se vea nada
+C 0x41F8 Estado 14 y el avance de abajo lo deja en 15: primero el mapa
+L 0x4200 ESTADO_10_ENTRA  Estado 10: cortinilla, monta la pista y suena la musica de salida
+C 0x4204 con la cortinilla ya pasada, la fase se monta entera
+C 0x420A En la demo no suena
+C 0x420C el sonido 0x8A es el del arranque de la fase
+C 0x4213 y el reloj se echa a andar
+C 0x4219 el bit 6 de 0xE002 distingue la partida de verdad de la demo
+L 0x4219 ESTADO_11_PARTIDA  Estado 11: la partida. Un paso de juego por fotograma hasta que se acaba el tiempo o se llega a la meta
+C 0x4220 Un paso de partida
+C 0x4223 0xE00C: se acabo el tiempo. 0xE00D: se ha llegado a la meta
+C 0x422D y el reloj se para
+C 0x4230 Estado 12, se acabo el tiempo
+C 0x4234 Estado 14, meta
+L 0x4236 PARTIDA_CAMBIA  
+C 0x423A estado 7, paso 1: la demo se recoge por otro lado
+L 0x423A PARTIDA_ERA_DEMO  Si no habia partida de verdad, vuelve al paso 1 de la demo
+L 0x423F ESTADO_12_TIME_OUT  Estado 12: se acabo el tiempo
+C 0x4243 Aparca las cuatro nubes fuera de la pantalla
+C 0x4249 cuatro nubes
+C 0x424B la Y 0xE0 deja el sprite fuera de la pantalla
+L 0x424B TIME_OUT_SPRITES  
+C 0x4250 y los atributos se vuelcan ya, sin esperar al fotograma siguiente
+C 0x4258 Sonido 0x8C
+C 0x425B El rotulo "TIME OUT"
+C 0x4264 0xE012 lo pone a cero el reproductor cuando termina
+L 0x4264 ESTADO_13_FIN  Estado 13: espera a que acabe la musica y vuelve a la demo
+C 0x4269 y al soltarse se apaga la partida: lo que venga despues es demo otra vez
+C 0x426C Se acabo la partida: a partir de aqui los mandos vuelven a ser los grabados
+C 0x426E Estado 7, paso 2
+L 0x4271 PONE_ESTADO  Estado en L y paso en H, de una sentada
+L 0x4275 ESTADO_14_META  Estado 14: la llegada a la base, en ocho pasos
+C 0x428B 0xE0F9 es lo que le queda al salto por frenar
+L 0x428B META_0_FRENA  Paso 0: espera a que el pinguino termine de frenar
+C 0x428E A cero ya estaba parado: al paso siguiente sin mas
+C 0x4293 Un paso mas de frenada; si con el llega a cero, al paso siguiente en este mismo fotograma
+C 0x429E 0xE0E0 es el numero de fase que se ve, en BCD, y 0xE0E1 el indice de verdad
+L 0x429E META_1_SIGUIENTE  Paso 1: sube el numero de fase y guarda el tiempo que ha sobrado. Son DOS contadores distintos y conviene no mezclarlos: 0xE0E0 es el numero que se ve en el panel, en BCD y SIN TOPE -sigue subiendo a 11, 12...-, y 0xE0E1 es el indice 0-9 de la base, que DA LA VUELTA al llegar a diez. Esa pareja es la vuelta completa: el juego arranca con 0xE0E1 = 0, que es FRANCE (los valores iniciales estan en 0x43F4), y cada llegada lo sube UNO, asi que se va de una base a la siguiente hasta que en la decima se vuelve al 0 y se cierra el circuito en Francia. Como el numero del panel no se reinicia, la vuelta siguiente son las mismas diez bases pero mas dificiles, que es lo que mira 0x765A
+C 0x42A2 El numero que se ve, en BCD
+C 0x42A4 el `daa` ajusta la suma, que el numero va en BCD
+C 0x42A7 Y el indice 0-9, que da la vuelta al llegar a diez
+C 0x42AA diez fases y vuelta a empezar
+L 0x42B2 META_1_GUARDA  
+C 0x42B4 Lo que sobro de tiempo se guarda en 0xE0D5+fase y se descuenta la proxima vuelta
+C 0x42BF el aviso de meta se consume
+C 0x42C2 La casilla del mapa tambien avanza y da la vuelta
+C 0x42C7 diez fases y vuelta a empezar
+L 0x42CD META_1_ANIMA  
+C 0x42D3 0xE138 arranca la animacion de la vuelta completa
+C 0x42D8 Periodo 0x13 en 0xE100, que es lo mas lento que hay, para la animacion
+C 0x42DE C = 0xFF: que ANDA_HASTA_LA_BASE calcule la X de destino en su primer paso
+L 0x42DE META_2_ANDA  Paso 2: el pinguino sigue andando hasta la bandera
+C 0x42E0 el pinguino anda solo hasta la base; hasta que no llega, no se pasa de paso
+C 0x42E3 hasta que no llega, no se pasa de paso
+C 0x42E4 Llegado (dieciseis pasos), el paso 3 arranca con la cuenta en 12: cuatro pasos mas de subida
+C 0x42EC C = 0: el andar de vuelta no lleva prisa
+L 0x42EC META_3_LLEGA  Paso 3: llega, se monta el decorado de la base y suena la musica
+C 0x42F6 los sprites de la base, el dibujo y el montaje, en ese orden
+C 0x42FF el sonido 0x8F es el de la llegada a la base
+C 0x4301 Sonido 0x8F
+C 0x4304 Se salta el paso 4... no: entra en el, poniendolo a mano
+C 0x4309 0xE01A es el "lo que queda de nota" del segundo canal de sonido: la escena avanza justo cuando la nota va a acabar, al compas de la musica
+L 0x4309 META_4_SALUDA  Paso 4: la escena de la base
+C 0x430C 0xE01A es el 'lo que queda de nota' del segundo canal: la escena avanza al compas de la musica
+C 0x4311 la bandera solo se sube en la fase 2
+L 0x431B META_4_FASE_ESPECIAL  Cuando 0xE0E1 vale 0 o 2, la llegada tiene un remate propio, y esos dos numeros son EL POLO SUR y FRANCIA. 0xE0E1 es el indice 0-9 de la base a la que se llega, y 0x429E lo sube UN PASO ANTES, en el paso 1 de esta misma escena, asi que aqui ya apunta a la base de destino: 0 es FRANCE y 2 es THE SOUTH POLE en la tabla de 0x553C. El caso 2 esta MEDIDO en la partida grabada (t=270,2), con STAGE-02 en el panel y el rotulo SOUTH POLE debajo. El caso 0 es la llegada que cierra la vuelta, volviendo a FRANCE, y tambien esta MEDIDO: en la partida larga (la del cartucho con el reloj parado) cae en t=1391-1403, con STAGE-10 en el panel, el rotulo FRANCE y la bandera francesa subiendo por el mastil. En el paso 5 aparecen los mismos cuatro sprites que en el Polo -0xF0 y 0xF4 en amarillo, 0xF8 y 0xFC en negro- o sea que las dos llegadas especiales comparten remate: el pinguino inclinado saludando
+L 0x4328 META_4_NORMAL  
+C 0x4333 no se sigue hasta que el reproductor suelta 0xE012: la musica se oye entera
+L 0x4333 META_5_ESPERA  Paso 5: espera a que se acabe la musica
+C 0x433C 0xE004 es la espera que dejo el paso anterior: se descuenta antes de empezar a canjear
+L 0x433C META_6_BONUS  Paso 6: cada cuatro fotogramas cambia un segundo que sobra por 100 puntos
+C 0x433F una espera con su propio contador
+C 0x4343 y mientras quede, se descuenta
+C 0x4345 uno de cada cuatro fotogramas: el bonus se descuenta despacio para que se vea
+L 0x4345 BONUS_PASO  
+C 0x4348 los dos bits bajos: uno de cada cuatro
+C 0x434B Cuando el reloj llega a cero se acabo el bonus
+C 0x434E los dos bytes del tiempo juntos: a cero, se acabo el bonus
+C 0x4354 un segundo menos de tiempo...
+C 0x4357 Cien puntos por segundo
+C 0x435A ...y sus puntos al marcador
+C 0x435F Sonido 1, el tic-tic del bonus
+L 0x4363 META_7_CORTINILLA  Paso 7: cortinilla y vuelta al estado 9 con la fase siguiente
+C 0x4366 el `ret p` vuelve mientras la cortinilla no acabe
+C 0x4367 el estado 8 con 0x50 fotogramas de espera
+L 0x436C ESPERA_80_Y_ESTADO  Espera 80 fotogramas y pasa al estado siguiente
+L 0x436E ESPERA_A_Y_ESTADO  Espera A fotogramas y pasa al estado siguiente
+C 0x4371 el estado sube uno y el paso vuelve a cero
+L 0x4371 SIGUIENTE_ESTADO  Sube 0xE000 y pone el paso a cero
+C 0x437A 0x50 fotogramas de espera y un paso mas
+L 0x437A ESPERA_80_Y_PASO  Espera 80 fotogramas y pasa al paso siguiente
+L 0x437C ESPERA_A_Y_PASO  Espera A fotogramas y pasa al paso siguiente
+L 0x437F SIGUIENTE_PASO  Sube 0xE001 dentro del mismo estado
+L 0x4384 MUERTA_JUGADOR  Codigo muerto: escribe el numero de jugador. No la llama nadie
+C 0x438A Bit 7 de 0xE002: el jugador. Nadie lo pone
+C 0x438D el 0x31 es el tile del "1": el numero de jugador sale de sumarle el bit 0 de 0xE002
+C 0x438F 0x3933 es la casilla donde va ese digito
+C 0x4396 0xE13B: durante la llegada a la base no se puede empezar otra
+L 0x4396 MIRA_TECLAS_1_2  Empieza la partida si se pulsa 1 (joystick) o 2 (teclado)
+C 0x439E Con una partida en marcha tampoco
+C 0x43A3 Fila 0 de la matriz: bit 1 la tecla 1, bit 2 la tecla 2
+C 0x43A9 Tecla 1 -> 0x40: partida con joystick
+C 0x43AF Tecla 2 -> 0x50: partida con teclado (el bit 4 es el que lo dice)
+L 0x43B4 EMPIEZA_PARTIDA  
+C 0x43BC Tira la direccion de retorno: no se vuelve del paso de juego
+C 0x43BD Estado 7, y el avance de abajo lo deja en 8: el menu
+L 0x43C5 MUERTA_RET  Codigo muerto: un RET suelto que no llama nadie
+C 0x43C6 Borra 0x100 bytes desde 0xE043: marcador, pinguino y objetos. El record de 0xE040 se salva por tres bytes
+L 0x43C6 REINICIA_PARTIDA  Deja a cero el marcador y todas las variables de partida
+C 0x43C9 0x100 bytes desde 0xE044 a cero: las fichas de los objetos
+C 0x43D3 Los nueve valores iniciales de 0xE0E0 (fase, tiempo, distancia...)
+C 0x43D6 y nueve bytes mas desde 0xE0E0: fase, mapa y tiempo
+C 0x43DE Colores del banco 0 de la VRAM
+C 0x43E4 el tile 0xF0 rellena la pantalla: el fondo de la fase
+C 0x43E9 Los diez huecos de tiempo sobrante, uno por fase, a 5
+C 0x43EB los diez huecos de tiempo sobrante vuelven a cinco segundos cada uno
+L 0x43EE REINICIA_HUECOS  
+L 0x43FD ARRANCA_MAQUINA  Registros del VDP, mezclador del PSG y VRAM a cero
+C 0x4400 Registro 7 del PSG: los tres tonos abiertos, el ruido cerrado
+C 0x440D Los 16 KB de VRAM a cero
+L 0x4413 BORRA_VRAM  Rellena de ceros BC bytes desde DE
+C 0x4418 0x3800 son las 24 filas de la tabla de nombres, 0x300 bytes
+L 0x4418 BORRA_NOMBRES  Las 768 casillas de la tabla de nombres
+L 0x4420 SUENA_95  Sonido 0x95
+L 0x4426 PONE_REGISTROS_VDP  Copia los ocho registros a 0xE038 y los manda al VDP con WRTVDP
+C 0x4429 0xE038 guarda la copia en RAM de los ocho registros, que el VDP no deja leer
+L 0x4438 PONE_REGISTROS_BUCLE  
+L 0x444A PONE_REGISTRO_7  Escribe B en el registro 7 del VDP: color de fondo y de borde
+L 0x444F COPIA_A_VRAM  Copia BC bytes de (HL) a la VRAM DE
+L 0x4453 COPIA_A_VRAM_BUCLE  
+C 0x4455 El puerto de datos vive en C', puesto por APUNTA_VRAM
+C 0x4459 El `dec bc` no toca banderas: el `ld a,b / or c` es el "BC == 0" de un contador de 16 bits
+L 0x4460 RELLENA_VRAM  Escribe el byte A en BC posiciones de la VRAM desde DE
+C 0x4462 Bit 14 de la direccion: la escritura
+C 0x4469 El byte se relee de H en cada vuelta, porque el `or c` del final gasta A
+L 0x4469 RELLENA_VRAM_BUCLE  
+C 0x4475 el primer byte de la lista es el que se va a escribir; detras vienen las parejas de largo y posicion
+L 0x4475 PINTA_FRANJAS  Rellena tiras de la tabla de nombres a partir de una lista (largo, posicion), con el byte que va delante
+C 0x4477 El byte con el que se rellena, que va el primero de la lista
+L 0x447C FRANJAS_BUCLE  
+C 0x447E Un largo 0 cierra la lista
+C 0x4481 B a cero: el largo cabe en un byte y el otro no se usa
+C 0x4485 Posicion menor de 0x20: la fila de mas abajo
+C 0x4489 el `inc d` suma 0x100, que en la tabla de nombres son ocho filas
+L 0x448A FRANJAS_PINTA  
+C 0x448D La lista y el destino se salvan alrededor del relleno, que gasta los seis registros
+L 0x4496 DIBUJA_BLOQUE  Interprete de los bloques de decorado y de pista
+C 0x4499 El nibble alto del primer byte es la columna
+C 0x449E El nibble bajo (0-3) mas 0x78: el byte alto de la casilla en la tabla de nombres, con el bit de escritura ya puesto
+C 0x44A2 y con eso D queda hecho: el byte alto de la casilla, con el bit de escritura ya dentro
+L 0x44A4 BLOQUE_FILA  
+C 0x44A6 Una fila mas abajo son 32 casillas: se suman al byte bajo y el acarreo sube el alto
+L 0x44AD BLOQUE_APUNTA  
+C 0x44AF El byte que cerro la fila hace de desplazamiento de la siguiente: el `sub 0xE0` le quita la marca
+L 0x44B5 BLOQUE_CASILLA  
+C 0x44B7 Y un byte de 0xE0 para arriba cierra la fila y abre la siguiente
+C 0x44BC Las casillas de la fila salen seguidas por el puerto de datos
+C 0x44BE El puerto de datos sigue en C', apuntado por APUNTA_VRAM: las casillas de la fila salen seguidas
+L 0x44C3 DESCOMPRIME  El destino de VRAM viene en el propio flujo
+L 0x44C7 DESCOMPRIME_DE  El destino ya viene en DE
+L 0x44CB DESCOMPRIME_ESPEJO  El destino en DE, y ademas espeja cada byte
+L 0x44CD DESCOMPRIME_APUNTA  
+L 0x44D0 DESCOMPRIME_SIGUE  El bucle
+C 0x44D2 Un 0x80 cierra este bloque y arriba se lee otro destino
+L 0x44E1 DESCOMPRIME_REPITE  
+C 0x44E5 Dos bytes de relleno para dar tiempo al VDP entre escritura y escritura
+L 0x44EB DESCOMPRIME_TIRADA  
+L 0x44EE DESCOMPRIME_TIRADA_BUCLE  
+C 0x44F5 Este `djnz` vuelve ANTES de leer: un byte nuevo por vuelta, al reves que el bucle de repetir
+L 0x44F9 DESCOMPRIME_FIN  
+L 0x44FB LEE_BYTE_QUIZA_ESPEJADO  Lee (HL) y, con el bit 0 de C, le da la vuelta a los bits: espejo horizontal
+C 0x44FD El bit 0 de C lo fijo la entrada del descompresor: sin el, el byte sale tal cual
+L 0x4504 ESPEJA_BUCLE  
+C 0x450B cada cadena trae delante su destino de VRAM, dos bytes
+L 0x450B ESCRIBE_CADENA  Escribe la cadena de (HL); el destino va en los dos primeros bytes
+L 0x450F ESCRIBE_CADENA_EN_DE  Igual, pero el destino ya viene en DE
+C 0x451D cuatro bytes por vuelta, y HL vuelve atras: el mismo grupo repetido C veces
+L 0x451D REPITE_4_BYTES  Copia C veces los mismos cuatro bytes de (HL) a (DE): un atributo de sprite repetido
+L 0x4520 REPITE_4_BUCLE  
+C 0x4529 HL vuelve al principio de los cuatro bytes; DE sigue avanzando y la copia se repite
+C 0x452C Recoge el ultimo PUSH HL en BC, que ya no hace falta
+L 0x452C REPITE_4_FIN  
+L 0x452E CORTINILLA  Borra la pantalla por columnas; devuelve M al terminar
+C 0x4531 0x3800 es la tabla de nombres; la cortinilla se pinta ahi
+C 0x4536 0x18 filas: la pantalla entera
+C 0x4538 Bit 6 de 0xE004: un lado o el otro
+C 0x453C La columna izquierda es 0x1F menos la cuenta: las dos avanzan a la vez hacia el centro
+C 0x4540 el bit 6 se enciende y se apaga en vueltas alternas: una columna por lado y por fotograma
+L 0x4544 CORTINILLA_DERECHA  
+C 0x4546 y solo se descuenta al cerrar la pareja; con el signo negativo, se acabo
+C 0x4549 En partida no se toca el panel: dos filas menos y 0x40 mas abajo
+L 0x4549 CORTINILLA_COLUMNA  
+C 0x4554 los dos `dec b` se comen las dos filas del panel
+L 0x4556 CORTINILLA_BUCLE  
+C 0x455A 0x20 casillas para bajar una fila
+C 0x455C Baja una fila
+C 0x4563 los sprites se borran en la copia de RAM y luego se vuelca entera
+L 0x4563 BORRA_SPRITES  Deja a cero los 128 bytes de atributos de sprite (VRAM 0x3B00), pasando por 0xE050
+C 0x4567 0x80 bytes son los 32 atributos de sprite
+L 0x4569 BORRA_SPRITES_BUCLE  
+C 0x456E Y la copia limpia entera a la tabla de atributos: 0xE050 es su espejo en RAM
+L 0x4578 ABRE_VOLUMENES  Registro 15 del PSG a 0x8F (?)
+C 0x4580 0xE009 es lo pulsado ahora y 0xE008 lo de la vuelta anterior
+L 0x4580 LEE_GATILLOS_NUEVOS  Deja en A los gatillos que se acaban de pulsar en este fotograma
+C 0x4589 Lo de antes negado y en AND con lo de ahora: el flanco de los bits 4-5, los gatillos recien pulsados
+C 0x458E y el `and` de los dos deja solo lo que acaba de pulsarse
+C 0x4590 Bit 6 de 0xE002 al bit de signo: en la demo no se puntua
+L 0x4590 SUMA_AL_MARCADOR  Suma DE al marcador, en BCD, y actualiza el record
+C 0x4595 el marcador son tres parejas BCD en 0xE043, y se suma pareja a pareja
+C 0x459C Las dos parejas bajas vuelven a DE: COMPARA_RECORD las compara de golpe con el `sbc hl,de`
+C 0x459F la pareja de en medio va con `adc`: el acarreo viene de la de abajo
+C 0x45A7 y la de arriba igual, con su `daa`
+C 0x45AD Al pasarse de 999999 el record se clava en ese tope
+C 0x45B0 los seis nueves se escriben dos veces, en 0xE040 y 0xE041, que es como se cubre la pareja de en medio
+C 0x45BA el record se compara de arriba abajo, y solo se mira lo de abajo si lo de arriba empata
+L 0x45BA COMPARA_RECORD  
+C 0x45BE Byte alto contra byte alto: con acarreo hay record nuevo; empatados, deciden las parejas bajas
+C 0x45CA el record nuevo son las dos parejas bajas y la alta, en ese orden
+L 0x45CA NUEVO_RECORD  
+C 0x45D4 0xE133 apagado es el reloj parado: en el menu y en las cortinillas no corre
+L 0x45D4 CUENTA_EL_TIEMPO  Descuenta un segundo cada 64 fotogramas mientras 0xE133 diga que el reloj corre
+C 0x45D9 Si el reloj esta a cero, 0xE00C avisa de que se acabo el tiempo
+C 0x45E5 uno de cada 64 fotogramas, y 0xE003 sube uno por interrupcion: el "segundo" del juego dura 1,28 s en una maquina PAL y 1,07 en una NTSC, o sea que en las dos es mas largo que el de verdad
+L 0x45E5 TIEMPO_CADA_64  
+C 0x45ED el reloj tambien va en BCD, dos parejas
+L 0x45ED RESTA_UN_SEGUNDO  Baja el reloj en uno, en BCD, y avisa con un pitido cuando quedan menos de once
+C 0x45F1 `sub 1 / daa` en vez de `dec`: el `dec` no deja el acarreo que la pareja alta BCD necesita
+C 0x45F6 La pareja alta solo baja si la baja pidio prestamo
+L 0x45FD TIEMPO_MIRA_AVISO  
+C 0x4602 Menos de 0x11 segundos: el aviso
+C 0x4609 el aviso suena y la vuelta sigue: el `push` guarda las banderas que hacen falta despues
+C 0x460D Sonido 9
+C 0x4612 dos parejas BCD: los cuatro digitos del reloj
+L 0x4612 PINTA_TIEMPO  Las cuatro cifras del reloj
+C 0x461D el panel se pinta entero de una vez: rotulos, reloj, distancia, fase, record y marcador
+L 0x461D PINTA_PANEL  Pinta el panel entero: rotulos, tiempo, distancia, fase, record y marcador
+C 0x462C el record va en 0x380F, tres bytes
+L 0x462C PINTA_RECORD  Las seis cifras del record
+C 0x4635 y el marcador en 0x3805
+L 0x4635 PINTA_MARCADOR  Las seis cifras del marcador
+L 0x463B PINTA_TRES_BYTES  
+L 0x463F AVANZA_DISTANCIA  Descuenta la distancia que queda al ritmo que marca la velocidad
+C 0x4642 0xE0E9 es el contador; se recarga con la mitad del periodo de 0xE100, y esa recarga es lo que demuestra que 0xE100 es un periodo y no una velocidad
+C 0x4647 la mitad del periodo: la distancia baja al doble de ritmo que la animacion
+C 0x464B Distancia a cero: 0xE00D avisa de que se ha llegado a la meta
+C 0x464E los dos bytes de la distancia mirados de una vez con el `or`
+C 0x4658 un metro por paso, en BCD
+L 0x4658 DISTANCIA_RESTA  
+C 0x4659 Un descuento por paso, en BCD, con el prestamo subiendo al byte alto
+C 0x465D C se queda el byte bajo, que DISTANCIA_MIRA consulta
+L 0x4666 DISTANCIA_MIRA  
+C 0x466A con el byte bajo a cero y el alto distinto, se acaba de cruzar una centena
+C 0x466E y de esas, una de cada cuatro: cada 400 metros
+C 0x4673 Cada 400 metros (?), 0xE107
+L 0x4676 DISTANCIA_PINTA  
+C 0x4679 dos parejas: los cuatro digitos de la distancia
+L 0x4679 PINTA_DISTANCIA  Las cuatro cifras de la distancia
+C 0x4683 la fase es un solo byte, dos digitos
+L 0x4683 PINTA_FASE  Las dos cifras del numero de fase
+L 0x468B PINTA_BCD  Escribe B bytes BCD de (HL) hacia abajo en la VRAM (DE) hacia arriba, dos cifras por byte
+C 0x468F Los digitos empiezan en la casilla 0x10, que es el '0' de la fuente
+C 0x4691 el nibble bajo se guarda en C mientras se saca el alto
+C 0x4692 El mismo byte otra vez: ahora el nibble alto, bajado con las cuatro rotaciones
+C 0x469E el alto se escribe primero y el bajo detras, que en pantalla van en ese orden
+C 0x46A3 Los bytes BCD se recorren hacia abajo y la pantalla hacia arriba: van al reves
+C 0x46A8 la fase, en su nibble bajo, elige la pareja de decorados
+L 0x46A8 ELIGE_DECORADO  Segun la fase y la distancia, deja en 0xE18A y 0xE18B lo que toca dibujar a los lados de la pista
+C 0x46B0 por dos: la tabla son parejas
+C 0x46B7 Bit 4 de la distancia: uno u otro
+L 0x46BC DECORADO_SEGUNDA  
+C 0x46BD 0xE18A se queda el byte del decorado elegido por la fase y el bit 4 de la distancia
+C 0x46CC El puntero de la fase abre una VENTANA dentro de la tabla de veinte punteros; la distancia elige dentro de ella
+C 0x46D0 La distancia, por cuartos
+C 0x46D3 los dos bits de abajo fuera y dos rotaciones: la distancia partida en cuartos de centena
+C 0x46D9 por debajo de cuatro se coge la entrada tal cual
+L 0x46DE DECORADO_INDICE  
+C 0x46E6 0xE18B queda apuntando a la lista de ocho bytes que toca
+C 0x4762 la sorpresa es la que aparece de tarde en tarde y no en cada tramo
+L 0x4762 HAY_SORPRESA  Mientras 0xE18E este encendido devuelve C=3, y descuenta 0xE18F hasta apagarlo
+C 0x4765 El bit 0 de 0xE18E al acarreo: apagado, no hay sorpresa
+C 0x476A 0xE18F es la vida que le queda; al agotarse, la sorpresa se apaga sola
+C 0x4771 C = 3 al apagarse: es lo que el llamador lee para saber que ya no esta
+L 0x4771 SORPRESA_SI  
+C 0x4774 la tabla de 0x479C da la vida de la sorpresa, una por fase
+L 0x4774 MIRA_SORPRESA  Enciende 0xE18E en ciertos multiplos de 100 metros, con la duracion que da la tabla de al lado
+C 0x4784 Solo con 400 metros o mas por delante
+C 0x4787 Y justo en la centena exacta
+C 0x478D y la fase corre el reparto, asi que no salen siempre en los mismos sitios
+C 0x478E Una de cada cuatro centenas, corrida segun la fase
+C 0x4794 encendida, con su vida cargada
+L 0x47A6 PREPARA_ROTULO  Limpia la pantalla y pone en blanco los colores del tercio de abajo para el rotulo
+C 0x47AF el 0x70 en los colores del banco 2 antes de escribir nada
+C 0x47B8 Fondo y borde a 0xE0
+C 0x47C7 0xE00A cuenta por que columna va el rotulo
+L 0x47C7 DIBUJA_ROTULO  Dibuja una columna del rotulo por llamada, 23 columnas de dos casillas; devuelve C mientras queda
+C 0x47CC 23 columnas
+C 0x47D0 0x3885 es la casilla por la que empieza
+C 0x47DB tres escrituras por columna, una fila cada una
+C 0x47DE La primera pasada escribe un 0 -la casilla vacia de encima- y las otras dos, las dos casillas del rotulo, una fila cada una
+L 0x47DE ROTULO_COLUMNA  
+C 0x47E1 0x20 casillas para bajar de fila
+C 0x47EA El acarreo dice que quedan columnas
+C 0x47EC y con las 23 columnas puestas, el copyright debajo
+L 0x47EC ROTULO_ESPERA  
+C 0x47ED "(c)KONAMI 1984"
+C 0x47F4 Y despues, 29 fotogramas mas de pausa antes de seguir
+C 0x47F9 0xE00E lleva la altura a la que va el logotipo
+L 0x47F9 SUBE_LOGO  Dibuja el logotipo -tres filas de 3, 11 y 12 casillas- una fila mas arriba cada vez, y borra el rastro que deja debajo
+C 0x47FF Una fila menos en cada llamada
+C 0x480D tres filas y tres columnas para empezar
+L 0x4810 LOGO_FILA  
+L 0x4811 LOGO_CASILLA  
+C 0x4814 A no se reinicia entre filas: las casillas van seguidas por todo el logotipo
+C 0x481F B se recarga con 0x0E menos C: la fila de arriba lleva 3 casillas y las dos de abajo 11 y 12
+C 0x4827 Borra las doce casillas que quedan debajo
+L 0x4833 ESCRIBE_BYTE_VRAM  Escribe A en la VRAM (DE)
+C 0x4836 El puerto va en C': APUNTA_VRAM lo dejo alli
+L 0x483C MUERTA_LEE_BYTE_VRAM  Codigo muerto: lee un byte de la VRAM (DE). Gemela de la de escribir, que se usa diez veces
+C 0x4840 La gemela muerta lee por el `in` del puerto que dejo en C' la otra rutina muerta
+L 0x4845 APUNTA_VRAM  Apunta la VRAM para ESCRIBIR y deja el puerto de datos en C'
+L 0x4854 MUERTA_APUNTA_VRAM_LEER  Codigo muerto: apunta la VRAM para LEER. Solo la llama la otra rutina muerta
+C 0x4861 suma A a HL de 16 bits, que el Z80 no tiene `add hl,a`
+L 0x4861 SUMA_A_HL  HL = HL + A
+C 0x4866 y la misma para DE
+L 0x4866 SUMA_A_DE  DE = DE + A
+C 0x486B el mapa tambien va por pasos, con su tabla
+L 0x486B ESTADO_15_MAPA  Estado 15: el mapa, en siete pasos
+C 0x487F Aqui empiezan las filas del dibujo
+L 0x487F MAPA_0_PREPARA  Paso 0: prepara los punteros y pinta de blanco los colores del mapa
+C 0x4885 Y esta es la casilla por la que se empieza a pintar
+C 0x488B los colores del banco 2 a 0xF4 antes de dibujar el mapa
+C 0x4899 y el borde de arriba con el tile 0x92
+L 0x4899 MAPA_1_BORDE  Paso 1: la linea de arriba del marco
+C 0x48A0 una fila cada dos fotogramas: el mapa se dibuja a la vista
+L 0x48A0 MAPA_2_FILA  Paso 2: una fila del mapa cada dos fotogramas, hasta el 0x00 que cierra los datos
+C 0x48A8 Baja una fila
+C 0x48B2 Limpia la fila antes de escribirla
+C 0x48BB y por dentro el 4, 0x16 casillas: el marco deja una a cada lado
+L 0x48D3 MAPA_2_GUARDA  
+C 0x48D7 el borde de abajo: esquina, tramo de 24 y la otra esquina
+L 0x48D7 MAPA_3_BORDE  Paso 3: la linea de abajo del marco
+L 0x48DC MAPA_BORDE  
+C 0x48E3 Tres casillas: la esquina (A), el tramo (A + 4, 24 veces) y la otra esquina (A + 2)
+C 0x48ED El puerto sigue apuntado tras el relleno: la esquina derecha sale por el `out` directo
+C 0x48F3 Por donde empieza el camino, en la tabla de nombres
+L 0x48F3 MAPA_4_TRAZO  Paso 4: prepara el trazado del recorrido
+C 0x4900 tambien uno de cada dos fotogramas
+L 0x4900 MAPA_5_TRAZA  Paso 5: un paso del recorrido cada dos fotogramas
+C 0x4909 El paso que toca, de la lista de 0x4A13
+C 0x4913 Un 0x20 cierra la lista
+C 0x491B Hasta donde ha llegado el pinguino va de un color, y lo que falta de otro
+L 0x4923 TRAZO_PARTE  
+C 0x4927 El RRD parte el byte: nibble bajo a B (la casilla) y nibble alto a A (la direccion)
+C 0x492B El nibble alto indexa el codigo de abajo, que va de cuatro en cuatro bytes
+C 0x4941 el acarreo dice que quedan pasos por trazar
+L 0x4943 SALTA_A_HL  El otro despachador: aqui A no indexa direcciones sino el codigo de abajo
+C 0x4944 arriba es restar 0x20, o sea sumar 0xE0
+L 0x4944 PASO_ARRIBA  Una fila menos: -0x20
+C 0x4948 y a la derecha, una casilla
+L 0x4948 PASO_DERECHA  Una casilla mas
+L 0x494C PASO_ABAJO  Una fila mas: +0x20
+L 0x4950 PASO_IZQUIERDA  Una casilla menos
+L 0x4952 PASO_ARRIBA_SUMA  
+L 0x4953 PASO_SUMA  
+L 0x4957 MAPA_6_ESPERA  Paso 6: espera y pone 0xE000 a 9, pero ESPERA_80_Y_ESTADO lo sube: cae en el estado 10, el que monta la fase (el 9 ya corrio antes del mapa)
+C 0x495C El 9 que ESPERA_80_Y_ESTADO subira a 10
+C 0x4A64 Borra 0x130 bytes de variables de pista, obstaculos y sonido
+L 0x4A64 MONTA_LA_FASE  Prepara la fase entera: borra las variables de pista, carga los graficos y monta el decorado
+C 0x4A6D el `ld (hl),0` mas el `ldir` es el borrado clasico: se siembra el primero y se arrastra
+C 0x4A75 Periodo inicial 0x10, cerca del tope lento: cada fase arranca despacio
+C 0x4A78 0xE110 es el otro periodo, el del decorado
+C 0x4A7B 0xE149 arranca en 8
+C 0x4A82 y 0xE0E9 en 5, que es lo que tarda el primer descuento de distancia
+C 0x4A85 Segun sea la fase par o impar, una pareja de casillas u otra
+C 0x4A88 el bit 0 de la fase: par o impar
+L 0x4A91 FASE_CASILLAS  
+C 0x4A96 Mientras se monta la fase no se puede empezar otra partida
+C 0x4A99 Los cuatro cargadores de graficos comprimidos
+C 0x4AA5 Y el montaje de la pista
+C 0x4AA9 montada la fase, se levanta el cerrojo
+C 0x4AAD el paso de partida empieza por lo que se ve: el velocimetro y el pez
+L 0x4AAD PASO_DE_PARTIDA  Todo lo que pasa en un fotograma de juego
+C 0x4AB3 0xE140: esta en el agua, y entonces no se juega
+C 0x4ABA 0xE142: se esta cayendo
+C 0x4AC1 la dificultad se ajusta antes de leer el mando
+C 0x4AC4 Los mandos
+C 0x4ACA El pez
+C 0x4ACD y el borde se mira despues de moverse, no antes
+C 0x4AD0 si se ha caido al agua, la pista ya no avanza en este paso
+C 0x4ADB La distancia que queda y el decorado que toca
+C 0x4AE1 y por ultimo los obstaculos nuevos y las nubes
+C 0x4B0F 0xE0F9 distinto de cero: hay un salto en marcha
+L 0x4B0F MUEVE_PINGUINO  Lee los mandos y mueve al pinguino, o sigue el salto si ya estaba saltando
+C 0x4B17 Gatillo recien pulsado: empieza el salto
+C 0x4B1D B trae el mando: en el salto solo importan los bits de los lados
+C 0x4B1E Posicion actual: E la Y, D la X
+L 0x4B25 PINGUINO_COLOCA  
+L 0x4B26 PINGUINO_SPRITES  
+L 0x4B29 PINGUINO_A_VRAM  Vuelca los cuatro atributos del pinguino a la VRAM
+C 0x4B2C Sprites 10 a 13
+C 0x4B2F 0x10 bytes: cuatro atributos de cuatro
+C 0x4B38 la pose se escribe en el juego alterno para no gastar los registros del llamador
+L 0x4B38 PONE_POSE  Copia los cuatro patrones de la pose A a los atributos, saltando de cuatro en cuatro
+C 0x4B39 la tabla de 0x4AE7 son los cuatro patrones de cada pose
+L 0x4B44 POSE_BUCLE  
+C 0x4B46 De cuatro en cuatro: el campo de patron de cada uno de los cuatro atributos
+C 0x4B4F El pinguino son cuatro sprites de 16x16 en cuadro: 0xE078, 0xE07C, 0xE080 y 0xE084
+L 0x4B4F COLOCA_SPRITES  Reparte HL (Y en L, X en H) por los cuatro sprites, sumando 16 a la derecha y abajo
+C 0x4B54 la pareja de la derecha, 16 pixeles mas alla
+C 0x4B5B Con la Y bajada 16, la pareja de abajo
+L 0x4B67 EMPIEZA_SALTO  Gatillo: suena el salto y se apunta hacia donde va
+C 0x4B69 Sonido 2
+C 0x4B6C el mando se mira una sola vez, al arrancar el salto: lo que se pulse despues ya no cambia el rumbo
+C 0x4B6D Bits 2 y 3: izquierda y derecha
+L 0x4B76 SALTO_SENTIDO  
+C 0x4B7B el salto avanza uno de cada cuatro fotogramas
+L 0x4B7B SIGUE_SALTO  Un paso de salto cada cuatro fotogramas
+L 0x4B81 SALTO_PASO  
+C 0x4B82 el paso sube y el valor leido es el de antes
+C 0x4B83 Once pasos y vuelta a cero
+L 0x4B89 SALTO_POSE  
+L 0x4B97 SALTO_COLOCA  
+C 0x4B9C La curva del salto, que se suma a la Y
+C 0x4BA3 la altura se le suma a la Y del pinguino
+C 0x4BAE 0xE0FB dice si el salto lleva ademas movimiento lateral
+L 0x4BB3 SALTO_TERMINA  
+C 0x4BB7 si el salto se acabo en este paso, no se miran choques
+C 0x4BBC La sombra
+C 0x4BBF ni en el agua ni cayendose se puntua el salto
+C 0x4BC7 0xE132 evita cobrar el mismo salto dos veces
+C 0x4BCD Treinta puntos por saltar (?)
+C 0x4BD3 el salto lateral mueve DOS casillas, no una: por eso las dos llamadas seguidas
+L 0x4BD3 SALTO_A_LA_IZQUIERDA  
+L 0x4BDB SALTO_A_LA_DERECHA  
+C 0x4BEF Sin izquierda ni derecha no hay nada que hacer
+L 0x4BEF MUEVE_A_LOS_LADOS  Mueve al pinguino a izquierda o derecha segun los bits 2 y 3 de los mandos
+C 0x4BF5 Las dos a la vez: se mantiene el sentido que llevaba
+C 0x4BFF con la columna por debajo de 0x14 no se puede ir mas a la izquierda
+L 0x4BFF MUEVE_IZQUIERDA  Una columna a la izquierda; el borde esta en X=0x14
+C 0x4C04 Los bits 0 y 1 de 0xE0FA apuntan el ultimo sentido: izquierda enciende el 0 y apaga el 1
+C 0x4C09 0xE0FA a cero: no habia sentido anterior que mantener
+L 0x4C09 MANTIENE_SENTIDO  Con las dos direcciones metidas, la primera vez INVIERTE el sentido que llevaba y lo deja apuntado (bit 7 de 0xE0FA); las siguientes repite el nuevo
+C 0x4C0C El bit 7 marca el empate ya resuelto: la primera vez se invierte el sentido (bit 1: venia de la derecha) y las siguientes se repite el nuevo (bit 0)
+L 0x4C16 SENTIDO_CAMBIA  
+L 0x4C1C MUEVE_DERECHA  Una columna a la derecha; el borde esta en X=0xCC
+C 0x4C1D y por la derecha el tope es 0xCC
+C 0x4C20 El espejo de la izquierda: enciende el bit 1 y apaga el 0
+C 0x4C26 Ni saltando ni en la escena de la base
+L 0x4C26 ANIMA_ANDAR  Las tres poses de andar, una cada ocho fotogramas. La llama la interrupcion, no el paso de partida
+C 0x4C2E uno de cada ocho fotogramas: una zancada
+L 0x4C34 ANDAR_PASO  
+C 0x4C37 0xE0F8 cuenta las zancadas
+C 0x4C39 Los bits 0-1 de la cuenta reparten el ciclo de poses 0, 4, 0, 8: el paso central entre cada zancada
+L 0x4C45 ANDAR_POSE  
+L 0x4C4C COLOCA_SOMBRA  Los dos sprites de debajo del pinguino; en el salto y en la caida las dos mitades se MONTAN una sobre otra y la sombra se estrecha cuanto mas alto va
+C 0x4C58 La tabla del salto, apuntada un byte antes (ver la nota de abajo)
+C 0x4C61 Y la de la caida
+C 0x4C6A la tabla se recorre con el paso de la caida
+L 0x4C6A SOMBRA_SEPARA  
+C 0x4C6F La separacion se SUMA a la mitad izquierda y se RESTA a la derecha: las medias sombras se montan y la sombra se estrecha
+C 0x4C75 La Y de la sombra se clava en 0xAE, el suelo: no acompana al pinguino
+C 0x4C7A las dos mitades de la sombra van a 0xE0A0 y 0xE0A4
+L 0x4C7A SOMBRA_GUARDA  
+L 0x4C81 SOMBRA_A_VRAM  
+C 0x4C84 Sprites 20 y 21
+C 0x4C87 ocho bytes: los dos atributos de la sombra
+C 0x4CAC saltando no se choca con nada: se pasa por encima
+L 0x4CAC MIRA_CHOQUES  Con el pinguino en el suelo: recorre las fichas y mira si alguna esta en el paso 13 a su altura
+C 0x4CB1 cuatro fichas de obstaculo, cinco a partir de la fase 5
+C 0x4CB3 A partir de la fase 5 hay una ficha mas
+L 0x4CBB CHOQUES_EMPIEZA  
+L 0x4CBE CHOQUES_FICHA  
+C 0x4CBF El paso 13 es el que esta a la altura del pinguino
+C 0x4CCE el tipo se compara con 5: los de mas arriba son objetos que se cogen
+C 0x4CD0 La X del pinguino
+C 0x4CD8 Tipos 5 y 6: se cogen y dan puntos
+C 0x4CDD el hueco tiene dos zonas: el agua por dentro y el borde por fuera
+L 0x4CDD CHOQUES_AGUJERO  
+C 0x4CE5 El hueco de dentro: se cae al agua
+L 0x4CE9 CHOQUES_BORDE  
+C 0x4CED Y el borde: tropieza
+L 0x4CF0 CHOQUES_NADA  
+C 0x4CF2 seis bytes de una ficha a la siguiente
+L 0x4CF2 CHOQUES_SIGUIENTE  
+C 0x4CF9 esta es la gemela de arriba para cuando SI se esta saltando
+L 0x4CF9 MIRA_CHOQUES_SALTANDO  Lo mismo, pero en el aire: solo mira una lista propia, la de 0x4D2B
+C 0x4CFE aqui siempre son cinco fichas
+L 0x4D03 SALTANDO_FICHA  
+C 0x4D05 Solo las fichas que van por el paso 0x0D
+C 0x4D07 El 5 mas el `inc hl` de arriba: seis bytes por ficha
+C 0x4D0D el `cp 5` y el `add a,a` juntos: el tipo por dos, que la tabla son parejas
+C 0x4D16 La X del pinguino contra el par (posicion, ancho): dentro del ancho, se ha saltado por encima
+C 0x4D1F y a la ficha siguiente
+L 0x4D1F SALTANDO_SIGUIENTE  
+C 0x4D25 0xE132: se ha saltado por encima, y eso se premia en 0x4BCD
+L 0x4D25 SALTANDO_ACIERTA  
+C 0x4D35 ni en el agua ni cayendose se puede coger el pez
+L 0x4D35 MIRA_EL_PEZ  Si el pinguino pisa el pez, suena, se lo lleva y suma 300 puntos
+C 0x4D3D 0xE188 es donde esta el pez
+C 0x4D42 0xE0 en la Y: el pez no esta en la pantalla
+C 0x4D4A Tiene que estar a menos de diez pixeles en vertical
+C 0x4D4D la caja del pez no es un rectangulo: el ancho depende de la diferencia de altura, asi que es un rombo
+C 0x4D5D Sonido 7
+C 0x4D60 cogido el pez, se le quita de la pantalla y se avanza su ciclo
+C 0x4D6C Trescientos puntos
+C 0x4D72 la foca solo pilla cuando esta asomada del todo
+L 0x4D72 MIRA_EL_BORDE  Choque con lo que haya en 0xE090 cuando esta abajo del todo
+C 0x4D76 Solo con la Y de 0xE090 en 0x8F: la foca asomada del todo
+C 0x4D80 La pareja `sub`/`add` deja el acarreo con la diferencia de X entre -11 y +23: el ancho del choque
+C 0x4D89 Durante la escena de la base no se tropieza
+L 0x4D89 TROPIEZA  El pinguino tropieza y rueda hacia el lado por el que iba
+C 0x4D8E el sonido 3 es el tropiezo
+C 0x4D90 Sonido 3
+C 0x4D93 el bit 0 de 0xE0FA -el ultimo sentido- decide hacia donde se cae
+C 0x4D9D y esta es la caida al agua, con su sonido 8
+L 0x4D9D CHOCA  Choque de frente: se cae hacia atras
+C 0x4DA5 Sonido 8
+C 0x4DAB cayendo desde un salto la cuenta empieza un paso mas alla
+L 0x4DB2 CAIDA_RECUPERA  
+L 0x4DB3 PONE_CAIDA  Deja la caida montada en 0xE142 y le pone la pose
+C 0x4DB6 Pose 0x20 o 0x24 segun el lado
+L 0x4DBC CAIDA_POSE  
+C 0x4DCC la caida avanza uno de cada cuatro fotogramas, como el salto
+L 0x4DCC SIGUE_CAIDA  Un paso de caida cada cuatro fotogramas: rueda de lado y baja
+C 0x4DD6 Tres pasos y se acaba
+C 0x4DDC y su propio contador de paso
+C 0x4DDE El desplazamiento de este paso, apuntado un byte antes
+C 0x4DE4 C se queda el desplazamiento de este paso
+L 0x4DE9 CAIDA_LADO  
+C 0x4DEF Bit 2 de 0xE144: hacia que lado rueda
+C 0x4DF7 Mientras 0xE142 pase de 1, otra tanda: el tropiezo entra con 1, el choque con 2 y el choque saltando con 3 tandas de tres columnas
+L 0x4E01 CAIDA_COLOCA  
+C 0x4E02 el desplazamiento se le suma a la Y y se recolocan los cuatro sprites
+C 0x4E0B Y=0x90: ya ha llegado abajo
+L 0x4E0F CAIDA_ABAJO  
+C 0x4E11 Sonido 4
+C 0x4E14 al tocar el suelo se cambia de grupo de pista y se pasa a la siguiente
+C 0x4E1C Si 0xE136 (el choque de frente) estaba puesto, se apaga y el repintado corre con 0xE135 levantado
+C 0x4E27 los obstaculos se mueven con el repintado especial levantado
+L 0x4E27 CAIDA_REPINTA  
+L 0x4E2E CAIDA_CUENTA  
+C 0x4E32 Veintiun pasos y se acabo la caida
+C 0x4E36 los tres contadores de la caida a cero
+C 0x4E3C tres a la derecha de una vez: la caida arrastra tres columnas por tanda
+L 0x4E3C TRES_A_LA_DERECHA  Tres columnas de golpe
+C 0x4E45 y su espejo, tres a la izquierda
+L 0x4E45 TRES_A_LA_IZQUIERDA  
+L 0x4E4F RET_COMPARTIDO  Un RET que ademas hace de base de la tabla de al lado
+C 0x4E64 levantarse son once pasos, contados con el mismo byte que el salto
+L 0x4E64 CAIDA_TERCER_PASO  El tercer paso de la caida, que ya es levantarse
+C 0x4E67 0xE0F9 vuelve a contar como en el salto: once pasos de levantarse
+C 0x4E6D y a los once vuelve a cero
+L 0x4E6F CAIDA_LEVANTA  
+C 0x4E70 la pose de levantarse sale de 0xE144, el lado por el que se cayo
+C 0x4E78 La misma curva que el salto
+C 0x4E85 El bit 2 de la pose (en C) dice el lado: se sigue rodando tres columnas por paso mientras se levanta
+C 0x4E99 el remate levanta 0xE135 para que el repintado sepa que es especial
+C 0x4E9E El remate reutiliza CAIDA_ABAJO para repintar la fila y los obstaculos donde ha quedado
+C 0x4EA5 y deja la cuenta de la caida como se la encontro
+C 0x4EAA Sonido 4
+C 0x4EAE caer al agua enciende 0xE140 y apaga la caida
+L 0x4EAE CAE_AL_AGUA  Se cae por el agujero: ocho sprites y a esperar
+C 0x4EB1 0xE140: esta en el agua
+C 0x4EB8 0xE0F8 a 0xFF: el ciclo de zancadas se reinicia al salir
+C 0x4EBF Sonido 5
+C 0x4EC5 los cuatro sprites del chapoteo, de cuatro en cuatro bytes
+L 0x4EC8 AGUA_SPRITES  
+C 0x4ECE cuatro sprites
+L 0x4ED0 DIBUJA_EN_EL_AGUA  Coloca al pinguino asomando por el agujero, en Y=0x9F, y le PONE LAS PATAS AMARILLAS
+C 0x4ED3 la Y se clava en 0x9F: la altura del agua
+C 0x4EDD la Y 0xE0 deja el sprite fuera de la pantalla
+C 0x4EDF Saca de la pantalla el sprite de la sombra...
+L 0x4EE8 VUELCA_OCHO_SPRITES  Los ocho atributos de 0xE068 a la VRAM, sprites 6 a 13
+C 0x4EEB 0x3B18 son los sprites 6 a 13
+C 0x4EEE 0x20 bytes: los ocho atributos
+C 0x4EF7 0xE141 cuenta lo que se lleva en el agua
+L 0x4EF7 SIGUE_EN_EL_AGUA  Manotea hasta que se pulsa el gatillo
+C 0x4EFE Los primeros 32 fotogramas no vale pulsar
+C 0x4F0B Las patas cambian cada ocho fotogramas
+C 0x4F15 los bits 3 y 4 del contador reparten los tres dibujos
+C 0x4F29 A trae el ajuste de X, B la Y del chapoteo y DE la pareja pose (D) y patron de las patas (E)
+L 0x4F29 AGUA_ANIMA  Mueve las patas: el patron va cambiando entre 0x70, 0x74 y 0x78, y la posicion los sigue
+C 0x4F35 La Y del sprite de las patas queda 16 por debajo del cuerpo, que sube y baja con el manoteo
+C 0x4F3B los cuatro sprites del pinguino se recolocan con la Y del manoteo
+C 0x4F45 salir del agua apaga las dos banderas y reinicia las zancadas
+L 0x4F45 SALE_DEL_AGUA  Con el gatillo se sale, y el periodo vuelve a 0x13: se sale del agua a la minima velocidad
+C 0x4F56 El atributo de 0x6653, cuatro veces sobre los sprites 6 a 9: los que encendio el agua se recogen
+C 0x4F5C cuatro sprites con el mismo atributo
+C 0x4F61 cuatro juegos mas
+C 0x4F63 La lista sigue con cuatro juegos mas: un byte de cuantas veces y los cuatro del atributo
+L 0x4F63 SALIDA_SPRITES  
+C 0x4F6A tantos juegos como diga B
+C 0x4F6D y el pinguino vuelve a la Y de andar, 0x90
+C 0x4F7F el dibujo se lee hacia ATRAS: los bytes que van delante del puntero
+L 0x4F7F COGE_OBJETO  LAS BANDERAS DE LA PISTA. Los tipos 5 y 6 son las dos banderas que hay plantadas en el hielo -una inclinada a cada lado- y NO se esquivan: se recogen. Al tocarlas suena, se borra la ficha, se repinta el hueco y suman 500 puntos. Lo dice tambien el reparto de 0x4CCE: los tipos 0 a 4 se van al choque y solo el 5 y el 6 caen aqui. OJO, no confundirlas con la bandera que sube por el mastil de la base, que es otra cosa y va por sprites (0x5510)
+C 0x4F8B Los trece bytes del dibujo se copian a RAM para poder rematarlos con un cero
+C 0x4F97 Sonido 6
+C 0x4F9D y de ahi lo pinta el interprete de bloques normal
+C 0x4FA0 Quinientos puntos
+C 0x4FA7 La fase elige la pareja de colores
+L 0x4FA7 MONTA_LA_PISTA  Monta la pista de la fase: colores, cielo, hielo, decorados y la lista de lo que va saliendo
+C 0x4FB2 el bit 0 elige entre la casilla 7 y la 9 para el cielo
+L 0x4FB8 PISTA_COLORES  
+C 0x4FBC Dos juegos de colores comprimidos, uno para cada tipo de fase
+C 0x4FCB Las dos tiradas del descompresor -a 0x44EB y a 0x4000- van con el juego de flujos del tipo de fase
+L 0x4FCB PISTA_DESCOMPRIME  
+C 0x4FCC y se descomprimen en dos sitios: la tabla de colores y los patrones
+C 0x4FD9 El cielo, con la casilla 7 o la 9
+C 0x4FDC 0xE0 casillas: siete filas de cielo
+C 0x4FE5 Y el hielo, con la 0x0F
+C 0x4FFC Ocho bytes por fase: la lista de decorados que van saliendo
+C 0x5012 Los punteros de los dos grupos de trozos arrancan en 0x71AC y 0x71E9
+L 0x5025 SIGUIENTE_DECORADO  Coge el siguiente decorado de la lista de la fase; 0xFF quiere decir que ya no hay mas
+C 0x5030 El 0xFF de la lista: ya no hay mas decorados en esta fase
+C 0x5037 El bit 0 del decorado elige la pareja de punteros: 0xE103 (grupo A) o 0xE105 (grupo B)
+L 0x5040 DECORADO_GRUPO  
+C 0x5041 Los cuatro grupos de decorado
+C 0x5049 El puntero elegido se apunta en la pareja y queda tambien en DE, que se dibuja ya
+C 0x5050 Los ocho primeros bytes del grupo son sus cuatro punteros de trozos; el dibujo empieza en el byte 8
+L 0x5055 PINTA_DECORADO  Pinta un decorado: franjas, cadena y las dieciseis casillas que se guardan en 0xE1xx
+C 0x505C Los ceros se cambian por la casilla del cielo de esta fase
+L 0x505C DECORADO_CASILLAS  
+L 0x5064 DECORADO_BUCLE  
+L 0x506A DECORADO_CASILLA  
+C 0x506E La cabecera 0x3920 (la fila 9) y el 0xFF de cierre arropan la fila compuesta, y ESCRIBE_CADENA la lleva a pantalla
+L 0x506E PINTA_FILA_DE_PISTA  Escribe la fila compuesta en 0xE14E, que va siempre a la fila 9
+L 0x5082 AVANZA_DECORADO  Cada 400 metros toca decorado nuevo
+C 0x5085 0xE107 lo enciende el marcador de la distancia (0x4673)
+C 0x508B Y solo con el contador de trozos en 1, para no pisar un trozo a medias
+C 0x5090 el aviso se consume al atenderlo
+C 0x509C el bit 0 de 0xE109 elige entre los dos decorados apuntados
+L 0x50A3 DECORADO_DIBUJA  
+L 0x5102 AVANZA_LA_PISTA  Al ritmo de la velocidad, va sacando los trozos de decorado y moviendo los obstaculos
+L 0x5113 PISTA_GRUPO_B  
+L 0x511B PISTA_RECARGA  
+L 0x511C PISTA_SIGUIENTE  
+L 0x5123 PISTA_GRUPO_A  
+C 0x5126 A por dos: la tabla del grupo es de punteros y el trozo se dibuja con el interprete de bloques
+L 0x5126 PISTA_DIBUJA  Dibuja el trozo A de la tabla que apunta HL
+L 0x5132 PISTA_MIRA  
+C 0x5138 A media cuenta (periodo/2 contra la cuenta) se entra con B = 1
+L 0x513D MUEVE_OBSTACULOS  Da un paso a cada ficha de obstaculo y dibuja el trozo que le toca
+C 0x5143 Cuatro fichas, y cinco a partir de la fase 5
+L 0x514B OBSTACULO_FICHA  
+C 0x5150 A media cuenta solo avanzan las fichas del paso 0x0B en adelante: lo cercano corre el doble, que es la perspectiva
+L 0x5156 OBSTACULO_PASO  
+C 0x515E Quince pasos y la ficha vuelve a quedar libre
+L 0x5164 OBSTACULO_DIBUJA  
+C 0x5166 El trozo de dibujo que toca, que avanza en cada paso
+C 0x516C el bloque se pinta antes de avanzar el puntero
+C 0x5171 El puntero de dibujo se guarda avanzado: cada paso dibuja el trozo siguiente de la secuencia
+C 0x5176 cuatro bytes por ficha de obstaculo
+L 0x5178 OBSTACULO_SIGUIENTE  
+C 0x517D Detras del barrido van el pez, la foca y los dos choques: una vez por paso de pista
+L 0x518A CREA_OBSTACULO  Cada cierto numero de pasos mete un obstaculo nuevo en la primera ficha libre
+C 0x518D Con menos de 0x186 metros por delante ya no salen mas
+L 0x5198 CREA_CUENTA  
+C 0x519F Al dispararse, la cuenta se recarga con el periodo de 0xE10E y se busca ficha libre
+C 0x51A3 Tres fichas donde elegir (cuatro desde la fase 5); la de 0xE12A no entra: es la reservada de la pareja
+L 0x51AD CREA_BUSCA_FICHA  
+C 0x51B1 El 6 salta a la ficha siguiente
+L 0x51B9 CREA_EN_ESTA  
+C 0x51BC 0xE111 cuenta 0-7 (el `res 3` lo pliega): la posicion en la lista de ocho del decorado
+C 0x51C3 Que obstaculo toca sale de la lista que dejo ELIGE_DECORADO
+C 0x51D4 Bit 4: el obstaculo viene emparejado con otro
+L 0x51E4 CREA_CORRE  
+C 0x51E8 Con el pinguino en la mitad derecha, el obstaculo se corre uno
+L 0x51EF CREA_RELLENA  
+C 0x51F3 Si 0xE190 quedo levantado, la pareja: el complemento del lado en 0xE191 y la ficha reservada de 0xE12A
+C 0x51FC los dos bits bajos son el lado
+C 0x5202 Solo si la reservada esta libre; si no, la pareja se pierde
+C 0x5206 la ficha reservada queda ocupada
+L 0x520B CREA_PAREJA_FIN  
+L 0x5211 CREA_NADA  
+L 0x5215 RELLENA_FICHA  Copia a la ficha el tipo, el puntero de dibujo y el de choque, sacados de la tabla de al lado
+C 0x521B Tipo por seis -el doble, el cuadruple y la suma-: lo que ocupa cada entrada de la tabla
+C 0x5223 Los dos primeros bytes de la entrada, el puntero al primer trozo de dibujo
+C 0x522A Y como puntero de choque se guarda DE mismo: los cuatro bytes de pares estan ahi, en la propia tabla
+L 0x5258 MIRA_LA_CURVA  Cada 200 del marcador (la distancia va en BCD: dispara con las centenas impares y el resto en 82) mira en la tabla de nibbles que curva toca y monta el cambio
+C 0x525B La distancia va en BCD: dispara con las centenas impares y el resto en 82, cada 200 del marcador
+C 0x5263 0xE0E2 es el indice de curva, que solo avanza aqui
+C 0x5268 Dos curvas por byte: el acarreo dice si toca la mitad alta o la baja
+L 0x5279 CURVA_MONTA  
+C 0x527A El nibble: los bits 0-1 son el rumbo de 0xE194 (11: recto, nada que hacer) y el bit 3 enciende el "va torcida" (bit 1)
+L 0x5285 CURVA_GUARDA  
+L 0x5290 CURVA_RITMO  
+C 0x5297 El periodo de 0xE100, dividido por cuatro, marca cada cuantos fotogramas se desplaza la pista
+L 0x52A2 PINTA_HORIZONTE  Dibuja el horizonte que corresponde a la curva
+C 0x52A5 0xE194 por dos indexa los punteros: cada rumbo tiene su dibujo de horizonte
+L 0x52A5 PINTA_HORIZONTE_HL  
+L 0x52B4 DESPLAZA_LA_PISTA  Gira la fila de 32 casillas a un lado o al otro: eso es la curva
+C 0x52BF Bit 0 de 0xE194: a que lado gira
+C 0x52C2 Hacia la izquierda, con LDIR
+C 0x52D2 Hacia la derecha, con LDDR
+L 0x52D2 DESPLAZA_DERECHA  
+L 0x52E0 DESPLAZA_PINTA  
+C 0x52E8 los cuatro bits bajos: una tanda cada dieciseis pasos
+C 0x52F1 y una tanda menos
+C 0x52F4 Agotadas las tandas, el rumbo (bit 0 de 0xE194) se INVIERTE y se repinta el horizonte: la curva se deshace girando al otro lado
+L 0x52FC CURVA_ENDEREZA  
+C 0x5304 Con menos de 0x145 metros la pista se endereza para llegar a la base
+C 0x530B Solo con la cuenta de 0xE197 redonda, para no cortar una tanda a medias
+C 0x530E 0xE196 a cero -la pista deja de girar- y el horizonte pasa a los dibujos de la llegada (0x536D)
+L 0x5319 ARRASTRA_PINGUINO  En las curvas el pinguino se va de lado solo, al ritmo de la velocidad
+C 0x531C Sin curva en marcha (0xE196 a cero) no hay arrastre
+C 0x532B HL apunta a 0xE0D1, un byte de paso: el arrastre usa MUEVE_* sin tocar los bits de sentido de 0xE0FA
+L 0x533E ARRASTRA_DERECHA  
+L 0x5424 RETOCA_DECORADO  Con la pista torcida, cambia las casillas del decorado para que encajen
+L 0x5429 RETOCA_DECORADO_B  La otra entrada, con el otro juego de casillas
+L 0x542C RETOCA_LADO  
+L 0x5438 RETOCA_ESCRIBE  
+C 0x543C Un paso cada cuatro fotogramas
+L 0x543C ANDA_HASTA_LA_BASE  Dieciseis pasos subiendo por la pantalla, interpolando la X entre donde estaba y donde esta la bandera
+C 0x5456 Multiplicar sumando: no hay instruccion de multiplicar
+L 0x5456 BASE_MULTIPLICA  
+C 0x5459 Las ocho rotaciones en dos tandas montan HL/16: el nibble bajo de H y el alto de L
+C 0x5469 Sumado a la X de partida: la interpolacion lineal, paso/16 del camino hasta la bandera
+L 0x546B BASE_ANDA  
+C 0x546E Una linea mas arriba en cada paso
+C 0x547A Dieciseis pasos
+L 0x547E DIBUJA_LA_BASE  Empieza a dibujar la base
+L 0x5482 DIBUJA_LA_BASE_PASO  Alterna los dos bloques de la escena de la base
+C 0x5487 El bit 0 de la cuenta 0xE13A elige bloque: pares el A (0x54AF), impares el B (0x54C3)
+L 0x5490 BASE_DIBUJA  
+C 0x549D Los dieciseis bytes de 0x66A9, los atributos, encima de los sprites 7 a 10
+L 0x54E2 MONTA_LA_BASE  Escribe el nombre de la base y descomprime su bandera en los patrones de sprite
+C 0x54EB El nombre que toca, de la tabla de las diez fases
+C 0x54F1 El nombre que toca sale de la tabla de las diez fases
+C 0x54FD La bandera, indexada aparte con 0xE0E0
+C 0x5500 La bandera se indexa aparte, con 0xE0E0, que es el numero del panel
+C 0x5513 Y detras de la bandera van los dos colores
+L 0x551E SUBE_LA_BANDERA  Sube la bandera dos pixeles por llamada hasta el tope del mastil. OJO CON DONDE SE PARA: el `cp 036h / ret z` se vuelve SIN GUARDAR el valor nuevo, asi que la bandera nunca llega a Y=0x36; se queda en 0x38. Medido en la llegada a Francia de la partida grabada: 0x50, 0x48, 0x3E y 0x38, y ahi se queda clavada
+C 0x5526 La misma Y en los tres atributos: los tres sprites de la bandera van montados en el mismo sitio
+L 0x552F BANDERA_A_VRAM  Los TRES sprites de la bandera, a la VRAM. Son doce bytes, o sea tres atributos: el patron 0xE8 con el primer color, el 0xEC con el segundo, y el 0xE4 con blanco fijo. Ese tercero no viene en el flujo comprimido -sale de la carga general de sprites- y es un rectangulo blanco macizo de 16x12 que hace de fondo. Y como en un MSX el sprite de numero mas bajo va DELANTE, el orden de dibujo es blanco, segundo color y primer color encima
+L 0x57ED MONTA_LA_FUENTE  Monta la fuente y los colores en los tres bancos de la pantalla. OJO: que la fuente se escriba tres veces NO quiere decir que los tres bancos acaben iguales. Cada escena descomprime luego sus dibujos ENCIMA, banco por banco, y comparando los tres en una VRAM de verdad solo quedan iguales DIECINUEVE casillas: la 0x00-0x0F, que son los cuadrados de color liso, y la 0xFD-0xFF, que estan vacias. Cada tercio de la pantalla tiene su propio juego de 256 casillas, y por eso render_tiles.py saca una hoja por banco y no una para todo
+L 0x57FF MONTA_UN_BANCO  Un banco: los dieciseis primeros caracteres en color liso, el resto blanco sobre negro, y encima la fuente
+C 0x5801 Los caracteres 0 a 15 se pintan de un color liso cada uno: son los que se usan para rellenar el cielo y el hielo
+L 0x5803 BANCO_CARACTER  
+L 0x5805 BANCO_LINEA  
+C 0x580F El resto del banco, blanco sobre negro
+C 0x5817 Y ahora los dibujos
+C 0x581F La misma tira veintidos veces
+L 0x581F BANCO_REPITE  
+C 0x582A Los patrones del banco que toca
+L 0x5D55 CARGA_BANCO_1  Descomprime los dibujos del banco 1
+C 0x5D61 Este va espejado: la mitad derecha del dibujo se saca dandole la vuelta a los bits de la izquierda
+C 0x5D64 Sin `ld hl` delante: sigue con el flujo que quedo
+L 0x61F2 CARGA_BANCO_2  Descomprime los dibujos del banco 2
+C 0x61F5 Dos llamadas seguidas sin recargar HL: la segunda sigue el flujo donde acabo la primera, que cada bloque trae su destino
+C 0x6204 La entrada con espejo: el mismo dibujo con los bits del reves
+L 0x6625 MONTA_SPRITES_PARTIDA  Monta la tabla de atributos de sprite de la partida
+L 0x662A MONTA_SPRITES_BASE  La de la escena de la base
+L 0x662D MONTA_SPRITES  Compone en 0xE050 los 128 bytes de atributos a partir de una lista (cuantos, y los cuatro bytes) y los vuelca a la VRAM
+L 0x6634 SPRITES_BORRA  
+L 0x663B SPRITES_BUCLE  
+C 0x6640 Un byte de cuantos y los cuatro del atributo; el cero cierra y se vuelca todo de una vez
+L 0x6646 VUELCA_ATRIBUTOS  Copia los 128 bytes de 0xE050 a la tabla de atributos de sprite
+L 0x66B9 CARGA_SPRITES  Descomprime los patrones de sprite
+C 0x747C Solo con la centena a cero, o sea en los ultimos cien metros
+L 0x747C DIBUJA_LA_META  En los ultimos 100 metros, cada 32 dibuja un trozo mas de la llegada
+C 0x7483 Y solo en los multiplos de 32
+C 0x748A el `add a,a` remata el por 16
+C 0x7496 el nibble alto es el caracter
+C 0x749B y los dos bits bajos, el tercio
+L 0x74A1 META_FILA  
+L 0x74AA META_APUNTA  
+L 0x74B2 META_CASILLA  
+C 0x74BA Igual que el interprete de bloques, pero con las casillas corridas 0x40
+L 0x7552 SUELTA_EL_PEZ  Cuando un agujero llega al paso 7, sale el pez de dentro
+C 0x7559 Las tres fichas de obstaculo
+L 0x755E PEZ_BUSCA  
+C 0x755F Solo los tipos 0, 1 y 2, que son los agujeros
+C 0x7567 Y solo en el paso 7
+L 0x756A PEZ_SIGUIENTE  
+C 0x7572 0xE181 se queda apuntando al agujero; DE, a su tipo
+L 0x7572 PEZ_SALE  
+C 0x757B Antes de que se cumpla el plazo de 0xE18A el pez sale; despues ya no
+C 0x7584 Con izquierda o derecha pulsadas el pez sale mirando alli; sin mando, alterna con 0xE185
+L 0x758C PEZ_LADO  
+L 0x7595 PEZ_MONTA  Monta la entrada de atributo del pez. El DIBUJO sale de aqui: 0x90 si mira a un lado y 0x80 si al otro
+L 0x759F PEZ_ALTURA  
+L 0x75B0 PEZ_SALTO_CORTO  
+L 0x75B2 PEZ_SALTO_MEDIO  
+L 0x75B4 PEZ_GUARDA  
+L 0x75BA PEZ_TARDE  Ya no da tiempo: se marca el agujero segun su tipo
+C 0x75BB El agujero queda marcado en los bits 5-7 de 0xE183 segun su tipo: de ahi saldra la foca
+L 0x75C8 PEZ_TIPO_0  
+L 0x75CB PEZ_TIPO_1  
+L 0x75CE MUEVE_EL_PEZ  Un paso del pez cada dos fotogramas
+L 0x75D3 PEZ_PASO  Lo coloca, lo copia a la VRAM y le lleva el arco del salto
+C 0x75D6 0xE188 es lo que mira MIRA_EL_PEZ para saber si el pinguino lo pisa
+C 0x75DC Sprite 15
+C 0x75DF cuatro bytes: el atributo entero del sprite
+C 0x75E9 los dos bits bajos: la fase del vuelo del pez
+C 0x75F7 dos pixeles por paso al subir
+L 0x75FB PEZ_ARCO_SUBE  
+L 0x75FD PEZ_ARCO  
+C 0x7605 hasta el 8 sube
+C 0x7609 del 8 al 0x10 vuela plano
+C 0x7612 Cinco por paso al caer, y siete desde el 0x1A
+L 0x761A PEZ_ARCO_BAJA  
+L 0x761E PEZ_SUBE  
+L 0x7621 PEZ_CAE  Al llegar al paso 0x10 del arco le SUMA 8 al byte del patron (0xE08E): el pez cambia al dibujo grande. Con eso y el bit 2 que voltea 0x7630 salen OCHO dibujos, cuatro por lado: 0x80-0x8C mirando a un lado y 0x90-0x9C al otro. Los ocho estan MEDIDOS en la partida grabada (work/sprites_medidos.txt), siempre en el color del atributo 15
+C 0x7624 Ocho arriba en el patron: el dibujo grande
+L 0x7628 QUITA_EL_PEZ  Lo saca de la pantalla poniendole Y=0xE0
+C 0x762A Y borra estado y paso (0xE183/0xE184): el agujero queda libre
+L 0x7630 PEZ_GIRA  Cada 16 fotogramas le da la vuelta al BIT 2 del patron y le deja los dos de abajo a cero: eso es lo que anima al pez. Los tres `srl` mas el `ccf` mas los tres `rla` dejan (patron & 0xF8) | (bit2 invertido) << 2
+C 0x7633 Uno de cada dieciseis fotogramas
+C 0x7637 Tres a la derecha, el acarreo invertido y tres a la izquierda: el bit 2 da la vuelta y los bits 0-1 quedan a cero
+L 0x7643 AJUSTA_DIFICULTAD  De la velocidad y de la fase sale cada cuantos pasos aparece el siguiente obstaculo
+C 0x764B 0xE148: la mitad del periodo, que es el ritmo de los sprites de fondo
+L 0x7659 DIFICULTAD_FASE  
+C 0x765D De la fase 10 en adelante, cuatro menos; de la 20, otros cuatro
+L 0x7669 DIFICULTAD_RESTA  
+C 0x766D Y lo mismo por tramos de velocidad
+L 0x766D DIFICULTAD_VELOCIDAD  
+L 0x767D DIFICULTAD_GUARDA  
+L 0x7681 DIFICULTAD_MENOS_12  
+L 0x7685 DIFICULTAD_MENOS_8  
+L 0x7689 DIFICULTAD_MENOS_4  
+L 0x768E MANDA_LA_VELOCIDAD  Despacha por arriba/abajo para acelerar o frenar
+L 0x769E ACELERA  Un escalon MENOS de periodo cada doce fotogramas, hasta 8: el tope de velocidad
+C 0x76A1 El contador del freno se pone a cero: cambiar de idea empieza la cuenta de nuevo
+C 0x76A9 0x0C fotogramas para subir un escalon de velocidad
+C 0x76B1 Nunca por debajo de 8, que es todo lo rapido que va el juego
+L 0x76B6 FRENA  Un escalon MAS cada cuatro fotogramas, hasta 0x13
+C 0x76B9 Y este apaga el del acelerador: cuatro fotogramas contra doce, se frena tres veces mas deprisa
+C 0x76C0 cuatro fotogramas para bajar un escalon de velocidad
+C 0x76C8 El tope lento es 0x13
+C 0x76CB y se baja un escalon
+L 0x76CC NI_UNA_COSA_NI_OTRA  
+C 0x76CD Cayendose o en el agua, la barra se queda a cero
+L 0x76CD PINTA_VELOCIMETRO  Las seis casillas del velocimetro, en la fila 0
+C 0x76DD el bit 0 elige entre las dos medias casillas
+C 0x76E5 los cuatro bits bajos son la longitud de la barra
+L 0x76EC VELOCIMETRO_LLENA  
+L 0x76F1 VELOCIMETRO_CASILLA  
+C 0x76F4 Seis casillas
+L 0x76F8 VELOCIMETRO_VACIA  
+L 0x76FC VELOCIMETRO_A_VRAM  
+C 0x7708 En la demo no salen
+L 0x7708 LAS_NUBES  Las cuatro nubes del cielo. Suben por la pantalla al ritmo de la velocidad, se van abriendo hacia los lados y crecen de patron por el camino: es la perspectiva de acercarse a ellas y pasarles por debajo. Se apagan al llegar arriba (Y=8) y vuelven a salir
+L 0x7716 NUBE_NUEVA  
+C 0x7718 El 4 es el salto de ficha para el `SUMA_A_DE` de abajo: cuatro bytes de atributo por nube
+C 0x771E Donde empieza cada uno
+C 0x7722 dos bytes por entrada
+C 0x772D El patron de arranque es el 0xE0 y el color el blanco 0x0F
+C 0x7734 y la nube queda encendida
+L 0x7737 NUBE_SIGUIENTE  
+C 0x7742 El ritmo al que suben, que es la mitad del periodo del pinguino
+C 0x7746 B a cero: ahora hace de indice de nube para los desplazamientos
+L 0x774E MUEVE_LAS_NUBES  
+L 0x775E NUBE_PASO  
+C 0x7761 El paso: la Y sube uno y la X se corre lo que diga la tabla de 0x7799 para esa nube
+C 0x7763 La tabla de 0x7799 lleva un byte con signo por nube: -1, +1, -2 y +2
+C 0x776F La Y de la nube, que el `dec (hl)` acaba de subir un pixel
+C 0x777E El patron nuevo, al tercer byte del atributo
+L 0x777E NUBE_CRECE  
+L 0x7780 NUBE_RECUPERA  
+C 0x7781 El 4 salta al atributo siguiente
+L 0x7781 NUBE_AVANZA  
+C 0x7787 Cuatro nubes, y el volcado de los cuatro atributos de una vez (sprites 26 a 29)
+L 0x77A5 ANIMA_LA_FOCA  Saca la foca del agujero: ocho pasos, del 7 al 14, con su fotograma sacado de la tabla de 0x7824. Dibujada, se la reconoce: primero asoma un filo, luego la cabeza, y del paso 10 en adelante el cuerpo entero con las dos aletas
+C 0x77A8 Los bits 5-7 de 0xE183 los dejo PEZ_TARDE: sin ellos no hay foca
+C 0x77AB 0xE181 apunta al byte de ESTADO de la ficha, asi que esto es EL PASO en que va, no el tipo
+C 0x77BE paso-15+8 = paso-7: ocho entradas, para los pasos 7 a 14
+L 0x77BE FOCA_FOTOGRAMA  Coge el fotograma del paso en que va
+C 0x77C4 dos bytes por entrada
+C 0x77CC cuatro sprites para la foca
+C 0x77CE En los pasos 13 y 14, con 0xE137 apagado, se enciende 0xE192: la foca pasa a los sprites 0-3, delante de todo
+L 0x77DE FOCA_PASO  
+C 0x77E1 D es el tamano de cada variante: 12 bytes (cuatro sprites) o 6 (dos, en los tres primeros pasos)
+L 0x77E9 FOCA_AVANZA  
+L 0x77F6 FOCA_AVANZA_UNO  
+L 0x77FA FOCA_COPIA  
+L 0x77FE FOCA_ENTRADA  
+L 0x7800 FOCA_BYTE  Copia Y, X y patron, y se SALTA el cuarto byte del atributo: el color. Por eso el color de la foca no esta en el fotograma sino en la lista de atributos de 0x6652, que le deja el primer sprite en NEGRO y los otros tres en ROJO OSCURO. Dibujada asi es una foca con la cara oscura, porque el negro es el atributo 16 y en un MSX el numero mas bajo va delante
+C 0x7807 El `inc de` extra salta el byte de color del atributo, que no se toca
+C 0x7811 Cuatro sprites, y si hace falta tambien los otros cuatro
+L 0x781C FOCA_A_VRAM  
+C 0x792C Con las interrupciones paradas: ATIENDE_SONIDO corre en la interrupcion y toca estos mismos bloques
+L 0x792C PIDE_SONIDO  Pone en marcha el sonido A, si su numero manda mas que el que ya suena
+C 0x7931 La entrada sin salvar registros es la que usan el rearranque y el encadenado
+L 0x793A PIDE_SONIDO_SIN_GUARDAR  
+C 0x793F Menos de 0x8A: un canal
+C 0x7943 Menos de 0x8C: dos
+C 0x7947 De ahi arriba: los tres
+L 0x794A SONIDO_UN_CANAL  
+C 0x794E Si el que suena manda mas, no se toca
+L 0x794E SONIDO_PRIORIDAD  
+C 0x7955 La tabla de flujos
+C 0x795B Los dos `dec` bajan del +2 del canal al +0: un fotograma de arranque, duracion 1 y el numero, que es lo que marca el canal ocupado
+L 0x795B SONIDO_MONTA_CANAL  
+C 0x795D la cuenta de arranque, a uno
+C 0x796C Ocho mas alla del +4 es el +2 del canal siguiente; los flujos de un sonido de varios canales van seguidos en la tabla
+C 0x7972 tantos canales como diga B
+L 0x7974 SONIDO_NO  
+L 0x7975 SONIDO_REPITE  El 0xFE: repite el trozo las veces que diga el byte de detras
+C 0x7983 Cumplidas las vueltas, el +9 a cero y el canal calla
+C 0x798A Rearrancar es volver a pedir el numero del +2: como empata consigo mismo, la prioridad lo deja pasar
+L 0x798A SONIDO_ENCADENA  Al acabarse un flujo puede arrancar otro
+L 0x7993 ATIENDE_SONIDO  Un paso de los tres canales; la llama la interrupcion
+C 0x7995 Respeta el mezclador y solo se queda con los bits que le importan
+C 0x79A2 Los tres bloques de estado, de diez en diez bytes
+L 0x79AC SONIDO_CANAL  
+C 0x79AD El +2 es el numero del sonido: a cero, el canal esta libre
+C 0x79B4 C sube de dos en dos (1, 3, 5): el registro ALTO del par de periodo de cada canal del PSG
+L 0x79BD PASO_DE_CANAL  
+L 0x79C4 LEE_NOTA  Saca del flujo la nota que toca
+C 0x79D1 El bit 7 del NUMERO del sonido separa la musica (NOTA_CONTROL) del efecto
+C 0x79DA Un evento 0x2n de efecto trae duracion nueva en el nibble bajo
+L 0x79E5 NOTA_NORMAL  
+C 0x79E6 Nibble alto el volumen; el bajo y el byte siguiente, el periodo de 12 bits
+C 0x79EE Se apunta por donde va el flujo antes de tocar el PSG
+L 0x79FF NOTA_VOLUMEN  
+C 0x7A00 La duracion pasa del +1 al +0, y el +8 arranca 3 por encima: la cuenta del decaimiento
+L 0x7A0D CALLA_CANAL  
+L 0x7A14 NOTA_DECAE  Mientras dura la nota le va bajando el volumen
+C 0x7A19 El +8 arranco 3 por encima del +0; mientras no se igualen baja DOS por vuelta (esta y DECAE_MAS) y el volumen cae un paso
+L 0x7A29 DECAE_MAS  
+L 0x7A2C DECAE_VOLUMEN  
+L 0x7A35 ESCRIBE_VOLUMEN  
+L 0x7A3D NOTA_CONTROL  El 0xFD: cambia la octava y el decaimiento
+C 0x7A43 Los tres bits bajos son la octava (+5); el `xor (hl)` deja los altos y las rotaciones los bajan: el volumen de arranque (+6)
+L 0x7A51 NOTA_MONTA  
+C 0x7A5C Cuatro rotaciones bajan el nibble alto: el indice en la tabla de duraciones de 0x7AA7
+C 0x7A6B Restar 12 mira si la nota era el silencio y de paso deja el volumen a CERO, que es justo lo que toca si lo era; si no, 0x7A72 lo repone del +6
+C 0x7A78 Primero el volumen y las cuentas; B ha guardado la nota para el periodo
+L 0x7A78 NOTA_PERIODO  
+C 0x7A85 La octava del +5 a cero deja el periodo tal cual: la tabla es la octava mas aguda
+L 0x7A8C NOTA_OCTAVA  Cada doblado del periodo BAJA una octava: el +5 cuenta octavas hacia lo grave desde la tabla, que es la mas aguda
+L 0x7A8F ESCRIBE_PERIODO  Los dos registros del PSG de este canal
+C 0x4009 Borra los 2 KB de 0xE000-0xE7FF, que es donde vive todo el estado
+C 0x44D7 Un 0x00 acaba
+C 0x4513 0xFF: se acabo
+C 0x47A9 Colores del banco 2, casillas 0x10 a 0x40
+C 0x47D8 Las casillas van de dos en dos: 0xB2, 0xB4, 0xB6...
+C 0x480B Las 26 casillas van seguidas desde la 0x44; las filas las corta el 0x0E - C de abajo: 3, 11 y 12 de ancho
+C 0x4DC5 Y el periodo SUBE a 0x13, o sea que al caerse se queda a la minima velocidad
+C 0x4EE2 ...y con este par de bytes le cambia el COLOR a 0x0A, que es amarillo, y aparca el de al lado
+C 0x4F12 Los tres patrones de pataleo: 0x70, 0x74 y 0x78
+C 0x5442 Con C=0xFF se calcula la X de destino; con C=0 se sigue con la que habia
+C 0x550D VRAM 0x1F40: los patrones de sprite
+C 0x75A7 CUIDADO CON ESTE `ld bc,07a66h`: 0x66, 0x64 y 0x92 son las X de los tres saltos -corto, medio y largo-, NO patrones. El patron es el que quedo en D unas instrucciones antes
+C 0x7757 EL 0xD1 NO ES UN PATRON: DE apunta al byte de la Y, asi que esto saca la nube por abajo cuando ha llegado arriba del todo. Los patrones de nube son solo TRES -0xE0 al asomar, 0xDC y 0xD8 segun se acerca-, y el color 0x0F se lo pone a mano 0x7731
+C 0x79CB 0xFE repite, 0xFF acaba
+C 0x4B8A Tres poses: al rematar (paso 11) la de parado (0); durante el salto alternan la 0x10 y la 0x0C con el bit 0 del paso
+C 0x4F4C 0xE100 vuelve al periodo 0x13: del agua se sale a la minima velocidad
+C 0x4F72 El patron 0xA0 y el color 4: la sombra vuelve a ser sombra
+C 0x528A El bit 2 del nibble alarga la curva: 0xE195 a 2
+C 0x52E6 0xE197 cuenta los desplazamientos: cada dieciseis se consume una tanda de 0xE195
+C 0x5323 El mismo ritmo que el desplazamiento de la pista: periodo/4, contado en 0xE198
+C 0x542F El bit 1 de 0xE194 dice que la pista va torcida; el bit 0 (al acarreo por el `rra`) elige el juego de casillas, 0x10 mas abajo en un lado
+C 0x7487 Las tres rotaciones y el doble convierten 0x00/0x20/0x40/0x60/0x80 en 0, 2, 4, 6 y 8: la palabra de la tabla que toca
+C 0x74A3 La misma cuenta que el interprete de bloques: 32 casillas por fila y el cierre 0xE0 de desplazamiento
+C 0x74B3 El 0x00 cierra el bloque, igual que en DIBUJA_BLOQUE
+C 0x75FE 0xE184 cuenta el vuelo: sube hasta el 8, plano hasta el 0x10, cae desde ahi y en el 0x22 se recoge
+C 0x76E3 La media vuelta y el `cpl` invierten el periodo -barra larga, periodo corto- y el bit 0 elige la media casilla (0x42/0x43)
+C 0x7771 En los pasos 0x0C y 0x18 el patron pasa a 0xDC y 0xD8: la nube crece al acercarse
+C 0x77EC 0x40 (tipo 0): la primera variante; 0x20: una mas alla; 0x80: dos, saltando D bytes por variante
+C 0x7977 El 0xFF (el `inc a` lo caza) repite siempre; si no, el +9 cuenta las vueltas
+C 0x7A4F Detras del 0xFD viene ya la nota, sin evento propio
+C 0x447A 0x3900 es la tabla de nombres mas 0x100, o sea la fila 8: por ahi empiezan las franjas
+C 0x4511 el byte se mira con dos `inc b` seguidos: el primero caza el 0xFF y el segundo el 0xFE
+C 0x4C4F la sombra va 0x1E pixeles mas abajo y 0x10 a la derecha del pinguino
+C 0x4EFB el bit 7 se apaga cada vuelta: la cuenta no pasa de 0x7F
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+B 0x4046 ----------------------------------------------------------------------
+B 0x4046 LOS MANDOS
+B 0x4046 ----------------------------------------------------------------------
+B 0x4046 Tres fuentes distintas segun 0xE002:
+B 0x4046   bit 6 a 0  -> no hay partida: los mandos se leen de una
+B 0x4046                 GRABACION que va en la propia ROM (la demo)
+B 0x4046   bit 4 a 1  -> teclado, leyendo la matriz
+B 0x4046   bit 4 a 0  -> joystick, por el registro 14 del PSG
+B 0x4046 Las tres acaban en 0x405F, que guarda la lectura de este
+B 0x4046 fotograma en 0xE009 y la del anterior en 0xE008.
+B 0x408D ----------------------------------------------------------------------
+B 0x408D LA DEMO SE JUEGA SOLA CON UNA GRABACION
+B 0x408D ----------------------------------------------------------------------
+B 0x408D 0xE0EC apunta a una tira de bytes de la ROM (empieza en
+B 0x408D 0x6B12, ver 0x41AC del cartucho). Cada 32 fotogramas coge el siguiente y
+B 0x408D lo usa de "lo pulsado"; entre medias repite el nibble bajo de
+B 0x408D la lectura anterior. O sea que la partida de demostracion no
+B 0x408D la juega ninguna inteligencia: va grabada.
+B 0x4275 ----------------------------------------------------------------------
+B 0x4275 ESTADO 14 - LA META
+B 0x4275 ----------------------------------------------------------------------
+B 0x4275 Llegada a la base: la animacion, el cambio de fase, el bonus
+B 0x4275 por el tiempo que ha sobrado y la cortinilla para la siguiente.
+D 0x427B 0x428B tabla_meta Los OCHO pasos del estado 14, del CALL de 0x4278
+B 0x436C ----------------------------------------------------------------------
+B 0x436C LAS SEIS SALIDAS QUE HACEN AVANZAR LA MAQUINA
+B 0x436C ----------------------------------------------------------------------
+B 0x436C Van encadenadas de mas a menos: cada una hace lo suyo y cae en
+B 0x436C la siguiente. Las tres de arriba pasan al ESTADO siguiente
+B 0x436C (y ponen el paso a cero); las tres de abajo, solo al PASO
+B 0x436C siguiente. 0xE004 es la espera en fotogramas.
+B 0x4384 ----------------------------------------------------------------------
+B 0x4384 CODIGO MUERTO: EL NUMERO DE JUGADOR
+B 0x4384 ----------------------------------------------------------------------
+B 0x4384 Escribe una cadena y detras un '1' o un '2' sacado del bit 7
+B 0x4384 de 0xE002. Nadie la llama: la palabra 0x4384 no aparece en los
+B 0x4384 16 KB. Y el bit 7 de 0xE002 no lo pone nadie tampoco, porque
+B 0x4384 los dos valores que se le escriben son 0x40 y 0x50. Es lo que
+B 0x4384 queda de un modo de dos jugadores, a juego con el rotulo fijo
+B 0x4384 "1P" del marcador.
+B 0x4396 ----------------------------------------------------------------------
+B 0x4396 LAS TECLAS 1 Y 2, QUE ES POR DONDE SE EMPIEZA A JUGAR
+B 0x4396 ----------------------------------------------------------------------
+B 0x4396 Se mira en cada fotograma, en cualquier estado. El POP HL de
+B 0x4396 0x43BC tira la direccion de retorno, o sea que no vuelve a
+B 0x4396 quien la llamo: corta el paso de juego en seco y planta el
+B 0x4396 estado 7.
+D 0x43F4 0x43FD valores_iniciales Los nueve bytes que 0x43D3 copia a 0xE0E0: fase 1, indice 0, y el resto a cero salvo 0xE0E4=2 y 0xE0E6=0x17. Solo los cinco primeros se usan: 0x425B del cartucho machaca la distancia y el tiempo en cuanto empieza la fase
+B 0x4496 ----------------------------------------------------------------------
+B 0x4496 EL INTERPRETE DE BLOQUES, que dibuja los decorados y la pista
+B 0x4496 ----------------------------------------------------------------------
+B 0x4496 Un bloque es una tira de bytes que se lee asi:
+B 0x4496   primer byte: nibble alto = columna, nibble bajo = tercio de
+B 0x4496                pantalla (0-3), que se suma a 0x78 y da la fila
+B 0x4496   luego, por cada fila: un byte de desplazamiento y detras las
+B 0x4496                casillas que se escriben seguidas
+B 0x4496   un byte >= 0xE0 cierra la fila y abre la siguiente
+B 0x4496   un 0x00 cierra el bloque
+B 0x4496 Con esto se dibujan los dieciseis bloques de decorado de
+B 0x4496 0x7290-0x747B y los 92 trozos de pista de 0x6BE9 del cartucho-0x7241 del cartucho.
+B 0x44C3 ----------------------------------------------------------------------
+B 0x44C3 EL DESCOMPRESOR, con cuatro entradas
+B 0x44C3 ----------------------------------------------------------------------
+B 0x44C3 El flujo se lee asi:
+B 0x44C3     0x00          se acabo todo
+B 0x44C3     0x80          cierra el bloque y vuelve arriba a leer OTRO
+B 0x44C3                   destino del propio flujo
+B 0x44C3     n con bit7=0  repite n veces el byte siguiente
+B 0x44C3     n con bit7=1  (n & 0x7F) bytes copiados tal cual
+B 0x44C3 Es facil leerlo al reves, y lo que lo decide son los dos DJNZ:
+B 0x44C3 el de 0x44E7 vuelve DESPUES de leer el byte, asi que lo
+B 0x44C3 repite; el de 0x44F5 vuelve ANTES, asi que lee uno cada vez.
+B 0x44C3 OJO: dos llamadas seguidas sin `ld hl` en medio siguen con el
+B 0x44C3 HL que quedo, o sea con el flujo de al lado.
+B 0x450B ----------------------------------------------------------------------
+B 0x450B LAS CADENAS
+B 0x450B ----------------------------------------------------------------------
+B 0x450B Formato: palabra de destino en la VRAM, los caracteres, y de
+B 0x450B remate un 0xFF. Un 0xFE en medio no acaba: cambia de destino y
+B 0x450B sigue, que es como una sola cadena pone rotulos en cinco
+B 0x450B sitios de la pantalla.
+B 0x450B EL TEXTO VA CIFRADO A LA MANERA DE KONAMI: cada byte es su
+B 0x450B ASCII menos 0x20. No es cifrado de verdad, es que la fuente
+B 0x450B empieza en el espacio: el codigo 0x11 es el '1' y el 0x21 la
+B 0x450B 'A'. Por eso los rotulos no se ven al mirar el volcado.
+B 0x452E ----------------------------------------------------------------------
+B 0x452E LA CORTINILLA
+B 0x452E ----------------------------------------------------------------------
+B 0x452E Borra la pantalla dos columnas por vuelta, una por cada lado,
+B 0x452E cerrandose hacia el centro. 0xE004 lleva la cuenta y el bit 6
+B 0x452E del mismo byte dice si toca la columna de la izquierda o la de
+B 0x452E la derecha. Devuelve M cuando ya no queda nada que borrar, que
+B 0x452E es como los estados saben que pueden seguir.
+B 0x46A8 ----------------------------------------------------------------------
+B 0x46A8 QUE DECORADO TOCA
+B 0x46A8 ----------------------------------------------------------------------
+B 0x46A8 Cuatro tablas encadenadas, y las cuatro cierran clavadas:
+B 0x46A8   0x46EA  dos bytes por fase; elige uno de los dos segun el
+B 0x46A8           bit 4 de la distancia -> 0xE18A
+B 0x46A8   0x47C3 del cartucho  un puntero por fase, que apunta dentro de la tabla
+B 0x46A8           de abajo (las ventanas se solapan)
+B 0x46A8   0x47D7 del cartucho  veinte punteros a las listas
+B 0x46A8   0x46FE  cinco listas de ocho bytes -> 0xE18B
+D 0x46EA 0x46FE decorado_por_fase Dos bytes por fase, diez fases: 0x46AD los indexa y el bit 4 de la distancia elige cual de los dos. Acaba justo donde empiezan las listas
+F 0x46EA 2
+D 0x46FE 0x4726 listas_de_decorado Cinco listas de ocho bytes. Es a donde apuntan los veinte punteros de 0x47D7 del cartucho, y acaban clavadas donde empieza la tabla de fases
+F 0x46FE 8
+D 0x479C 0x47A6 duracion_sorpresa Diez bytes, uno por fase: cuanto dura lo que enciende 0x4774. La fase 1 lleva 7 y las demas entre 2 y 6
+D 0x4871 0x487F tabla_mapa Los SIETE pasos del estado 15, del CALL de 0x486E
+B 0x4944 ----------------------------------------------------------------------
+B 0x4944 LOS CUATRO PASOS DEL RECORRIDO
+B 0x4944 ----------------------------------------------------------------------
+B 0x4944 Cuatro trozos de cuatro bytes justos, para que el nibble alto
+B 0x4944 del dato (0, 4, 8 o C) caiga clavado en uno de ellos.
+D 0x4964 0x4A13 mapa_dibujo Las filas del mapa, una detras de otra: un byte de columna y detras las casillas, o un 0xFF si la fila va vacia. El 0x00 de 0x4A12 lo cierra. Son dieciseis filas, y la ultima es el rotulo ANTARCTICA (c)KONAMI
+D 0x4A13 0x4A3C mapa_recorrido Los cuarenta pasos del camino: nibble alto la direccion (0 arriba, 4 derecha, 8 abajo, C izquierda) y nibble bajo la casilla que se dibuja. El 0x20 de 0x4A3B lo cierra
+D 0x4A3C 0x4A64 tabla_de_fases Las DIEZ fases, cuatro bytes cada una: centenas de metros, casilla del mapa donde empieza, y el tiempo en BCD. Cierra clavada en 0x4A64, donde vuelve a haber codigo. Salen 1500 m/100 s, 1700/120, 1100/80, 1200/80, 1200/80, 500/40, 2600/165, 1200/90, 1500/100 y 1200/90
+F 0x4A3C 4
+D 0x4442 0x444A registros_vdp Los ocho registros del VDP: 02 E2 0E 7F 07 76 03 E4. Colores en 0x0000 y patrones en 0x2000, al reves de lo corriente; nombres en 0x3800, patrones de sprite en 0x1800 y atributos de sprite en 0x3B00. Sprites de 16x16 sin ampliar, y SCREEN 2
+F 0x4442 1
+D 0x583E 0x5D55 fuente_comprimida La fuente y el logotipo de KONAMI, que van a los tres bancos
+D 0x5D85 0x61C6 dibujos_banco1 Dibujos y colores del banco 1, comprimidos
+D 0x61C6 0x61E3 colores_de_pista_b LOS COLORES DE LA PISTA DEL SEGUNDO TIPO DE FASE: 29 bytes que descomprimen a 112 en la VRAM 0x0F78. Van EN PAREJA con los otros 29 de 0x61A9-0x61C5 -que son los del primer tipo y caen dentro del rango de arriba-, y 0x5044 del cartucho elige entre las dos parejas mirando el bit 0 de la tabla de 0x50F8 con la fase: o 0x5D47 y 0x61A9, o 0x5D52 y 0x61C6. EL PUNTERO NO SE VE MIRANDO LAS INSTRUCCIONES DE AL LADO, y por eso el reconstructor se saltaba estos bytes: 0x5065 del cartucho hace `ld de,06263h`, 0x5068 del cartucho lo GUARDA EN LA PILA y quien lo usa es el `pop hl` de 0x506F del cartucho, dos descompresiones despues. Es el mismo truco que la fuente en 0x58CF del cartucho. Cierra clavado en 0x61E3, donde empieza el remate del banco 1
+D 0x61E3 0x61F2 dibujos_banco1_resto El remate del banco 1
+D 0x6228 0x6625 dibujos_banco2 Dibujos y colores del banco 2, comprimidos
+D 0x7A9B 0x7AA7 tabla_de_notas Doce periodos, una octava cromatica: la desviacion respecto al temperamento igual es de 0,090 semitonos, y los doce bytes de al lado dan 15,8
+D 0x4AE7 0x4B0F poses_del_pinguino Diez poses de cuatro bytes: los cuatro patrones de sprite que forman el pinguino en cada postura. 0x4BD5 del cartucho las reparte de cuatro en cuatro por los atributos
+F 0x4AE7 4
+B 0x4B67 ----------------------------------------------------------------------
+B 0x4B67 EL SALTO
+B 0x4B67 ----------------------------------------------------------------------
+B 0x4B67 Once pasos, uno cada cuatro fotogramas, contados en 0xE0F9.
+B 0x4B67 Mientras dura, la Y del pinguino se corrige con la curva de
+B 0x4B67 0x4BE3, que sube cuatro pixeles y baja otros cuatro; y si el
+B 0x4B67 gatillo se pulso con una direccion metida, ademas se mueve al
+B 0x4B67 doble de velocidad hacia ese lado.
+D 0x4BE3 0x4BEF curva_del_salto Doce correcciones con signo para la Y del pinguino: -4,-3,-3,-2,-1,-1,+1,+1,+2,+3,+3,+4. Es el arco del salto, y tambien el balanceo de andar
+B 0x4C8D ----------------------------------------------------------------------
+B 0x4C8D TRES TABLAS QUE SE APUNTAN UN BYTE ANTES DE EMPEZAR
+B 0x4C8D ----------------------------------------------------------------------
+B 0x4C8D El indice de las tres empieza en 1, nunca en 0, asi que en vez
+B 0x4C8D de restarle uno se apunta a la direccion anterior y se deja
+B 0x4C8D que el byte 0 caiga donde caiga: 0x4C8C es el ultimo byte de un
+B 0x4C8D `jp`, 0x4C96 es el ultimo dato de la tabla de encima y 0x4E4F
+B 0x4C8D es un RET. Ninguna de las tres lee su byte cero.
+D 0x4C8D 0x4C97 arco_del_salto Diez alturas, indexadas de 1 a 10 desde 0x4C8C: lo que se montan las dos medias sombras en cada paso del salto (la izquierda avanza eso y la derecha retrocede lo mismo)
+D 0x4C97 0x4CAC arco_de_la_caida Veintiuna alturas, indexadas de 1 a 21 desde 0x4C96 con 0xE143, que es el contador de la caida. Cierra clavada en 0x4CAC
+D 0x4D2B 0x4D35 choque_en_el_aire Cinco pares (posicion, ancho) para los choques con el pinguino saltando: 0x58/0x30, 0x18/0x30, 0x98/0x30, 0x2C/0x58 y 0x64/0x58
+F 0x4D2B 2
+D 0x4E50 0x4E64 rodada_de_la_caida Veinte desplazamientos con signo, indexados de 1 a 20 desde 0x4E4F con 0xE143. Son tres tramos casi iguales: cada vuelta el pinguino rueda un poco menos
+B 0x4EAE ----------------------------------------------------------------------
+B 0x4EAE CAERSE AL AGUA
+B 0x4EAE ----------------------------------------------------------------------
+B 0x4EAE Al caer al agujero se encienden OCHO sprites en vez de cuatro
+B 0x4EAE -0xE068 a 0xE087, que se vuelcan de una vez a la VRAM 0x3B18-,
+B 0x4EAE y el pinguino se queda ahi hasta que se pulsa el gatillo. El
+B 0x4EAE tiempo sigue corriendo, que es el castigo.
+B 0x4ED0 ----------------------------------------------------------------------
+B 0x4ED0 LAS PATAS AMARILLAS, QUE SON LA SOMBRA PINTADA DE OTRO COLOR
+B 0x4ED0 ----------------------------------------------------------------------
+B 0x4ED0 Mientras el pinguino chapotea en el agujero se le ven dos patas
+B 0x4ED0 amarillas moviendose. No hay un sprite nuevo para eso: es el
+B 0x4ED0 MISMO atributo que hace de sombra, al que estas dos
+B 0x4ED0 instrucciones le cambian el color de azul oscuro a amarillo.
+B 0x4ED0 Luego 0x4F29 le va poniendo los patrones 0x70, 0x74 y 0x78,
+B 0x4ED0 que son las patas en tres posturas, y al salir del agua
+B 0x4ED0 0x4F75 le devuelve el patron 0xA0 y el color 4.
+B 0x4ED0 Es la misma idea que las banderas o la foca: el color de un
+B 0x4ED0 sprite no esta en su dibujo, esta en su entrada de atributo,
+B 0x4ED0 asi que se puede cambiar sin tocar un solo byte de grafico.
+D 0x50A8 0x50F8 decorados_por_fase Ocho bytes por fase, diez fases: la lista de decorados que van saliendo. Un 0xFF acaba la lista y los 0x77 son relleno
+F 0x50A8 8
+D 0x50F8 0x5102 color_por_fase Un byte por fase: con 0 el cielo es la casilla 7 y con 1 la 9. Cierra clavada en 0x5102, donde vuelve a haber codigo
+D 0x5344 0x5365 curvas_por_fase Sesenta y seis curvas en treinta y tres bytes, a nibble por curva: 0x5268 elige la mitad alta o la baja. Cierra con el 0xFF de 0x5364, justo delante de los punteros
+D 0x5375 0x5424 dibujos_del_horizonte Los siete horizontes, en el formato de las cadenas: recto, curva a un lado, curva al otro, y los cuatro de la llegada a la base. Todos escriben en las filas 10 y 11. Acaba clavado en 0x5424
+D 0x54AF 0x54C3 bloque_base_a Uno de los dos bloques que se van alternando para dibujar la base
+D 0x54C3 0x54CD bloque_base_b El otro
+D 0x54CD 0x54E2 bloque_base_polo El tercero, el del remate de 0x5531 del cartucho
+D 0x5550 0x55BF nombres_de_las_bases OCHO cadenas para diez fases: JAPAN, AUSTRALIA, FRANCE, NEW ZEALAND, ARGENTINA, UNITED KINGDOM, THE SOUTH POLE y USA. El reparto que sale de la tabla de arriba es FRANCE, USA, THE SOUTH POLE, USA, USA, ARGENTINA, UNITED KINGDOM, JAPAN, AUSTRALIA y AUSTRALIA. NEW ZEALAND (0x5573..0x5582) NO LA VISITA NADIE: no esta en la tabla, ninguna instruccion la apunta, y ninguna de sus dieciseis direcciones aparece como palabra en los 16 KB. En la PRIMERA version japonesa del cartucho si se visita, y es la fase 4; ver la pagina de las versiones. Los dos primeros bytes de cada cadena son el destino en la tabla de nombres de la VRAM, o sea el centrado: 0x3AC8 para las dos de catorce letras y 0x3ACE para USA
+D 0x55D3 0x571A banderas_comprimidas Siete banderas distintas para diez ranuras. Los diez flujos miden entre 11 y 59 bytes y TODOS descomprimen a 64 bytes exactos, que son dos sprites de 16x16; detras de cada uno van sus dos colores
+D 0x571A 0x579C rotulos Los rotulos de pantalla, en el formato de las cadenas: el panel (1P, HI, STAGE, TIME), (c)KONAMI 1984, PLAY SELECT con JOYSTICK y KEYBOARD, y TIME OUT
+D 0x6652 0x668F atributos_de_partida La lista con la que se monta la tabla de atributos durante la partida: pares (cuantos, cuatro bytes) y un cero al final. De aqui sale el color de cada sprite, que NO va en su dibujo: el pinguino negro, la foca negra y roja, el pez rojo, la sombra azul. Y AQUI ESTA EL ATRIBUTO 14, con patron 0xD4 -que dibujado es un SOL de puntas- y color amarillo, que no se ve nunca. COMPROBADO QUE ES UN SOL Y QUE SE VERIA: parcheando en una COPIA del cartucho los dos bytes de su posicion (0x666C y 0x666D, la Y y la X) para sacarlo al cielo, aparece un sol amarillo de puntas sobre el azul, sin tocarle ni el dibujo ni el color. La captura y el cartucho parcheado estan fuera del repositorio, en work/, porque esto NO es una modificacion del juego sino la forma de ver lo que el juego tiene y no ensena: se monta con Y=0xE0 -fuera de la pantalla- y nadie se la cambia. MEDIDO sobre los diez minutos de partida grabada con un punto de observacion de escritura en 0xE088-0xE08B (tools/omsx_atributo14.tcl): las UNICAS cuatro cosas que lo tocan son barridos de la tabla entera -el ldir de 0x43D1, el copiador de cuatro bytes de 0x4521, BORRA_SPRITES en 0x4569 y el borrado previo de 0x6634-, y ninguna va a por el. Al acabar la partida su entrada en la VRAM sigue siendo Y=0xE0, patron 0xD4, color 0x0A: cargado, coloreado y aparcado fuera del encuadre. El control -los mismos puntos en el atributo 13- recibe ademas 4426 y 41740 escrituras de las rutinas del pinguino, asi que los ceros del 14 son datos y no instrumentacion rota. Y de propina el control mide una cosa que estaba deducida: el 13 recibe 12 escrituras MAS que el 14 desde 0x4521, que son las tres salidas del agua por cuatro bytes, o sea la cadena que rehace los sprites parandose justo antes del 14
+F 0x6652 5
+D 0x668F 0x66B9 atributos_de_base La misma lista para la escena de la base, pero de OCHO entradas en vez de treinta: 0x662E pone los 128 bytes a cero antes de aplicarla, asi que del atributo 8 en adelante no queda nada. Cierra clavada en 0x66B9, donde vuelve a haber codigo. Sus bytes de 0x66A9 los copia ademas 0x5537 del cartucho. Y AQUI ESTA EL UNICO SPRITE DEL PINGUINO QUE SE GIRA Y SONRIE: el atributo 7, con el patron 0xD0 en amarillo, que es el PICO. Todo lo demas de ese pinguino -la cara, los ojos, la boca roja y hasta la sombra azul de debajo- son CASILLAS, no sprites. Comprobado a t=126,6 de la partida grabada de dos maneras: la tabla de atributos solo tiene ocho entradas puestas, y comparando el fotograma real con la pantalla pintada SOLO con casillas quedan 224 pixeles sin explicar, que son 96+72+24 de la bandera y 32 del pico. Y 32 son exactamente los bits encendidos del patron 0xD0
+F 0x668F 5
+D 0x74CC 0x7552 bloques_de_la_meta Los cinco bloques que va dibujando 0x747C
+B 0x768E ----------------------------------------------------------------------
+B 0x768E LA VELOCIDAD
+B 0x768E ----------------------------------------------------------------------
+B 0x768E Los bits 0 y 1 de los mandos son arriba y abajo, y los cuatro
+B 0x768E destinos de la tabla son: no tocar nada, no hace nada; ARRIBA
+B 0x768E ACELERA y ABAJO FRENA; y las dos a la vez, tampoco hace nada.
+B 0x768E En 0xE100 no vive la velocidad sino su PERIODO: los fotogramas
+B 0x768E que pasan entre dos avances. Cuanto mas alto, mas lento. Va de
+B 0x768E 8 -a todo correr- a 0x13, y por eso acelerar es RESTARLE y
+B 0x768E frenar es SUMARLE. Lo confirman sus tres usos: 0x463F recarga
+B 0x768E con el la mitad de un contador descendente, 0x5297 con su
+B 0x768E cuarta parte, y el velocimetro tiene que INVERTIRLO con un cpl
+B 0x768E (0x76E4) para pintar la barra.
+B 0x768E Y no cuestan lo mismo: ganar un escalon lleva doce fotogramas y
+B 0x768E perderlo solo cuatro, o sea que se FRENA TRES VECES MAS RAPIDO
+B 0x768E de lo que se acelera. Cada rutina pone a cero el contador de la
+B 0x768E otra, asi que cambiar de idea empieza la cuenta de nuevo.
+D 0x7696 0x769E tabla_velocidad Los CUATRO destinos, del CALL de 0x7693: nada, acelerar, frenar, nada
+D 0x7799 0x779D nubes_desplazamientos Cuanto se corre de lado cada nube en cada paso: -1, +1, -2 y +2. Con la Y subiendo y la X abriendose, las cuatro se separan del centro segun se acercan
+D 0x779D 0x77A5 nubes_posiciones Por donde asoma cada nube: cuatro parejas (Y, X), las cuatro en la misma columna y a alturas distintas
+F 0x779D 2
+D 0x7920 0x792C foca_escondida El fotograma del paso 15, con las cuatro Y a 0xE0 para sacarla de la pantalla. Cierra clavado en 0x792C, donde vuelve a haber codigo
+D 0x7A9A 0x7A9B byte_suelto Un 0xFF que no apunta nadie, justo delante de la tabla de notas
+D 0x7AA7 0x7AB5 tabla_de_duraciones Las doce duraciones, indexadas por el nibble alto de cada nota. Van de 5 a 100 fotogramas y NO son una escala, aunque esten pegadas a la que si lo es
+F 0x7AB5 w8
+# --- A MANO: heredado del cartucho rutina a rutina (tools/hereda_por_rutina.py: mismo nombre, mismo largo, misma instruccion) ---
+C 0x41AC 0xE18D cuenta los parpadeos que quedan; agotados, la espera de 0x80 y al paso siguiente
+C 0x44B5 El 0x00 cierra el bloque
+C 0x4515 0xFE: sigue en otro sitio de la pantalla
+C 0x48C9 Un 0x00 en los datos: se acabo el dibujo
+C 0x48CE 0xFF: esta fila no lleva texto
+C 0x4EC8 el 0xB6 es el primer patron del chapoteo
+C 0x5102 0xE100 es el periodo y 0xE101 su cuenta atras: los trabajos del dibujo se reparten dentro del periodo (3 el decorado, 1 el grupo B, 0 la recarga y el grupo A)
+C 0x5198 0xE10E es el periodo y 0xE10F la cuenta
+C 0x54E2 Los dibujos de la base, a la VRAM 0x1100
+C 0x57ED Los tres bancos de colores de SCREEN 2 (0x0000, 0x0800 y 0x1000), uno por llamada, con el `jp` haciendo de tercera
+C 0x75B4 C traia el 0x7A del `ld bc`: la Y de salida; B la X del salto y D el patron que quedo antes
+C 0x7A35 La media vuelta convierte C (1, 3, 5) en 0x80, 0x81 y 0x82, y el `add 0x88` los deja en 8, 9 y 10: el bit alto se va por el acarreo
+# --- A MANO: tramos de datos llevados a su bloque del cartucho por los bytes casados de alrededor (tools/hereda_tramos.py) ---
+D 0x4726 0x4762 decorado_puntero_por_fase_4726  parte (0x47C3-0x47FF del cartucho) de decorado_puntero_por_fase: Diez punteros, uno por fase, que apuntan DENTRO de la tabla de al lado con ventanas que se solapan. 0x46C5 lo indexa (con 34 bytes distintos del cartucho)
+D 0x522E 0x5258 tabla_de_obstaculos  Los SIETE obstaculos: los tipos 0, 1 y 2 son los agujeros -de los que salen la foca y el pez-, el 3 y el 4 los dos monticulos con los que se choca, y el 5 y el 6 LAS DOS BANDERAS que se recogen por 500 puntos. Seis bytes cada uno: los dos primeros son el puntero al primer trozo de dibujo, y los cuatro siguientes los pares (posicion, ancho) con los que se mira el choque. Los siete dibujos caen dentro de los 92 trozos de 0x6BE9 del cartucho-0x7241 del cartucho, que es lo que confirma para que son. Cierra clavada en 0x5258 (con 11 bytes distintos del cartucho)
+D 0x5365 0x5375 punteros_del_horizonte  Ocho punteros a los siete dibujos de horizonte (dos apuntan al mismo). Cierra clavada en 0x5375, que es el primero de ellos (con sus punteros recolocados)
+D 0x553C 0x5550 punteros_de_las_bases  Diez punteros, uno por fase, a los nombres de las bases. Cierra clavada en 0x5550, que es la primera cadena; con ocho, nueve, once o doce entradas no cierra (con sus punteros recolocados)
+D 0x55BF 0x55D3 punteros_de_banderas  Diez punteros a los graficos de bandera. Cierra clavada en 0x55D3 (con sus punteros recolocados)
+D 0x579C 0x57ED titulo_comprimido_579C  parte (0x5839-0x588A del cartucho) de titulo_comprimido: La pantalla de titulo: relleno y el rotulo SOFTWARE en la fila 10. Pasado por el descompresor son veinte casillas en dos sitios (VRAM 0x394A y 0x396C) y el flujo se acaba en 0x6B12
+D 0x66BF 0x747C sprites_comprimidos_66BF  parte (0x675C-0x7519 del cartucho) de sprites_comprimidos: Los patrones de sprite: los pinguinos, los peces y las focas (con 32 bytes distintos del cartucho)
+D 0x74C2 0x74CC punteros_de_la_meta  Cinco punteros, uno por cada tramo de 32 metros del final. Cierra clavada en 0x74CC, que es el primero de ellos (con sus punteros recolocados)
+D 0x7824 0x7920 punteros_de_la_foca_7824  parte (0x78C1-0x79BD del cartucho) de punteros_de_la_foca: Ocho punteros, uno por cada paso del 7 al 14. 0x785B del cartucho los indexa con paso-7, no con el tipo de obstaculo: leido de la otra manera salen punteros que se van fuera del cartucho. Cierra clavada en 0x7836, que es el primero de ellos (con sus punteros recolocados)
+# --- A MANO: tramos de datos (tools/hereda_tramos.py, segunda pasada) ---
+D 0x4109 0x410F tabla_demo  Los TRES pasos del estado 7, del CALL de 0x41A3 del cartucho (con 3 bytes distintos del cartucho)
+# --- A MANO: lo que hereda_tramos no pudo llevar (leido) ---
+D 0x40B6 0x40D6 tabla_de_estados  los 16 estados del juego (0xE000) que reparte DESPACHA desde 0x40B3: ESTADO_00_PARADO, ESTADO_01_ARRANCA... ESTADO_08_MENU... ESTADO_15_MAPA
+F 0x40B6 w8
+D 0x4158 0x4160 tabla_del_menu  los 4 pasos del menu de eleccion de mando (0xE001) que reparte DESPACHA desde 0x4155: MENU_0_PINTA, MENU_1_ROTULO, MENU_2_PARPADEA, MENU_3_CORTINILLA
+F 0x4158 w4
+D 0x7AB5 0x7AE5 punteros_de_sonido  veinticuatro punteros a los flujos (en el cartucho, 0x7B52); el del sonido 0 apunta fuera (0x2850) porque no se pide
+F 0x7AB5 w8
+D 0x7AE5 0x7DE1 flujos_de_sonido  los flujos de musica y efectos (en el cartucho, desde 0x7B82); el ultimo puntero llega a 0x7DD8 y su 0xFF de fin esta en 0x7DE0
+D 0x7DE1 0x7DF0 flujo_suelto  15 bytes con forma de flujo (notas y su 0xFF de fin) a los que no llega ningun puntero de la tabla
+D 0x7DF0 0x8000 restos  528 bytes iguales, en su sitio, a los de la imagen de Yie Ar Kung-Fu (sectores 0xA0-0xBF): lo que quedaba de grabar otra imagen; ninguna instruccion del juego ni de su gancho llega aqui
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+C 0x4000 DISCO: 9 bytes distintos del cartucho, con bytes de mas o de menos
+C 0x4016 DISCO: 23 bytes distintos del cartucho, con bytes de mas o de menos (tras INIT)
+C 0x4036 DISCO: 10 bytes distintos del cartucho, con bytes de mas o de menos (tras INIT)
+C 0x40A9 DISCO: 105 bytes distintos del cartucho, con bytes de mas o de menos (tras datos tres_bytes_jp_cero) | 0xE003 es el contador de fotogramas, y se usa de reloj por todo el juego
+C 0x411D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Aqui empieza la tira de mandos grabados
+C 0x4147 DISCO: cambia en DEMO_2_SALE; en el cartucho, `call CORTINILLA / ret p / xor a`
+C 0x41A0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x41F2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el panel y la fuente se montan antes de que se vea nada
+C 0x420E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4220 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Un paso de partida
+C 0x4253 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4278 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x428B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | 0xE0F9 es lo que le queda al salto por frenar
+C 0x42DE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | C = 0xFF: que ANDA_HASTA_LA_BASE calcule la X de destino en su primer paso
+C 0x42EC DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | C = 0: el andar de vuelta no lleva prisa
+C 0x4322 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4357 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Cien puntos por segundo
+C 0x440A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4422 DISCO: al gancho (suena) en vez de `call PIDE_SONIDO`
+C 0x455A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | 0x20 casillas para bajar una fila
+C 0x460D DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 9
+C 0x461D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el panel se pinta entero de una vez: rotulos, reloj, distancia, fase, record y marcador
+C 0x469E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el alto se escribe primero y el bajo detras, que en pantalla van en ese orden
+C 0x46B0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | por dos: la tabla son parejas
+C 0x46C8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4726 DISCO: datos distintos del cartucho (datos decorado_puntero_por_fase) (desde 0x4726, 20 bytes)
+C 0x477C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x47E1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | 0x20 casillas para bajar de fila
+C 0x47F0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x482E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x484D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x485B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x486E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x487F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Aqui empiezan las filas del dibujo
+C 0x4896 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48CC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x490C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x492E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4A9C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4B17 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Gatillo recien pulsado: empieza el salto
+C 0x4B35 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4B69 DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 2
+C 0x4B9B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4BB7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | si el salto se acabo en este paso, no se miran choques
+C 0x4BD3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el salto lateral mueve DOS casillas, no una: por eso las dos llamadas seguidas
+C 0x4C49 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4C5B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4CE8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4D13 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4D5D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Sonido 7
+C 0x4D90 DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 3
+C 0x4DA5 DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 8
+C 0x4DC2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4DDB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4DF1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4E11 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Sonido 4
+C 0x4E3F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4E77 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4E8D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4EAA DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 4
+C 0x4EBF DISCO: al gancho (suena) en vez de `call PIDE_SONIDO` | Sonido 5
+C 0x4ED8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4EF4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F3E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F59 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F7B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F97 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Sonido 6
+C 0x4FBF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4FF0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5012 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Los punteros de los dos grupos de trozos arrancan en 0x71AC y 0x71E9
+C 0x5044 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5055 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5080 DISCO: al gancho en vez de `xor a`
+C 0x512A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x517B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x51C9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x521A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x522E DISCO: datos distintos del cartucho (datos tabla_de_obstaculos) (desde 0x5230, 34 bytes)
+C 0x526E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x529F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5310 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x533B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5427 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5473 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x548A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x54A8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x54E5 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x553B DISCO: al gancho en vez de `ret`
+C 0x57F0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5817 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Y ahora los dibujos
+C 0x5832 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D58 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x61F5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Dos llamadas seguidas sin recargar HL: la segunda sigue el flujo donde acabo la primera, que cada bloque trae su destino
+C 0x6628 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x66BC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x719F DISCO: datos distintos del cartucho (datos arbol_de_decorados) (desde 0x71A4, 2 bytes)
+C 0x748E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7693 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7721 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7766 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x77BA DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x77F6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7958 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x798A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Rearrancar es volver a pedir el numero del +2: como empata consigo mismo, la prioridad lo deja pasar
+C 0x7A63 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7A7B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7DF0 DISCO: datos distintos del cartucho (datos flujos_de_sonido) (desde 0x7DF0, 528 bytes)

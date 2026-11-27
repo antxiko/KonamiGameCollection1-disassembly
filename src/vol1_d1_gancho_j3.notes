@@ -1,0 +1,76 @@
+# --- HEREDADO (hereda_notas.py) de G0, G2, G4: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xC800 lee el estado del VDP
+L 0xC800 interrupcion  la interrupcion del juego: el motor de sonido (motor_scc), y si el juego no esta ya dentro, sus dos rutinas de cada cuadro (0x48D5 y 0x4044); vuelve sin `ei`
+C 0xC803 0xD506: 1 mientras se atiende
+C 0xC808 ya habia una a medias
+C 0xC809 marca: dentro
+C 0xC80A el motor de sonido
+C 0xC80D fuera
+C 0xC811 0xE005: la marca del propio juego
+C 0xC816 el juego aun no acabo su paso
+C 0xC818 marca del juego
+C 0xC819 interrupciones abiertas
+C 0xC81A rutina del juego (0x48D5)
+C 0xC81D rutina del juego (0x4044)
+C 0xC822 0xE005 a cero
+C 0xC825 lee el estado del VDP
+C 0xC828 sin `ei` (los ganchos de Antarctic y Yie Ar Kung-Fu lo llevan)
+C 0xC829 guarda AF, BC, HL y DE...
+L 0xC829 suena  la orden de sonido de Yie Ar Kung-Fu II (12 `call` y 2 `jp` a 0xC829): guarda todos los registros y va a suena_a
+C 0xC82A ...y los de recambio
+C 0xC82D ...y los de recambio
+C 0xC831 el trabajo
+C 0xC834 los saca en orden inverso
+C 0xC837 los normales
+C 0xC83C interrupciones abiertas
+L 0xC83E suena_a  con el cartucho de sonido, la orden de la imagen SCC (0x4003, A = el sonido); sin el, la de la ROM (0xB83A)
+C 0xC83F el cartucho de sonido
+C 0xC844 no esta
+C 0xC846 el cartucho en la pagina 2...
+C 0xC84B ...y en la pagina 1
+C 0xC84E ...en la pagina 1
+C 0xC853 A = el sonido
+C 0xC854 imagen SCC: la orden de sonido
+C 0xC857 la RAM en la pagina 1
+C 0xC85F y en la pagina 2
+L 0xC868 suena_rom  sin cartucho: la orden de la ROM
+C 0xC869 0xB83A
+C 0xC86C guarda AF, BC, HL y DE...
+L 0xC86C suena_2  la otra orden de sonido de Yie Ar Kung-Fu II (14 `call` y 9 `jp` a 0xC86C): como suena, con 0x4009 de la imagen SCC o 0xB845 de la ROM
+C 0xC870 ...y los de recambio
+C 0xC874 el trabajo
+C 0xC877 los saca en orden inverso
+C 0xC87A los normales
+C 0xC87F interrupciones abiertas
+L 0xC881 suena_2_a  con el cartucho, 0x4009 de la imagen SCC; sin el, 0xB845
+C 0xC882 el cartucho de sonido
+C 0xC887 no esta
+C 0xC889 el cartucho en la pagina 2...
+C 0xC88E ...y en la pagina 1
+C 0xC896 A = el sonido
+C 0xC897 imagen SCC: la segunda orden
+C 0xC89A la RAM en la pagina 1
+C 0xC8A2 y en la pagina 2
+L 0xC8AB suena_2_rom  sin cartucho: la orden de la ROM
+C 0xC8AC 0xB845
+L 0xC8AF motor_scc  una vez por cuadro: el motor de la imagen SCC (0x4006); sin cartucho, el de la ROM (0xB8F9)
+C 0xC8B0 el cartucho de sonido
+C 0xC8B5 no esta: el de la ROM
+C 0xC8B8 el cartucho en la pagina 2...
+C 0xC8BD ...y en la pagina 1
+C 0xC8C5 imagen SCC: el motor, un cuadro
+C 0xC8C8 la RAM en la pagina 1
+C 0xC8D0 y en la pagina 2
+C 0xC8D8 el cartucho de sonido
+C 0xC8DD no esta: nada
+C 0xC8DE el cartucho en la pagina 2
+C 0xC8E3 IY alto = la ranura (0xD514)
+C 0xC8E7 0x4000 de la imagen SCC
+C 0xC8EB CALSLT
+C 0xC8EE la RAM en la pagina 2
+B 0xC800 =====  El gancho de Konami's Boxing (sector 0x300 en 0xC800)  =====
+# --- A MANO: la cola del sector ---
+D 0xC8F6 0xC900 stubs  `ld a,0x25 / jp 0xC829` y `ld a,0x3D / jp 0xC828`, iguales en los ganchos de Antarctic, Yie Ar Kung-Fu y Yie Ar Kung-Fu II, y seis ceros: ningun byte del juego nombra 0xC8F6 ni 0xC8FB
+D 0xC900 0xCA00 relleno  bandas de dieciseis 0x00 y dieciseis 0xFF hasta el final del sector
+
+L 0xC8D8 inicia_scc  la llama Yie Ar Kung-Fu II una vez: con el cartucho, CALSLT a 0x4000 de la imagen SCC (su arranque del sonido)

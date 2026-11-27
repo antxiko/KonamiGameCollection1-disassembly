@@ -1,0 +1,2723 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4035 hl += a, sin signo
+L 0x4035 suma_a_a_hl  HL += A, con el acarreo al alto
+C 0x4037 el `ret nc` se ahorra el incremento cuando no hay acarreo
+C 0x403A de += a, la misma receta
+L 0x403A suma_a_a_de  DE += A, igual
+C 0x403F el indice menos uno: la entrada 0 de estas tablas no existe
+L 0x403F reparte_por_ix  El indice sale de (ix+0) menos uno, y la tabla ya viene en HL
+C 0x4043 y con (ix+0) a cero, no hay a donde ir
+C 0x4046 el `pop hl` recoge la direccion de retorno, que es la tabla: por eso las tablas van DETRAS del `call`
+L 0x4046 reparte_por_tabla  El `pop hl` recoge la tabla: es la direccion de retorno
+L 0x4047 reparte_por_tabla_en_hl  Con la tabla ya en HL, sin sacarla de la pila
+C 0x404A aqui esta el unico salto indirecto del cartucho
+C 0x404B dos bytes por entrada
+L 0x404B palabra_de_tabla_doble  A se duplica antes de indexar: entradas de dos bytes
+L 0x404C palabra_de_tabla  Devuelve en DE la palabra numero A de la tabla HL
+C 0x404F y la palabra que sale es la direccion
+C 0x4053 y la devuelve en HL
+L 0x4053 palabra_de_tabla_en_hl  Lo mismo, pero devolviendola en HL
+C 0x4058 el contador de cuadros, que muchas animaciones usan de reloj
+L 0x4058 haz_el_cuadro  Cuenta el cuadro y reparte la escena que toque
+C 0x405C en las escenas 0, 1 y 2 -presentacion, titulo y demostracion-
+C 0x4063 se empuja 0x41D0 a mano, para que la escena remate por ahi al volver: es el que mira si se ha pulsado algo
+C 0x4067 c = (0xE000) la escena, b = (0xE001) la subescena
+C 0x406C y a la tabla de diez
+L 0x4083 escena_presentacion  Baja el cartel de KONAMI un paso por cuadro
+C 0x4091 monta la pantalla
+C 0x4094 la fuente
+C 0x4097 y el cartel de KONAMI
+C 0x409C el reloj
+L 0x409C escena_espera  
+L 0x40A3 escena_titulo  El titulo, la demostracion y el menu
+C 0x40A5 la demostracion
+C 0x40A8 y la pausa
+C 0x40AB con demostracion en marcha no se sale
+C 0x40B0 la fase siguiente de la demostracion, de 0 a 7
+C 0x40C3 borde negro
+C 0x40CB arranca la demostracion
+C 0x40CE y 0x20 cuadros de espera
+C 0x40D3 (0xE001) es la subescena
+L 0x40D8 escena_cuenta_atras  Parpadea el rotulo y arranca la partida
+C 0x40DA el reloj del parpadeo
+C 0x40E0 el bit 2 hace el parpadeo
+C 0x40E2 el mismo rotulo se pinta...
+C 0x40ED partida nueva
+C 0x40F0 y el truco del arranque
+C 0x40F3 0x20 cuadros
+C 0x40F8 a la escena siguiente
+C 0x4101 el borde en 0xB7
+L 0x410A escena_juego  La escena 4: la que el Game Master vigila
+C 0x410C con (0xE073) puesto la fase ya estaba montada
+C 0x4112 y se espera a que se calle el sonido
+C 0x411E monta la fase
+C 0x4123 y (0xE064) dice que hay partida
+C 0x4128 borde negro
+L 0x4128 escena_se_pierde_una_vida  
+C 0x4133 una vida menos
+C 0x4137 una vida menos, en BCD
+C 0x413B se repinta el marcador
+C 0x413E y el rotulo de STAGE con su numero
+L 0x414F escena_fase_pasada  
+C 0x4152 con (0xE00D) puesto se ha acabado el tramo
+C 0x415B y con (0xE064), la demostracion
+C 0x4162 sin vidas
+L 0x4162 escena_se_acabo_una_vida  Si no quedan vidas, el GAME OVER
+C 0x416D borde 0xBA
+C 0x4172 y otra vez negro
+L 0x4179 escena_game_over  
+C 0x417B hasta que no se acabe el sonido del GAME OVER
+C 0x4180 se apaga el bit 6 de (0xE002): se acabo el sonido
+C 0x4187 a la escena 0
+C 0x418A limpia
+C 0x418D y pinta el GAME OVER
+L 0x4199 escena_fase_siguiente  Sube la fase, el marcador de fase y el record de fase
+C 0x419A se apagan los avisos de fin de tramo
+C 0x41A0 y se guarda la fase mas alta a la que se ha llegado
+C 0x41AF una vida mas
+L 0x41AF sube_de_fase  
+C 0x41B7 y una fase mas, las dos en BCD
+C 0x41BD la fase interna, de 0 a 7
+C 0x41C3 y al dar la vuelta, (0xE068) enciende el modo dificil
+L 0x41CD escena_final  
+C 0x41D0 lo que hay pulsado
+L 0x41D0 mira_si_se_ha_pulsado_algo  
+C 0x41D3 lo que hay pulsado, a 0xE052
+C 0x41D6 y lo que ACABA de pulsarse
+C 0x41DA sin nada nuevo, no se hace nada
+C 0x41DB fuera la espera
+C 0x41E4 con la escena 1 -el titulo- se sigue por aqui
+C 0x41E6 y solo con los botones de disparo
+C 0x41E9 (0xE002) enciende el sonido
+C 0x41EE escena 3, subescena 0: a jugar
+C 0x41F4 y desde cualquier otra escena, se vuelve al titulo
+C 0x41F6 con el silencio
+C 0x41FE desde el marcador
+C 0x420B y pone las cuatro variables de arranque
+L 0x421B suma_puntos_bc  Con el byte alto a cero
+C 0x421D el bit 6 de (0xE002) es el que deja sumar
+L 0x421D suma_puntos  DE:C se suma en BCD a la puntuacion de 0xE056; topa en 999999 y, si se pasa el umbral de (0xE063), regala una vida
+C 0x4220 subido al 7 para poder mirarlo con `ret p`
+C 0x4222 el marcador, tres bytes en BCD
+C 0x4226 el byte bajo
+C 0x4227 y `daa` arregla el resultado a decimal
+C 0x422A el de en medio, con acarreo
+C 0x422F y el alto
+C 0x4233 si se pasa de 999999
+C 0x4235 se clava en 999999
+C 0x4238 y tambien el record
+C 0x4243 el umbral de la vida extra
+C 0x424A se sube 0x10 -diez mil puntos- para la siguiente
+C 0x425E el marcador contra el record, byte a byte
+C 0x4262 si es mayor, no hay record nuevo
+L 0x4273 una_vida_mas  
+C 0x4277 con 99 vidas ya no se suman mas
+C 0x427A una mas, en BCD
+C 0x427E y su sonido
+C 0x4283 las vidas, en 0x3AF5
+L 0x4283 pinta_las_vidas  
+C 0x428D los cuatro rotulos
+L 0x428D pinta_el_marcador  Los cuatro rotulos, las vidas, la fase, la puntuacion y el record
+C 0x4293 las vidas
+C 0x4296 y la fase
+C 0x4299 la puntuacion, en 0x3AEB
+L 0x4299 pinta_puntuacion_y_record  
+C 0x42A2 y el record, en 0x3AE2
+C 0x42AC la fase, en 0x3AFC
+L 0x42AC pinta_la_fase  
+L 0x42AF pinta_un_byte_bcd  
+C 0x42B4 sin ceros a la izquierda de momento
+L 0x42B4 escribe_en_bcd  Nibble alto y bajo por separado, +0x10 para caer en las cifras de la fuente; el `ld c,0xFF` come los ceros a la izquierda
+C 0x42B6 el nibble alto
+C 0x42BB en cifras de 0 a 9
+C 0x42C1 el ultimo byte los pinta siempre
+C 0x42C7 +0x10 para caer en las cifras de la fuente
+C 0x42CA WRTVRM de una en una
+C 0x42E0 la x
+L 0x42E0 de_pixeles_a_direccion  De (x,y) en HL a la direccion de la tabla de nombres
+C 0x42E1 partida por ocho, arrastrando los bits de la y
+C 0x42EE la y ya cabe en dos bits...
+C 0x42F0 ...y con 0x38 delante sale la direccion de 0x3800
+C 0x42F4 el primer atributo, aparcado en 0xD0
+L 0x42F4 limpia_sprites_y_nombres  Aparca los 32 sprites en 0x3B00 -y su sombra de 0xE320- y borra la tabla de nombres
+C 0x42FC y los demas con 0xC3
+C 0x4307 lo mismo en la sombra de la RAM
+C 0x4314 la tabla de nombres
+C 0x431B a cero de un golpe
+C 0x431E guarda a, que el que llama lo esta usando
+L 0x431E abre_para_escribir  SETWRT y deja en C' el puerto de datos del VDP
+C 0x432A LDIRVM con los registros al reves
+L 0x432A vuelca_a_vram  
+C 0x4341 los tres bancos
+L 0x4341 rellena_los_tres_bancos  
+C 0x4345 uno cada vuelta
+L 0x4352 descomprime_en_los_tres_bancos  
+C 0x4356 la misma tanda en cada banco
+C 0x4359 0x800 mas alla
+L 0x4362 vuelca_el_guion_en_los_tres_tercios  
+C 0x4366 y aqui espejada
+L 0x4372 pinta_texto  Guion de rotulos: palabra con la direccion de VRAM, codigos de casilla, 0xFE para cambiar de sitio y 0xFF para acabar
+L 0x4374 pinta_texto_desde_la_palabra  
+C 0x4375 los dos primeros bytes son la direccion de VRAM
+C 0x4379 y el guion sigue detras
+L 0x437A byte_del_guion  
+C 0x437B el byte siguiente del guion
+C 0x4382 aqui es donde la mascara decide
+C 0x4389 c = 0: el mismo guion, pero escribiendo ceros
+L 0x4389 pinta_texto_en_negro  Lo mismo con la mascara a cero: borra el rotulo
+L 0x438D descomprime_desde_la_palabra  
+C 0x438E la direccion de VRAM, dentro del guion
+C 0x4393 sin espejar
+L 0x4393 descomprime  
+C 0x4395 con el destino ya puesto
+L 0x4395 descomprime_en_hl  
+C 0x4398 el byte de cuenta
+L 0x4398 byte_del_bloque_comprimido  El formato: n con el bit 7 puesto = n bytes tal cual; n sin el bit 7 = el byte siguiente repetido n veces; 0x80 = cambio de direccion; 0x00 = fin
+C 0x439A el 0x00 cierra el bloque
+C 0x439D sin el bit 7: la cuenta
+C 0x439F si eran iguales, es una repeticion
+C 0x43A6 b bytes tal cual
+C 0x43AA por el puerto del VDP
+C 0x43BC el banco de casillas de esta fase
+L 0x43BC lee_y_traduce  El byte que sale, pasado por el banco de casillas de (0xE661): cinco codigos -0xE1, 0xEC, 0xE8, 0xE6 y 0xE5- bajan 0x50, y otros 0x50 mas si esta el bit 1
+C 0x43C0 el byte que sale del guion
+C 0x43C2 sin banco, no se traduce
+C 0x43C4 los cinco codigos que se traducen
+C 0x43D7 los cinco codigos bajan 0x50
+C 0x43E0 y con el bit 1 del banco, otros 0x50
+C 0x43E7 y con c a uno, el byte sale del reves
+L 0x43E7 espeja_si_toca  
+C 0x43EA los ocho bits, al reves
+L 0x43EA vuelve_los_bits  Da la vuelta a los ocho bits de A
+C 0x43F5 espejado
+L 0x43F5 descomprime_espejado  
+C 0x43F9 uno
+L 0x43F9 espeja_sprites  
+C 0x43FC y el siguiente, 32 bytes mas alla
+C 0x4405 dieciseis filas de golpe
+L 0x4405 espeja_un_sprite  
+C 0x4408 lee de la VRAM
+C 0x440B le da la vuelta a los ocho bits
+C 0x440F y la escribe en el destino
+C 0x441B el bit 4 dice cuando se han hecho las dos mitades
+C 0x4424 borra los 16 KB de VRAM enteros
+C 0x442E la tabla de ocho registros
+L 0x442E pon_los_registros_del_vdp  
+C 0x4447 el registro 7 lleva el borde en el nibble bajo
+L 0x4447 pon_registro_7  
+C 0x444C lo que hay pulsado
+L 0x444C lee_los_mandos  
+C 0x444F aqui se entra tambien DESDE LA DEMOSTRACION
+L 0x444F guarda_lo_recien_pulsado  
+C 0x4452 lo de antes
+L 0x4452 guarda_lo_recien_pulsado_en_hl  (hl) queda con lo que hay pulsado y (hl-1) con lo que ACABA de pulsarse
+C 0x4454 lo que ha cambiado
+C 0x4455 y de eso, lo que se acaba de PULSAR
+C 0x4459 0x8F selecciona el puerto A del PSG como entrada
+L 0x4459 lee_mando_y_teclado  Junta el mando del PSG con las filas 7 y 8 del teclado en un solo byte
+C 0x4460 y el registro 14 trae el mando
+C 0x4467 el mando da los bits al reves
+C 0x446B fila 7 del teclado
+C 0x4475 fila 8
+C 0x447E el bit 2: izquierda
+C 0x4486 los bits 3 y 4: derecha y disparo
+C 0x448C y los dos ultimos
+C 0x4490 y las dos cosas se juntan en el mismo byte
+C 0x450F las dieciseis primeras casillas
+L 0x450F limpia_la_fuente  Casillas 0x00 a 0x0F: patron a cero y color 0..15, o sea dieciseis cuadros macizos
+C 0x4516 a cero
+C 0x4519 y su color, uno distinto cada una
+C 0x4522 ocho bytes por casilla
+C 0x452A y a la casilla siguiente
+C 0x452F la fuente
+L 0x452F monta_la_fuente  Las 35 casillas de la fuente en los tres bancos, en blanco sobre transparente
+C 0x4538 blanco sobre transparente
+C 0x453D las 35 casillas de la fuente
+C 0x4649 catorce pasos
+L 0x4649 arranca_la_presentacion  Catorce pasos y el cartel arrancando en 0x3AAA
+C 0x464E empezando por la ultima fila
+L 0x4654 monta_el_cartel  
+C 0x465D y su color
+C 0x4663 blanco sobre negro
+C 0x4668 por donde va el cartel
+L 0x4668 baja_un_paso  
+C 0x4672 la casilla 0x40, tres seguidas
+C 0x4683 y lo que queda de fila, a cero
+C 0x4687 un paso menos
+L 0x468C escribe_seguidas_subiendo  
+C 0x468D casilla
+C 0x4691 y la siguiente, una mas
+C 0x4695 al acabar, se baja una fila
+L 0x4731 monta_el_titulo  
+C 0x4733 borde negro
+C 0x4736 borra las 768 casillas
+C 0x473C los patrones del rotulo, en los tres bancos desde 0x2300
+C 0x4745 y su color, desde 0x0300
+C 0x474E la tabla de nombres, en 0x38CB
+C 0x4754 desde la casilla 0x60
+C 0x4756 tres filas
+C 0x4758 de once casillas
+C 0x4767 y el rotulo del titulo
+C 0x4878 aqui solo suena si la escena lo permite
+L 0x4878 pide_pieza_si_la_escena_lo_permite  
+C 0x487D el bit 6 de (0xE002) es el que deja sonar: sin el, no se pide nada
+C 0x4883 esta es la puerta de al lado, la que suena pase lo que pase
+L 0x4883 pide_pieza  
+C 0x4888 el numero de pieza
+C 0x4889 el numero de pieza cabe en seis bits
+C 0x488C dos voces por defecto
+C 0x4891 los efectos por debajo de 0x1D van a la tercera voz
+C 0x489F de 0x25 arriba son piezas de tres voces
+C 0x48B6 con (0xE600) a 2 no se interrumpe lo que suena
+C 0x48BD y si no, solo entra la pieza si pesa mas que la que hay: el numero de pieza hace de prioridad
+C 0x48C7 0x4AAD es la tabla de punteros de voz MENOS DOS: la pieza 1 es la primera entrada, no hay pieza 0
+C 0x48CF el contador a uno: la voz suena en el cuadro siguiente
+L 0x48CF arranca_una_voz  
+C 0x48D3 el numero de pieza, que es tambien su peso
+C 0x48D5 el puntero al guion
+C 0x48DB cinco bytes mas alla
+C 0x48E1 las vueltas del repetidor, a cero
+C 0x48E7 las voces de una pieza van seguidas en la tabla
+C 0x48E8 dos o tres
+C 0x48EA y si no, se sale sin tocar nada
+L 0x48F0 repite_un_trozo  
+C 0x48F1 cuantas vueltas lleva
+C 0x48F5 contra las que pide el guion
+C 0x48F6 si ya estan hechas, se sigue de largo
+C 0x48FF y si no, se vuelve a la direccion que trae el guion
+C 0x490B dos bytes de la orden
+C 0x490E la cuenta se reinicia
+C 0x4919 la copia del registro 7
+L 0x4919 enciende_o_apaga_el_ruido  
+C 0x491D c es 1, 3 o 5: la voz
+C 0x4926 con D a uno...
+C 0x4929 el bit se quita y el ruido suena
+C 0x492D ...el bit se pone y el ruido calla
+L 0x492E escribe_el_mezclador  
+C 0x4932 el registro 7 del PSG es el mezclador
+C 0x4937 primero el mezclador, tal como quedo
+L 0x4937 suena_el_cuadro  
+C 0x493D la voz A, que en el PSG es el registro 1
+C 0x493F y su bloque de catorce bytes
+C 0x4944 tres voces
+C 0x4946 catorce bytes de una a otra
+C 0x494A si la voz esta callada
+C 0x4950 se apaga
+C 0x4955 y si no, suena
+C 0x4958 c va 1, 3, 5: son los registros de periodo de las tres voces
+C 0x495B y ix salta al siguiente bloque
+L 0x4960 calla_la_voz_si_lo_pide_la_orden  
+C 0x4967 el estado de la voz
+L 0x4967 sigue_el_guion  
+C 0x496B con el bit 7 puesto, la envolvente
+C 0x496E la nota sigue sonando: solo baja el contador
+C 0x4972 y cuando llega a cero, el guion da el siguiente paso
+L 0x4972 paso_del_guion  
+C 0x4979 0xFE: repetir un trozo
+C 0x4981 con el bit 7 puesto, lo que viene es una orden larga
+C 0x4988 el nibble alto de la orden
+C 0x498A 0x2n fija la duracion de las notas que siguen
+C 0x498E 0x2n: la duracion de las notas
+C 0x4998 0x1n fija el ruido: el registro 6 del PSG y el ruido abierto en el mezclador
+C 0x499C 0x1n: el ruido
+C 0x49A3 el registro 6 del PSG es el periodo del ruido
+C 0x49A8 y con D=0 se abre el ruido de esa voz en el mezclador
+C 0x49AD el nibble alto es el semitono
+L 0x49AD toca_la_nota  
+C 0x49B0 lo que queda es el semitono
+C 0x49B3 y detras va el segundo byte de la nota
+C 0x49B4 y el byte siguiente
+C 0x49B8 se escribe el periodo en el PSG
+C 0x49BC el nibble bajo, bajado
+C 0x49C1 la duracion que fijo el 0x2n
+C 0x49C7 mas el ataque
+C 0x49CB en el contador de la envolvente
+L 0x49D0 apaga_la_voz_y_dejala_libre  
+C 0x49D2 con D=1: se cierra el ruido de esa voz
+C 0x49D6 y la voz queda libre
+C 0x49DF la nota se acaba
+L 0x49DF envolvente  
+C 0x49E2 al llegar a cero, el guion sigue
+C 0x49E5 el volumen baja
+C 0x49EB hasta el sostenido
+C 0x49F1 y de ahi, la caida
+C 0x49FC el volumen de ahora
+C 0x49FF uno menos cada vez
+C 0x4A00 y por debajo de cero, nada
+C 0x4A05 c es 1, 3 o 5
+L 0x4A05 escribe_el_volumen  
+C 0x4A06 una rotacion y sumar 0x88 los convierte en los registros 8, 9 y 10, que son los tres volumenes: un truco para no llevar tabla
+C 0x4A0A el registro de volumen de esa voz
+L 0x4A0D orden_larga  
+C 0x4A0E 0xDn fija el paso del volumen
+C 0x4A17 el paso, en el nibble bajo
+C 0x4A1C 0xFn, el ataque y el sostenido
+C 0x4A27 el sostenido, en el nibble bajo
+C 0x4A2C y el ataque en el alto
+C 0x4A38 0xEn
+C 0x4A3E con el bit 3 puesto es el desafine
+C 0x4A42 con el bit 3, el desafine
+C 0x4A48 y sin el, la octava
+C 0x4A4D y lo que queda es cuantas veces se suma el paso del volumen
+C 0x4A55 de ahi sale el volumen de arranque
+C 0x4A5D y detras, ya, la nota
+C 0x4A5E y el guion avanza
+C 0x4A68 el semitono 0x0C deja el volumen a cero: es el silencio
+C 0x4A72 el volumen, escrito
+C 0x4A79 el periodo de esa nota, en la octava mas alta
+C 0x4A7F y la octava
+C 0x4A86 doblar el periodo es bajar una octava exacta
+C 0x4A89 con esto se le suma uno, para desafinar a proposito
+L 0x4A89 pon_el_periodo  
+C 0x4A90 c es el registro alto del periodo
+L 0x4A90 escribe_las_dos_mitades_del_tono  
+C 0x4A96 y c-1 el bajo
+C 0x4A9B el guion avanza un byte
+L 0x4A9B avanza_el_guion  
+C 0x4A9F y queda apuntado
+C 0x534A el tramo dentro de la fase
+L 0x534A monta_la_fase  
+C 0x534D el noveno es el del jefe, y ese conserva su marca
+C 0x5352 en los demas se limpia (0xE3B0)
+C 0x5355 con la marca puesta, la pantalla del jefe
+C 0x535B la pantalla del jefe
+C 0x5360 y sin ella, la corriente
+C 0x5363 los siete bytes de cabecera del tramo, a 0xE080
+C 0x536C los siete bytes de cabecera del tramo
+C 0x5379 de un golpe
+C 0x537B y con esos ceros deja limpios los 0x80 bytes de 0xE4F0
+C 0x5384 y con esos ceros, los 0x80 de 0xE4F0
+C 0x5386 la fase 5 arranca con (0xE3F0) a 0x80
+C 0x5392 y la 6 con (0xE3D0) a cero
+C 0x539C tres marcas mas, a cero
+C 0x53A6 (0xE073) dice si la fase ya estaba montada: si lo estaba, solo se
+C 0x53AD tramo 0, y el guion de oleadas al principio
+C 0x53B3 queda marcada como montada
+C 0x53B4 la tabla de las ocho fases, de cuatro bytes por fase
+C 0x53BA cuatro bytes por fase
+C 0x53BE (0xE093) la lista de tramos
+C 0x53C2 la segunda palabra
+C 0x53C6 y (0xE095) el final del mapa de bits de repeticion
+C 0x53CD la fase, tambien en (0xE065)
+C 0x53D0 y la cabecera del tramo se guarda de vuelta
+C 0x53D9 y de vuelta a su sitio
+C 0x53DB la posicion de salida del muneco: x 0x87, y 0x78
+C 0x53DF la columna de salida
+C 0x53E3 y la fila
+C 0x53E7 las cuatro ranuras de 0xE620, marcadas con 0x80 y su numero
+C 0x53ED marcadas con 0x80 y su numero
+C 0x5402 a cero
+C 0x540B el guion de oleadas de esta fase
+C 0x540E el guion de la fase
+C 0x5414 y se rebobina
+C 0x5415 rebobina el guion hasta la ultima entrada cuyo nibble bajo no sea cero
+C 0x5417 por debajo de 0xFE se ha pasado del principio: se deja en cero
+C 0x5420 la entrada por dos
+C 0x5427 su nibble bajo dice si vale
+C 0x542C aparca los siete enemigos
+C 0x542F y monta el marcador
+C 0x5432 los 37 patrones de sprite de la fase: armas, disparos y objetos
+C 0x5442 el puntero del bloque
+C 0x544B se descomprime en la segunda mitad...
+C 0x544F se descomprime
+C 0x5457 ...y luego se copia la mitad de arriba sobre la de abajo, que es como
+C 0x5463 y el siguiente
+C 0x5465 con la marca del jefe puesta, un retoque mas
+C 0x546B un retoque para el jefe
+C 0x546F la tabla de graficos de la fase, cuatro bytes por fase
+C 0x5476 cuatro bytes por fase
+C 0x547B los patrones de las casillas, a 0x2280 en los tres bancos
+C 0x547E los patrones, a 0x2280
+C 0x5488 el guion de color, que va detras del de patrones en la tabla
+C 0x548B las fases 3 y 7 usan el color de la 0 pasado por el traductor...
+C 0x5490 ...la 3 con (0xE661) a uno...
+C 0x549E el color, en 0x0280
+C 0x54A4 y otra vez en 0x0580, para las casillas espejadas: dar la vuelta a
+C 0x54AA y el traductor, apagado otra vez
+C 0x54B1 solo la fase 7 carga las casillas de mas
+C 0x54B8 los patrones de mas de la fase 7
+C 0x54C7 y su color
+C 0x54D3 a montar el tramo que toque
+L 0x54D3 monta_el_tramo  
+C 0x54D4 el reloj del tramo, a cero
+C 0x54DA (0xE091) = 24 veces el numero de tramo: las filas de casilla que hay
+C 0x54DD por veinticuatro
+C 0x54E8 y por seis
+C 0x54ED y el mapa de bits del tramo, seis bytes mas atras por cada tramo
+C 0x54F1 restado del final del mapa de bits
+C 0x54F9 los codigos de bloque, de la lista de tramos de la fase
+C 0x54FC la lista de tramos, indexada
+C 0x5502 y queda por duplicado, que 0x6479 gasta una copia
+C 0x5505 siete bandas de cuatro filas
+C 0x5507 cada una monta ocho grupos de cuatro columnas
+C 0x550B siete bandas
+C 0x5514 si es la pantalla del jefe, encima va lo suyo
+C 0x5517 y el mapa de bits retrocede un byte
+C 0x551A la tabla de enemigos de la fase, doce bytes por fase
+C 0x5525 doce bytes por fase
+C 0x5528 y detras van los diez indices
+C 0x552D donde empieza la lista de enemigos de este tramo
+C 0x5530 donde acaba la lista de este tramo
+C 0x5534 el tramo 0 y el 8 no siembran enemigos
+C 0x5537 el tramo 0 no siembra
+C 0x553D ni el 8
+C 0x553F los del tramo siguiente
+C 0x5545 cuantos hay: los que van de un tramo al siguiente
+C 0x554E la y, contada desde el techo del tramo y multiplicada por ocho
+C 0x5554 por ocho: la fila en pixeles
+C 0x555A y el enemigo siguiente
+C 0x5561 a pintar la pantalla
+L 0x5564 retrocede_un_byte_del_mapa  
+C 0x5567 un byte atras
+C 0x5568 el byte de bits
+C 0x556C sus ocho bits
+C 0x5571 y por cada uno puesto, un codigo de bloque menos
+C 0x5577 y el puntero, retrocedido
+L 0x557E enemigo_numero  
+C 0x5581 y de paso queda en A' el indice, que 0x5545 necesita para restar
+C 0x5586 y de paso queda en A' el indice
+C 0x5588 por tres
+C 0x558A y sobre la base de la fase
+C 0x5592 el byte de cuenta
+C 0x55AF c a uno: los bytes salen con los bits dados la vuelta
+L 0x55AF descomprime_espejado_en_ram  
+L 0x55D3 monta_el_marcador  
+C 0x55DC y la copia espejada del rotulo
+C 0x55F1 el marco, aparte
+L 0x5603 pon_la_musica_de_la_fase  
+L 0x5607 pon_la_musica_de_la_tabla  
+C 0x560A indexada por la fase
+C 0x5611 y a pedir la pieza
+L 0x5614 pon_la_musica_del_jefe  
+L 0x5629 reparte_por_la_fase  
+C 0x563F la fase que el Game Master acaba de escribir, en BCD
+L 0x563F fase_pedida_a_indice  
+C 0x5643 menos uno
+C 0x5646 y a (0xE062), que es el indice con el que trabaja el juego
+L 0x5649 mira_la_pausa  
+C 0x564C con el sonido apagado no hay pausa
+C 0x5654 ni en la pantalla del jefe
+C 0x565B ni si el muneco esta muriendose
+C 0x5661 fila 6 del teclado: la tecla STOP
+C 0x5668 lo que ACABA de pulsarse
+C 0x5670 si ya estaba en pausa
+C 0x5672 y se vuelve a pulsar, se sale
+C 0x5679 se devuelve el escudo que habia
+C 0x5681 0x3C cuadros de gracia
+C 0x5684 y los patrones guardados vuelven a la VRAM
+C 0x5690 los sprites, aparcados
+C 0x569D y el sonido de salir
+C 0x56A7 y si no estaba en pausa, se entra
+C 0x56AE quedan marcados el escudo y la musica
+C 0x56B7 0x258 cuadros de pausa como mucho
+C 0x56C2 se aparcan los sprites del muneco
+C 0x56D2 y se guardan los patrones de 0x1D00 en la RAM
+C 0x56DE para poner encima el rotulo de la pausa
+C 0x56E4 con su copia espejada
+C 0x56EF y el sonido de entrar
+C 0x56F7 los sprites del giro empiezan en el 8
+L 0x56F7 haz_el_cuadro_del_juego  
+C 0x56FE el paso del giro, de 11 a 0 y vuelta a empezar
+C 0x5707 doce pasos de seis bytes: por doce
+C 0x5714 los doce sprites del giro
+C 0x5718 en los pares el nibble bajo, en los impares el alto: cada byte lleva
+C 0x5721 por ocho: la sombra de atributos va de cuatro en cuatro, y cada
+C 0x5730 ocho bytes de un tiron por el puerto del VDP
+C 0x5738 mientras (0xE06C) no llegue a cero, el juego esta parado
+C 0x5741 con (0xE600) en 2 o mas el muneco esta muriendose
+C 0x5748 el aviso de que se ha cogido algo
+C 0x5756 y el de que hay que cambiar de musica
+C 0x5763 (0xE663) dice si suena la del jefe
+C 0x5775 y si no, la corriente de la fase
+C 0x5778 el reloj del cuadro
+C 0x5783 cada 64 cuadros, una vuelta al generador
+C 0x578B mientras no se llegue al techo de la fase
+C 0x5792 y en la franja de trece filas de arriba, otra cosa
+C 0x5799 los choques
+C 0x579C el muneco
+C 0x579F y los disparos
+C 0x57A5 con (0xE600) en 3 o mas ya no se mueve nada
+C 0x57AB un cuadro si y otro no
+C 0x57BA cerca del techo del tramo ya no se mueven los enemigos
+C 0x57BE los ocho de la lista de 0xE4F0
+C 0x57C5 a cada uno, su vuelta
+C 0x57D0 y los generadores
+C 0x57D6 cada 64 cuadros
+C 0x57D9 en la pantalla del jefe no se recarga nada
+C 0x57DE y si no, a por los patrones del enemigo que toque
+C 0x57E1 por dieciseis: la ranura del reloj
+L 0x57E1 cuenta_atras_del_jefe  
+C 0x57EF pintarlo
+C 0x57F4 un segundo menos, en BCD
+C 0x57FA al pasar de 00 a 59 se baja un minuto
+C 0x5804 a los cuatro minutos, la musica de la prisa
+C 0x5814 se acabo el tiempo: reloj a cero
+C 0x581F y el contador de cuadros se pone a lo que diga el reloj
+C 0x5827 fuera la marca de jefe
+C 0x582F y vuelve la musica de la fase
+L 0x5835 pinta_el_reloj  
+C 0x5836 en la fila 1, columna 24
+C 0x583F el 0xA2 de en medio son los dos puntos
+L 0x584A mira_si_se_acaba_el_tramo  
+C 0x584D muriendose, no
+C 0x5850 con (0xE660) puesto, el muneco ha tocado algo mortal
+C 0x5863 en la fila 0xCF del tramo se enciende la marca del jefe
+C 0x5892 la fila del sprite mas la del muneco
+L 0x5892 pinta_los_sprites_del_remate  
+C 0x5899 y la columna
+C 0x58AA el patron, 0x9C mas cuatro por sprite
+C 0x58B5 y su color
+C 0x58BB mientras quede pausa
+C 0x58C2 el sprite del rotulo, en 0x3B24
+C 0x58C8 con la fila del muneco
+C 0x58D2 topado en 8
+C 0x58DA el color, de la tira de 0x5914
+C 0x58E1 uno de cada dieciseis cuadros
+L 0x59BD arranca_la_demostracion  
+C 0x59DB la fase que toque
+C 0x59DE y el indice de la grabacion a cero, con ocho cuadros de espera
+C 0x59E6 (0xE064) dice que hay demostracion en marcha
+C 0x59ED el reloj de la grabacion
+C 0x59F0 ocho cuadros por paso
+C 0x59F6 por donde va la grabacion
+C 0x59FA el byte que le toca
+C 0x59FE el 0xFF la cerraria
+C 0x5A00 y si no, se cuela como si fuera el mando
+L 0x5A82 escena_final_espera  
+C 0x5A89 el muneco vuelve a la columna 0x97, fila 0x78
+C 0x5A9B y sube despacio
+C 0x5AB2 el muneco, en los sprites de 0x3B20
+C 0x5AB9 y lo que sube con el
+L 0x5ACB pinta_los_cuatro_sprites_del_final  
+C 0x5ACC la fila del muneco mas el desplazamiento
+C 0x5AD3 y la columna
+C 0x5ADE el patron, 0x0C mas cuatro por sprite
+C 0x5AE4 y el color
+C 0x5AED pasada la columna 0x48 se le empuja a la izquierda
+C 0x5B01 hasta la columna 0x5B
+C 0x5B11 el reloj del rotulo
+C 0x5B16 los cinco bytes de arranque, a 0xE6A0
+C 0x5B25 uno de cada dos cuadros
+C 0x5B2A escribe una letra
+C 0x5B38 el reloj de la espera
+C 0x5B4B hasta que no se acabe lo que suena
+L 0x5B4B escena_final_rotulos  
+C 0x5B53 con la musica del final
+C 0x5B6A los patrones del rotulo
+C 0x5B6D y el texto
+L 0x5B7D el_rotulo_del_final_se_escribe_solo  
+C 0x5B80 su reloj
+C 0x5B82 por donde va
+C 0x5B8A hasta que se acaba la linea
+C 0x5BAD y entonces se borra lo que sobra
+C 0x5BB9 y se pasa a la linea siguiente
+C 0x5BCA 0x20 casillas mas abajo
+L 0x5C79 haz_el_muneco  
+C 0x5C7D su estado
+C 0x5C8B mirar el mando y moverse
+L 0x5C8B muneco_jugando  
+C 0x5C91 con la animacion 3 no se recoge nada
+C 0x5C98 el bit 4 de (0xE008) es lo que se acaba de pulsar
+C 0x5C9C al estado 1
+L 0x5CA7 muneco_recogiendo  
+C 0x5CAA seis cuadros de recogida
+C 0x5CB2 al cuarto se aplica lo recogido
+C 0x5CB9 y vuelta a jugar
+C 0x5CBE la cuenta atras de la muerte
+L 0x5CBE muneco_muriendose  
+C 0x5CC4 al llegar a cero, se acabo la vida
+C 0x5CCA el bit 2 alterna entre cian y blanco
+C 0x5CD2 el color del segundo sprite del muneco
+C 0x5CED y aparcando sus sprites de dos en dos
+C 0x5CFC (0xE064) a cero: la escena se entera de que se acabo
+C 0x5D00 el fotograma de la explosion
+C 0x5D03 y sus atributos, los de 0xA582
+L 0x5D0C muneco_acabado  
+C 0x5D11 mira si hay que soltarlo por donde entro
+C 0x5D14 por debajo de la fila 0x20
+C 0x5D18 y con la columna cuadrada
+C 0x5D24 y a la fase siguiente
+C 0x5D34 la segunda vuelta del remate
+C 0x5D36 si esta abajo del todo
+C 0x5D3E (0xE00D) avisa a la escena de que se ha acabado el tramo
+C 0x5D42 y si no, sale por arriba
+C 0x5D4B (0xE675) es su posicion dentro de la pantalla siguiente
+C 0x5D56 fuera del margen 0x05..0x7B se recoloca en el borde
+C 0x5D6C y suena el paso de tramo
+L 0x5D71 pinta_al_muneco_muriendose  
+L 0x5D76 pinta_al_muneco  
+C 0x5D79 los atributos corrientes
+C 0x5D7F con la animacion 2 se alterna con los de 0xA566
+C 0x5D89 y solo por debajo de 0x12
+L 0x5DA4 pinta_los_tres_sprites_del_muneco  
+C 0x5DA8 el patron: 0, 4 y 8
+C 0x5DAF con la animacion 3 y el color 7...
+C 0x5DBB ...y por debajo de 0x12, parpadea
+L 0x5DCC pinta_el_resto_del_muneco  
+C 0x5DD5 la animacion 1 lleva un sprite mas
+C 0x5DE3 y su color cambia con lo que quede de escudo
+C 0x5DFC la animacion, en los cuatro bits bajos
+C 0x5E04 y el fotograma dentro de ella
+C 0x5E1B el byte de cuenta del guion
+C 0x5E1F y detras, el puntero a los datos
+C 0x5E2C sin el bit 7: la cuenta
+C 0x5E4C con el fotograma 0x0B o 0x0C
+C 0x5E57 la fila del sprite
+C 0x5E5C la fila del sprite, mas la del muneco
+C 0x5E62 y la columna
+C 0x5E68 lo que se acaba de pulsar
+L 0x5E68 mueve_al_muneco_con_el_mando  
+C 0x5E6B el bit 5 es el segundo boton: cambia de arma
+C 0x5E6F solo si hay armas cogidas
+C 0x5E77 con el bit 4 puesto no rota
+C 0x5E7B y si no, la siguiente de las cuatro
+C 0x5E86 medio segundo de espera para que no se pase de largo
+C 0x5E88 la pareja de velocidades que toca, de la tabla de 0x6259
+C 0x5E8E con la animacion 3 vale la quinta pareja
+C 0x5E9E sin nada pulsado, a parar
+C 0x5EA6 los dos bits bajos: arriba y abajo
+C 0x5EAA se guarda donde estaba, por si hay que devolverlo
+C 0x5EB5 y se mueve
+C 0x5EBB topado por arriba en 0x20...
+C 0x5EC1 ...y por abajo en 0x9F
+C 0x5ED5 los dos siguientes: izquierda y derecha
+C 0x5EE4 los bits, bajados a su sitio
+C 0x5EEC topado a la izquierda en 3...
+C 0x5EF2 ...y a la derecha en 0xEF
+C 0x5F03 el fotograma que toca
+C 0x5F06 y el arma
+C 0x5F09 en la pantalla del jefe
+C 0x5F18 la fase 6 tiene lo suyo
+C 0x5F22 mira si choca con el decorado
+C 0x5F2A y si se pasa de 0xA0, se le clava en 0x9F
+C 0x5F36 con la animacion 0 o 1 no hay nada mas que hacer
+C 0x5F3C pinta la municion que queda
+C 0x5F3F y cada 0x14 cuadros se gasta una
+C 0x5F4D por debajo de 0x12 avisa de que se acaba
+C 0x5F57 una menos, en BCD
+C 0x5F5E al llegar a cero se vuelve al arma corriente
+C 0x5F6F en la fila 1, columna 4
+L 0x5F6F pinta_la_municion  
+L 0x5F7A suma_el_paso  
+C 0x5F7C por dieciseis: la parte entera del paso
+C 0x5F81 el primer bit: hacia atras
+C 0x5F87 y el segundo: hacia delante
+C 0x5F8B el contador de animacion
+L 0x5F8B elige_el_fotograma  
+C 0x5F8E su bit 3 alterna los dos fotogramas
+C 0x5F93 y el de antes se guarda, que el pintor lo compara
+C 0x5F9D el arma
+L 0x5F9D suelta_un_disparo  
+C 0x5FA1 su pareja [cuantos][ajuste de y] de la tabla de 0x6034
+C 0x5FAB las cuatro ranuras
+C 0x5FAE con el bit 7 puesto la ranura esta ocupada
+C 0x5FB3 el arma 4 -la de tres disparos- necesita ademas las dos de al lado
+C 0x5FC5 a la siguiente, 0x10 mas alla
+C 0x5FCD ranura tomada
+C 0x5FD3 la x del muneco, ocho a la izquierda
+C 0x5FDB y la y con el ajuste del arma
+C 0x5FE1 el arma, en su sitio
+C 0x5FE8 y el recorrido, que es siempre 0x63B9
+C 0x5FF2 el sonido del arma
+C 0x5FFD el arma 4 se copia a las dos ranuras de al lado
+L 0x6052 arrastra_y_pinta_al_muneco  
+C 0x6055 y el fotograma
+L 0x6058 pinta_al_muneco_en_0x3B20  
+C 0x6062 su posicion vertical
+L 0x6062 arrastra_al_muneco  
+C 0x6068 mas el arrastre del tramo, que es lo que hace el scroll
+C 0x6073 y lo mismo con la horizontal
+C 0x6084 devuelve en el acarreo el bit 0 del contador de cuadros
+L 0x6089 aparca_los_sprites_del_muneco  
+C 0x608C los ocho primeros atributos, a cero
+C 0x6096 y aparcados: los cuatro primeros en la fila 5 y los otros abajo del todo
+C 0x60AA y la sombra de 0xE330 en adelante, con 0xC3
+L 0x60B8 para_al_muneco  
+C 0x60BA las dos fracciones de posicion, a cero
+C 0x60C0 y el paso por ocho
+C 0x60CC el recorrido
+L 0x60CC suma_al_recorrido  
+C 0x60D2 mas el paso
+C 0x60DA los ocho desplazamientos
+L 0x60DA choca_con_el_decorado  
+C 0x60DD y donde se guardan las ocho casillas
+C 0x60E6 la x del muneco mas el desplazamiento
+C 0x60E9 y la y
+C 0x60F0 de pixeles a casilla
+C 0x60F3 leida de la VRAM
+C 0x6102 la posicion vertical de antes de moverse
+C 0x6108 el primer bit: arriba
+C 0x610C las dos casillas de arriba
+C 0x611C alguna estorba: se devuelve la y
+C 0x6123 el segundo: abajo
+C 0x6127 las dos casillas de abajo
+C 0x612D alguna estorba: se devuelve la y
+C 0x613E y aqui la horizontal
+C 0x6141 el tercero: izquierda
+C 0x6164 y el cuarto: derecha
+C 0x6166 las dos de la derecha
+C 0x616E y si esa no, las de las esquinas
+C 0x6183 de 0x43 arriba...
+L 0x6183 se_puede_pisar  
+C 0x6188 y lo mismo 0x60 mas alla, que es el banco espejado
+C 0x619D el cateto horizontal, contado desde 0x20
+L 0x619D angulo_hasta_el_muneco  
+C 0x61A7 y el vertical, desde 0x78
+C 0x61B3 con D a uno se ha cruzado el eje: el angulo va del otro lado
+C 0x61BA la division, que devuelve la tangente en DE con ocho bits de fraccion
+C 0x61C0 las 64 entradas de la tabla
+C 0x61C2 la palabra siguiente
+C 0x61C8 hasta que una se queda por debajo
+C 0x61CD y una entrada mas contada
+C 0x61D3 y el numero de entradas que quedaban es el angulo
+C 0x61D5 o su complemento, si se cruzo el eje
+L 0x6263 mueve_los_disparos  
+C 0x626A con el bit 7 puesto no hay disparo en esta ranura
+C 0x6270 el arma 8 tiene recorrido propio
+C 0x6277 y las demas, el corriente
+C 0x627F el numero de disparo dentro del arma
+C 0x6284 el primero sube -0x300 y el segundo baja +0x300
+C 0x628C la posicion vertical
+C 0x629A y fuera de pantalla se apaga
+C 0x62A4 0xF8A7 es el paso horizontal: casi ocho a la izquierda
+C 0x62B5 mira si le da a alguien
+C 0x62B8 y se pinta
+C 0x62BB la ranura siguiente
+L 0x62C4 mueve_un_disparo_corriente  
+C 0x62C7 el arma partida por dos
+C 0x62DF y las demas a -0x0800
+C 0x62E4 las armas 6 y 7 tienen animacion propia
+C 0x62EA su fotograma, uno de cada cuatro cuadros
+C 0x62F1 y se pegan a la y del muneco
+C 0x62F7 con su recorrido grabado
+C 0x62FD con el arma 8, otra comprobacion
+C 0x6309 y fuera de la banda de diez alrededor del muneco, se apaga
+C 0x631A la posicion horizontal
+L 0x631A suma_el_paso_horizontal  
+C 0x6320 mas el paso
+L 0x6328 pinta_un_disparo  
+C 0x632B el numero de disparo, por cuatro: su atributo
+C 0x632F los disparos van del sprite 4 en adelante
+C 0x633F apagado o en la fila 0xD0, se aparca con 0xC3
+C 0x6355 el arma 5 pinta como la 12
+C 0x635B la pareja [patron][color] de la tabla de 0x6372
+C 0x6365 mas cuatro por cada fotograma
+L 0x6380 sigue_el_recorrido  
+C 0x6386 el paso de este cuadro
+C 0x6387 con el bit 4 puesto se va hacia atras
+C 0x638E hacia delante: el paso cambiado de signo y con medio bit de fraccion
+C 0x639A hacia atras: tal cual, tambien con medio bit
+L 0x63D0 sube_un_paso  
+C 0x63D3 muriendose no se avanza
+C 0x63DA y en el techo, tampoco
+C 0x63DD una fila mas
+C 0x63DE (0xE09A) cuenta las filas dentro de la banda
+C 0x63E3 a la tercera fila se enciende (0xE09E)
+C 0x63EE y a la 24 se cambia de tramo
+C 0x63FC con (0xE090) a cero se retrocede un byte del mapa de bits
+C 0x6405 los enemigos con el bit 4 puesto bajan con el decorado
+C 0x641A la tabla de nombres entera
+L 0x641A vuelca_la_pantalla  
+C 0x6424 la fila de arranque, en la ventana de cuatro
+C 0x642C por 32: el desplazamiento dentro del buffer
+C 0x6431 el buffer de casillas de la RAM, 0xE820 menos lo que se ha subido
+C 0x643A tres tandas de 256 casillas
+C 0x6440 y la ultima, 0xC0: en total 0x300, las 768 de la pantalla
+C 0x644C mira si el muneco ha quedado dentro de una pared...
+C 0x645C las dos casillas de abajo del muneco
+C 0x6467 ...y si es asi, se le empuja ocho pixeles abajo
+C 0x6470 `outi` hasta que B da la vuelta
+L 0x6470 vuelca_256_casillas  
+L 0x6476 monta_una_banda_si_toca  
+L 0x6479 monta_una_banda  
+C 0x647A el byte del mapa de bits de esta banda
+C 0x6485 guardado, que el `rl` lo va a ir sacando bit a bit
+C 0x6489 la banda por 0x80: cuatro filas de 32
+C 0x6496 sobre el buffer de casillas
+C 0x649A y los codigos de bloque, por donde iban
+C 0x649E ocho grupos de cuatro columnas
+C 0x64A4 los siete bits bajos: el bloque
+C 0x64A9 dos bytes por entrada
+C 0x64B3 cuatro filas
+C 0x64B7 una fila de cuatro casillas
+C 0x64BB y a la fila siguiente, 0x20 mas alla
+C 0x64F3 de 0xA0 arriba restan 0x60...
+C 0x64FA ...y las demas suman 0x60: es el banco espejado
+C 0x64FD b bytes tal cual
+C 0x6504 pintarlo, si lo hay
+L 0x6504 el_objeto  
+C 0x650A con el primer byte puesto ya esta en marcha
+C 0x6512 aparcado
+C 0x6517 en la pantalla del jefe no salen objetos
+C 0x651D ni con el jefe sonando
+C 0x6521 la lista de la fase
+C 0x6527 la fila de ahora, partida por dos
+C 0x6531 sin su bit 7
+C 0x6533 hasta dar con la fila
+C 0x653A se borra lo que hubiera
+C 0x6542 objeto suelto
+C 0x6545 y el bit 7 de la entrada dice cual de los dos
+C 0x654A sale por donde este el muneco, topado entre 0x28 y 0xD0
+L 0x65C9 mueve_el_objeto  
+C 0x65CC muriendose no se coge nada
+C 0x65D0 mira si el muneco lo toca
+C 0x65DA con el 2 esta cogido y se anima
+C 0x65E1 el primero da tres fotogramas y el segundo uno
+C 0x65EB el fotograma que toca
+C 0x65F4 hasta el tope de su fotograma
+C 0x6603 su recorrido
+C 0x6606 y el paso de este cuadro
+C 0x6614 entre la fila 0xA8 y la 0xD8 se queda; fuera de ahi, se borra
+C 0x661A los dieciseis bytes de 0x6626, que lo dejan aparcado
+L 0x661A borra_el_objeto  
+L 0x6636 pinta_el_objeto  
+C 0x663A sin objeto, los dos aparcados en la fila 0xE0
+C 0x664F la fila y la columna, copiadas del bloque del objeto
+C 0x6655 patron 0x94 y color 1
+C 0x665D y si es el segundo objeto, el color sale de la tabla de 0x66C6
+C 0x6674 la fila y la columna del objeto
+C 0x667B la tabla de fotogramas de 0x67B0
+C 0x6681 y (0xE609) alterna entre dos
+C 0x668B los dos sprites del fotograma, de la tabla de 0x66CD
+C 0x6694 con el desplazamiento de cada uno
+C 0x66A2 y con el objeto quieto, un ajuste fijo de 3 y 5
+C 0x66AF patron 0x38
+C 0x66B2 y el color, que da vueltas cada cuatro cuadros
+L 0x66FA toca_el_objeto_al_muneco  
+C 0x6702 la caja del objeto, 16 por 16
+C 0x6705 contra la posicion del muneco
+L 0x6717 mira_si_el_disparo_toca_al_objeto  
+C 0x671A solo si esta suelto
+C 0x6721 la caja del disparo
+C 0x6733 suena el toque
+C 0x6738 el disparo se apaga
+C 0x673E y el objeto pasa al estado 2: cogido
+C 0x6742 se empuja el borrado, que es por donde se sale
+L 0x6742 coge_el_objeto  
+C 0x674B la tabla de valores del primer objeto...
+C 0x6750 ...o la del segundo
+C 0x675C el que no vale nada da 0x0200 puntos y el otro 0x1000
+C 0x6767 el premio que ha salido
+C 0x676B su sonido
+C 0x6772 y el aviso de que hay que cambiar de musica
+C 0x677B el objeto que no vale nada solo cambia el arma de (0xE609)
+C 0x6787 y los que valen: el 1 sube el nivel de arma
+C 0x678B el 2 pone (0xE60C)
+C 0x679A el 3 da 0x1E de otra cosa
+C 0x67A0 el 4 sube (0xE60A), topado en 4
+C 0x67AB y suena el toque
+C 0x67BF el angulo del objeto, mas su paso
+L 0x67BF mueve_el_objeto_por_su_angulo  
+C 0x67C6 seno y coseno de ese angulo
+C 0x67CB por ocho
+C 0x67D0 mas el centro
+C 0x67D5 y el paso queda en (0xE294)
+C 0x67D9 el numero de ranura, que hace falta luego
+L 0x67D9 haz_un_objeto_de_la_lista  
+C 0x67E0 con el bit 7 puesto esta muriendose
+C 0x67E4 a cero, todavia no ha salido
+C 0x67E7 el siguiente de la lista de la fase
+C 0x67EE sale cuando el tramo llega a su fila
+C 0x67F2 se monta
+C 0x67F5 y la lista avanza
+C 0x67FA su recorrido, el de 0x6EB7
+C 0x6807 por debajo de la fila 0xB0 no se le puede dar
+C 0x680C las tres ranuras de disparo
+C 0x6811 saltando las vacias
+C 0x6819 la caja del disparo
+C 0x6822 contra la del bicho, ocho por ocho
+C 0x6833 tocado: el disparo se apaga
+C 0x6835 y suena
+C 0x683A un impacto mas
+C 0x6840 hasta los que aguanta (ix+8)
+C 0x6844 y entonces se muere
+C 0x6848 con su sonido
+L 0x684D objeto_roto  
+C 0x684E los tres bits bajos dicen que premio deja
+C 0x6854 el pergamino que deja: amarillo, cian, azul o rojo, de 0x6E9B en adelante
+C 0x6860 o el bloque blanco de 0x6EB3 si ya se recogio (bit 6)
+C 0x6866 con el bit 6 ya se conto
+C 0x686B mira si toca al muneco
+C 0x6874 marcado, para no contarlo dos veces
+C 0x687D y se reparte por lo que deje
+L 0x6890 deja_500_puntos  
+C 0x6896 suena la bomba
+L 0x6896 mata_a_todos  
+C 0x689B los siete enemigos de 0xE100
+C 0x68A9 el tope de cada uno, de la tabla de 0x7521
+C 0x68B5 los que estan por debajo del tope, mueren
+C 0x68BA la ranura siguiente
+C 0x68C5 su sonido
+L 0x68C5 congela_a_todos  
+C 0x68CD el reloj de la congelacion
+C 0x68D5 y el aviso de que hay que cambiar de musica
+C 0x68EB y borra los ocho enemigos de 0xE200
+L 0x68FA deja_el_bloque_gris  
+C 0x6901 su dibujo
+L 0x6901 el_cartel_exit  
+C 0x6907 si el muneco lo toca
+C 0x690B la tabla de 0x6A03, seis parejas
+C 0x6910 busca el que casa con (ix+9)
+C 0x691B y salta esas fases: se le suman a (0xE061) en BCD y a (0xE062) tal cual
+C 0x6929 (0xE00D) avisa a la escena de que hay salto de fase
+C 0x692C y su sonido
+L 0x6933 deja_un_puente  
+C 0x6937 por debajo de la fila 0xD0 no se pinta
+C 0x6944 el puente de 0x9A13, cuatro por cuatro casillas, dos filas arriba y una columna a la izquierda
+L 0x694C el_pasadizo_lateral  
+C 0x694F por debajo de 0xB0 no se puede tocar
+C 0x6956 el nibble alto de (ix+8) por dos: el ALTO de la franja, 32, 64 o 96; el ancho son 8
+C 0x695C mira si el muneco esta dentro
+C 0x6963 el bit 0 dice si hace falta izquierda o derecha
+C 0x6971 y la x del muneco (0xE604) pasa al otro borde: sale por el otro lado de la pantalla
+L 0x697B borra_lo_que_dejo  
+C 0x6981 dos por dos casillas
+C 0x6985 por debajo de 0xB0 no se toca la pantalla
+L 0x698D apaga_la_ranura  
+L 0x6995 monta_un_objeto  
+C 0x6999 el tipo 0x15 solo sale a partir de la fase que diga (0xE006)
+C 0x69A9 de 0x17 arriba se cambia por 0x97
+C 0x69B6 la columna
+C 0x69BF y los impactos que aguanta, de la tabla de 0x69F6
+C 0x6EBB lo que hay pulsado
+L 0x6EBB el_truco_del_arranque  
+C 0x6EC0 0x2C = izquierda + derecha + el segundo boton
+C 0x6EC5 fila 3 del teclado: C D E F G H I J
+C 0x6EC8 el bit 6 a cero es la 'I'
+C 0x6ED1 fila 4: K L M N O P Q R
+C 0x6ED4 el bit 3 a cero es la 'N'
+C 0x6EDA fila 5: S T U V W X Y Z
+C 0x6EDD y el bit 6, la 'Y'
+C 0x6EE2 con la 'I' y con la 'Y' se toca el arma de (0xE069)
+C 0x6EE6 y con la 'N', 26 VIDAS de golpe
+C 0x6EEC hasta que (0xE09E) no se enciende no hay oleadas
+L 0x6EEC el_generador  
+C 0x6EF9 uno de cada dos cuadros
+C 0x6F00 el reloj, sin su bit 7
+C 0x6F04 todavia no toca
+C 0x6F07 con el bit 7 puesto se salta la espera
+C 0x6F0A con las dos ranuras ocupadas no se saca nada
+C 0x6F14 ni con alguno de los siete enemigos vivo
+C 0x6F19 con alguno vivo no se saca oleada
+C 0x6F1C y el siguiente, 0x20 mas alla
+C 0x6F23 la primera ranura
+C 0x6F2D y si esta ocupada, la segunda
+C 0x6F3C se borra entera
+C 0x6F43 el guion de oleadas de la fase
+C 0x6F4C por la entrada que toque, de dos bytes
+C 0x6F53 el primer byte es el tipo de bicho
+C 0x6F58 el nibble alto del segundo, cuantos
+C 0x6F5F con (0xE068) puesto salen dos mas
+C 0x6F6E y el nibble bajo por dos es la espera hasta la oleada siguiente
+C 0x6F72 con el bit 5 del tipo, el bit 7: sin espera
+C 0x6F81 la ranura queda pidiendo patrones
+C 0x6F88 cuantas entradas tiene el guion de esta fase
+C 0x6F90 y a la siguiente, dando la vuelta al llegar al final
+C 0x6F9A con el bit 6 del tipo, ademas se le pone el (ix+3) de la tabla de 0x6FAA
+L 0x7212 suelta_los_bichos  
+C 0x7215 cerca del techo del tramo, ya no
+C 0x7218 las dos ranuras
+C 0x721F cada una suelta lo suyo
+C 0x7223 y la siguiente, 0x10 mas alla
+L 0x722B suelta_de_una_ranura  
+C 0x722E vacia, nada que hacer
+C 0x7230 con (iy+8) puesto esta esperando sus patrones
+C 0x7235 (iy+5) es lo que queda de rafaga
+C 0x723B y (iy+1) la espera entre bichos
+C 0x724F la espera de esta oleada, de la tabla de 0x7345
+C 0x725E un bicho menos de la rafaga
+C 0x7266 con el bit 6 del tipo la rafaga vuelve a empezar
+C 0x7271 busca una ranura de enemigo libre
+C 0x7274 sin sitio, no sale
+C 0x7275 ranura tomada
+C 0x727D el patron base de la ranura de sprites en la que esta cargado
+C 0x7283 y el tipo
+C 0x7289 los del bit 6 van en formacion
+C 0x728D y llevan su cuenta en 0xE1E2
+C 0x72AE la tabla de 0x6FAA dice si el recorrido es fijo
+C 0x72C0 la columna de la formacion se guarda
+C 0x72CB la fila de salida, de la tabla de 0x736C
+C 0x72D5 y la columna, de la de 0x737C
+C 0x72F3 a la derecha del centro sale por 0x50, y a la izquierda por 0xB0
+C 0x72FE la espera hasta el siguiente, de la tabla de 0x7384
+C 0x730D solo al acabar la rafaga
+C 0x7315 con el bit 6 se pasa a la formacion siguiente, de cuatro
+C 0x7319 la formacion siguiente, de cuatro
+C 0x7321 y sus tres bytes de cuenta, a cero
+C 0x7330 un bicho mas soltado
+C 0x7336 hasta los que pide (iy+6)
+C 0x733A y la ranura queda libre
+L 0x7355 busca_ranura_de_enemigo  
+C 0x735A la ranura, si esta a cero, esta libre
+C 0x735E y si no, 0x20 mas alla
+L 0x7394 haz_los_enemigos  
+C 0x7397 en la pantalla del jefe no hay enemigos corrientes
+C 0x739C pasada la fila 0xCA, se los mata a todos
+C 0x73A1 los sprites
+C 0x73A7 y sin jefe sonando, tambien las oleadas
+C 0x73B0 las siete ranuras
+C 0x73B7 mover
+C 0x73BA recibir disparos
+C 0x73BD y tocar al muneco
+L 0x73C9 toca_al_muneco  
+C 0x73CC ranura vacia
+C 0x73CD o por encima del tope, no toca
+C 0x73D4 el tipo 7 solo toca a partir del estado 4
+C 0x73E2 mira si las cajas se cruzan
+C 0x73ED muriendose ya, no
+C 0x73F0 con la animacion 0 o 1 el muneco muere
+C 0x73F8 y con la 3 solo empuja
+L 0x7401 tope_de_este_enemigo  
+C 0x7406 la tabla de topes de 0x7521, por tipo
+L 0x7411 le_dan_los_disparos  
+C 0x7417 el tipo decide a partir de que estado se le puede dar
+C 0x741E el tipo 0 solo entre el estado 3 y el 4, y sin jefe
+C 0x742F el 15, del 3 al 4
+C 0x743F el 7, por debajo del 4
+C 0x744B y el 12, por debajo del 3 y sin jefe
+C 0x745B las tres ranuras de disparo, una a una
+C 0x746D la segunda ranura de disparo
+C 0x747C y la tercera
+C 0x7486 el arma partida por dos
+C 0x748A las armas 0, 1 y 2 gastan el disparo
+C 0x7495 el tipo 15 se queda en el estado 3
+C 0x749A el tipo 15
+C 0x74A5 y sin jefe sonando
+C 0x74B4 el 7 aguanta (ix+0x14) impactos
+C 0x74CC el tipo 12 se queda en el estado 3
+C 0x74DF y las armas 0, 1 y 2 gastan (ix+0x0B) impactos
+L 0x74E8 mata_a_este_enemigo  
+C 0x74EA con jefe sonando valen los puntos de la segunda mitad de la tabla
+L 0x74F0 mata_a_este_enemigo_del_jefe  
+C 0x74F2 la tabla de puntos de 0x7531, por tipo
+C 0x7501 por dieciseis: los puntos de verdad
+C 0x7506 sumados al marcador
+L 0x7509 pon_al_enemigo_a_morir  
+C 0x750E el tope de su tipo es tambien su estado de muerte
+C 0x7518 seis cuadros de agonia
+C 0x751C y su sonido
+L 0x7551 mueve_un_enemigo  
+C 0x7554 sin jefe, todos se mueven
+C 0x7557 y con jefe, solo los que ya pasaron su tope
+C 0x755F el tipo
+C 0x7561 su subtabla
+C 0x7567 y el estado, menos uno, elige dentro
+L 0x7599 hay_alguna_ranura_de_disparo_libre  
+C 0x759F el bit 7 dice que esta libre
+C 0x75A8 sin ninguna, sale con acarreo
+L 0x75AA dispara_el_enemigo  
+C 0x75AD por debajo de la columna 0xC0 no dispara
+C 0x75B6 cuantos disparos suelta, de la tabla de 0x7664
+C 0x75BD en las tres primeras fases, uno menos
+C 0x75C9 y el reparto de angulos, de la de 0x7644
+C 0x75D7 el contador de disparos de este enemigo
+C 0x75E3 solo dispara en los cuadros que dice su tira de angulos
+C 0x75F9 ...y a mas de 0x18 en vertical: de cerca no dispara
+C 0x760B con (0xE068) puesto disparan todos
+C 0x7611 en las cuatro primeras fases, solo los que llevan el bit 7 del tipo
+C 0x761B y de esos, uno de cada dos de la formacion
+C 0x7628 cuantos disparos suelta, de la tabla de 0x7634
+C 0x762E y el tipo de disparo, el 4
+C 0x76AE se guarda donde va la sombra de atributos
+C 0x76B1 el bloque de dos sprites de este enemigo
+C 0x76BE la fila del enemigo mas el desplazamiento
+C 0x76C5 y la columna
+C 0x76D7 el patron
+C 0x76DA y el color
+L 0x785D recarga_los_patrones_de_los_generadores  
+C 0x7864 cada ranura pide lo suyo
+C 0x7870 con (iy+8) a cero no ha pedido nada
+L 0x7870 recarga_los_patrones_de_una_ranura  
+C 0x7875 pedido atendido
+C 0x7879 la ranura que toca, de 0 a 2
+C 0x7883 guardado para el que lo pinte
+C 0x788B los cuatro patrones de este tipo de bicho, del banco de 0xA90A
+C 0x7892 la direccion de VRAM de la ranura
+C 0x789D descomprimidos
+C 0x78AF y la ranura siguiente, dando la vuelta a las tres
+L 0x78D6 bicho_01_arranca  
+C 0x78D9 su velocidad
+C 0x78E1 su sprite, el 9
+C 0x78EB mira si su columna es una de las seis de 0x7908
+C 0x78FB y le pone el desvio que le toque, de la tira de 0x790E
+L 0x7914 bicho_01_persigue  
+L 0x7916 persigue_en_vertical  
+L 0x7919 mueve_y_suena  
+L 0x791C mueve_y_dispara  
+L 0x791F mueve_al_bicho  
+C 0x7922 apunta a la posicion
+C 0x7926 y cuatro mas alla, a la velocidad
+C 0x792A la fraccion de la vertical
+C 0x792F y la parte entera, con acarreo
+C 0x7932 entre 0xA8 y 0xE8 esta fuera de pantalla por abajo: se apaga
+C 0x793A lo mismo con la horizontal
+C 0x7944 y por los lados, tambien
+C 0x794B fila 0xE0: aparcado
+C 0x7950 y la ranura, libre
+C 0x7953 solo si no suena ya otra cosa en esa voz
+L 0x7953 suena_el_aleteo  
+C 0x795C alterna entre dos sonidos
+C 0x796F y entre dos sprites, cada ocho cuadros
+L 0x797D tira_hacia_la_fila  
+L 0x7981 tira_hacia_la_fila_a_la_mitad  
+C 0x7983 lo que le falta para llegar
+L 0x7983 tira_hacia_la_fila_c  
+C 0x798C con signo
+C 0x7994 partido por dos tantas veces como diga C
+C 0x7999 y se le resta a la velocidad vertical: eso es la curva
+L 0x79A9 tira_hacia_la_columna  
+L 0x79AD tira_hacia_la_columna_a_la_mitad  
+C 0x79AF igual, pero con la columna
+L 0x79AF tira_hacia_la_columna_c  
+C 0x79C5 la velocidad horizontal
+C 0x79CC menos el tiron
+L 0x79D5 limpia_el_bicho  
+C 0x79D8 desde (ix+6)
+C 0x79E0 nueve bytes a cero
+C 0x79E7 y al estado 1
+L 0x79F8 bicho_02_arranca  
+C 0x7A03 la columna del muneco
+C 0x7A0A los que no van en formacion, la miran directamente
+C 0x7A10 y los de formacion se quedan con la del primero, en (0xE1F0)
+C 0x7A18 a la derecha del centro entra por un lado...
+C 0x7A22 ...y a la izquierda por el otro
+C 0x7A28 con su velocidad y su destino
+L 0x7A36 bicho_02_persigue  
+L 0x7A49 bicho_03_arranca  
+C 0x7A4C sube despacio
+C 0x7A58 y va hacia la fila 0x30, columna 0x80: el centro de arriba
+C 0x7A63 segun por que lado entre, se le da un empujon u otro
+C 0x7A75 con el estado a cero no hay bicho
+L 0x7A75 sube_de_estado  
+L 0x7A7E bicho_03_vuela  
+C 0x7A81 cuando llega al centro...
+C 0x7A8A ...a menos de cinco...
+C 0x7A8D ...se para en seco y cambia de estado
+L 0x7A97 bicho_03_baja  
+L 0x7AAD bicho_09_arranca  
+C 0x7AB8 su sprite, el 0x16
+C 0x7ABF entra por arriba o por abajo segun de donde venga
+L 0x7ADC bicho_09_baja  
+C 0x7AE2 al pasar de la fila 0xE9 da la vuelta
+L 0x7AF8 bicho_09_sube  
+C 0x7AFE y al pasar de la 0x17, tambien
+L 0x7B11 baja_de_estado  
+L 0x7B1A bicho_09_se_mueve  
+C 0x7B1D el signo de la velocidad elige el sprite
+L 0x7B3E bicho_00_arranca  
+C 0x7B41 por el lado por el que entre
+C 0x7B53 su sprite, el 6
+L 0x7B59 bicho_00_baja  
+C 0x7B5F entre la columna 8 y la 0xC0
+C 0x7B65 y a menos de 0x50 del muneco
+C 0x7B6E se queda 0x20 cuadros en el sitio
+L 0x7B76 bicho_00_dispara  
+C 0x7B7A suelta lo suyo
+C 0x7B7D y ocho cuadros mas
+L 0x7B81 bicho_00_se_va  
+C 0x7B85 sube deprisa
+L 0x7B93 cuenta_los_cuadros_del_bicho  
+L 0x7BAA bicho_04_arranca  
+C 0x7BB5 su sprite, el 0x0B
+L 0x7BBB bicho_04_persigue  
+C 0x7BC1 entre la columna 8 y la 0xC0
+C 0x7BC7 y a menos de 0x50 del muneco
+C 0x7BD0 se lanza hacia el, por arriba o por abajo
+L 0x7BE6 bicho_04_se_mueve  
+L 0x7BEB muriendose_1  
+C 0x7BEE el bit 1 del contador de cuadros alterna los dos sprites
+C 0x7BF8 y la cuenta de la agonia
+L 0x7C01 muriendose_2  
+L 0x7C17 muriendose_3  
+C 0x7C2B si el muneco esta muriendose, no hay premio
+C 0x7C32 los de formacion cuentan aparte
+C 0x7C36 cual de las cuatro formaciones
+C 0x7C4A uno mas caido de esa formacion
+C 0x7C4B y al caer todos, 0x1000 puntos
+L 0x7C5D borra_al_bicho  
+C 0x7C61 y lo aparca en la fila 0xE0
+L 0x7C66 acaba_de_morirse  
+L 0x7C80 bicho_05_arranca  
+C 0x7C87 su sprite, el 0x0D
+C 0x7C8E entra por un lado o por el otro
+L 0x7C9B bicho_05_entra  
+C 0x7CA1 por debajo de la fila 0xE0 todavia no
+C 0x7CA4 ni por encima de la 0x50
+L 0x7CBC bicho_05_va_al_centro  
+C 0x7CC2 al llegar a la fila 0x4F, al centro
+L 0x7CD2 bicho_05_baja  
+C 0x7CD5 pasada la fila 0x50
+C 0x7CDB se le manda al lado por el que entro
+L 0x7CEB bicho_05_vuelve  
+L 0x7CF6 bicho_05_se_mueve  
+L 0x7CFC bicho_05_dispara  
+L 0x7CFE anima_y_dispara  
+L 0x7D10 bicho_06_arranca  
+C 0x7D17 su sprite, el 0x0F
+L 0x7D22 bicho_06_se_mueve  
+L 0x7D3C bicho_07_arranca  
+C 0x7D3F su sprite, el 0x11
+C 0x7D43 aguanta cuatro impactos
+C 0x7D62 segun el lado, una tabla u otra
+L 0x7D62 bicho_07_elige_velocidad  
+C 0x7D6E y (ix+0x15) dice cuantas vueltas lleva: cada una va mas deprisa
+C 0x7D7C la velocidad vertical, de la tabla de 0x7D9A
+L 0x7DA2 bicho_07_cruza  
+C 0x7DB0 al llegar al otro lado
+C 0x7DBB da la vuelta
+C 0x7DC3 cien puntos por impacto
+L 0x7DC3 bicho_07_tocado  
+C 0x7DC9 y se pone a parpadear
+L 0x7DD9 bicho_07_parpadea  
+C 0x7DDD sube de sprite cada seis cuadros
+L 0x7DEC bicho_07_recupera  
+C 0x7DFA con su sonido
+L 0x7E01 bicho_07_vuelve_a_su_sprite  
+C 0x7E05 baja de sprite cada seis cuadros
+C 0x7E10 una vuelta mas, topada en cuatro
+C 0x7E1D y a cruzar otra vez
+L 0x7E30 bicho_09_arranca_b  
+C 0x7E37 su sprite, el 0x18
+C 0x7E3B aguanta tres impactos
+L 0x7E41 bicho_09_se_acerca  
+C 0x7E47 por debajo de la columna 0xC0
+C 0x7E4A y a menos de 0x40 del muneco
+C 0x7E66 y se queda quieto
+C 0x7E6D 0x30 cuadros asi
+L 0x7E75 bicho_09_se_lanza  
+C 0x7E78 pasados los 0x30 cuadros
+C 0x7E83 vuelve a bajar
+L 0x7E8C bicho_09_dispara_y_se_mueve  
+L 0x7EA4 bicho_10_arranca  
+C 0x7EAF su sprite, el 0x1A
+C 0x7EBA entra por el lado que le toque, con su destino
+L 0x7EDB bicho_10_baja  
+C 0x7EE6 al llegar a la fila 0x38
+C 0x7EE9 se le manda al centro
+L 0x7F0E bicho_10_va_al_centro  
+C 0x7F1C por encima de la fila 0x38
+C 0x7F1F se le manda al lado contrario
+C 0x7F30 su destino
+C 0x7F37 y sube despacio
+L 0x7F48 bicho_10_se_va  
+L 0x7F5C bicho_11_arranca  
+C 0x7F5F su sprite, el 5
+C 0x7F63 una de las cuatro columnas de 0x7F77, por el contador de cuadros
+C 0x7F71 el angulo hasta ahi
+L 0x7F8B bicho_12_arranca  
+C 0x7F92 su sprite, el 0x1C
+C 0x7F9E entra por un lado o por el otro
+L 0x7FBB bicho_12_serpentea  
+C 0x7FC1 el destino vertical sube 0x20 dieciseisavos por cuadro
+C 0x7FD1 pasada la fila 0x60
+C 0x7FD7 y cerca de un borde, se le da la vuelta
+L 0x7FED bicho_12_apunta_al_muneco  
+C 0x7FF0 seno y coseno del angulo
+L 0x7FF0 pon_la_velocidad_del_angulo  
+C 0x7FF5 el coseno por ocho: la velocidad horizontal
+C 0x8000 y el seno por cinco: la vertical
+L 0x800B bicho_12_se_mueve  
+L 0x800D anima_y_mueve  
+L 0x8021 bicho_13_arranca  
+C 0x8024 su sprite, el 0x1E
+L 0x802F bicho_13_espera  
+C 0x8035 con el bit 0 a cero se hace invisible
+C 0x803C y sale cuando hay ranura de disparo libre
+C 0x8047 hasta que cambia si hay hueco
+L 0x805A bicho_13_sale  
+C 0x8060 y parpadea mientras sale
+L 0x806F bicho_13_se_mueve  
+C 0x8077 y suena cada 64 cuadros
+L 0x808B bicho_14_arranca  
+C 0x8092 su sprite, el 0x20
+L 0x8099 bicho_14_se_mueve  
+L 0x80B0 bicho_15_arranca  
+C 0x80B3 su sprite, el 0x22
+C 0x80B7 el angulo hasta el muneco
+L 0x80B7 apunta_al_muneco_y_arranca  
+C 0x80BA su seno y su coseno
+L 0x80CC bicho_15_se_mueve  
+L 0x80D1 bicho_15_se_parte_en_dos  
+C 0x80D4 uno sube
+C 0x80DC y se busca ranura para el otro
+C 0x80EC que es una copia de los 0x20 bytes de este
+C 0x80F1 pero bajando
+L 0x80F8 bicho_15_rebota  
+C 0x80FF topado por arriba en 0x18...
+C 0x8105 ...y por abajo en 0xE7
+C 0x810E y al acabar la cuenta, apunta al muneco al doble de velocidad
+C 0x8112 el angulo hasta el muneco
+C 0x811A al doble
+L 0x812C bicho_15_se_mueve_b  
+L 0x8131 haz_los_disparos_del_enemigo  
+C 0x8134 en la pantalla del jefe...
+C 0x8137 ...solo las fases 1 y 3 los tienen
+C 0x8144 las ocho ranuras
+C 0x8148 se empuja el remate, que pasa a la ranura siguiente
+L 0x815E disparo_del_enemigo_siguiente  
+C 0x8168 hasta las ocho
+L 0x816D aparca_este_disparo  
+C 0x8171 su sprite, tambien aparcado
+L 0x817E disparo_del_enemigo_volando  
+C 0x8189 la cuenta de la salida
+L 0x8189 disparo_del_enemigo_saliendo  
+C 0x8197 su sprite
+C 0x81A8 y la pareja [patron][color] de la tabla de 0x81C7
+C 0x81B1 la pareja [patron][color]
+C 0x81B7 el patron 0x44 va cinco pixeles mas abajo
+C 0x81BA el patron 0x44 se pinta cinco pixeles mas abajo
+L 0x81C2 apaga_este_disparo  
+C 0x81D5 el tope, de (0xE0C3)
+L 0x81D5 cuantos_disparos_del_enemigo_caben  
+C 0x81DC las ocho ranuras
+C 0x81E3 se cuentan las vacias
+C 0x81EF su sprite, cuatro bytes por ranura
+L 0x81EF pinta_un_disparo_del_enemigo  
+C 0x81FC la fila y la columna
+C 0x8204 el patron
+C 0x8209 y el color, blanco
+C 0x820C los tipos 6 y 12 tienen animacion
+C 0x8216 el tipo 12 alterna cuatro dibujos y el 6, ocho
+C 0x821A su contador de animacion
+C 0x822B su patron sale de la tabla de 0x8237
+L 0x823F suelta_un_disparo_del_enemigo  
+C 0x8246 el tipo, de (0xE0C6)
+C 0x824C la fila del bicho
+C 0x8252 y la columna
+C 0x8261 el patron de su tipo, de la tabla de 0x8278
+C 0x826B en blanco
+C 0x826E salvo el tipo 11, que va en rojo
+L 0x8286 mueve_un_disparo_del_enemigo  
+C 0x8289 con el muneco muriendose, nada
+C 0x8290 (0xE60C) es el escudo: 1 lo para, 2 lo devuelve
+C 0x829C mira si le da al muneco
+C 0x82A1 y se apaga
+L 0x82AF mata_al_muneco  
+C 0x82B2 ya estaba muriendose
+C 0x82B7 0x90 cuadros de agonia
+C 0x82BC y su sonido
+L 0x82C1 el_escudo_lo_para  
+C 0x82C4 la caja del escudo, alrededor del muneco
+C 0x82D5 si lo toca
+C 0x82DA suena el rebote
+C 0x82DF y el disparo se apaga
+C 0x82F0 el escudo se gasta: uno de los tipos rapidos gasta cuatro
+C 0x82FB y al agotarse, fuera
+L 0x82FF mira_si_el_disparo_choca_con_otro  
+C 0x8302 en la pantalla del jefe pasada la fase 4, no
+C 0x8308 solo el tipo 6 se puede tumbar
+C 0x830B las tres ranuras de disparo del muneco
+C 0x831D la segunda ranura
+C 0x832C y la tercera
+C 0x8338 el arma partida por dos
+C 0x8346 suena el rebote
+C 0x834B y el disparo se pone a morirse
+L 0x8358 seno_y_coseno  
+C 0x835B primer cuadrante
+C 0x8360 segundo: el angulo se refleja
+C 0x836A tercero
+C 0x8372 y cuarto
+C 0x8379 el coseno, con la tabla de 255
+C 0x8385 en los cuadrantes 1 y 2 cambia de signo
+C 0x8390 y el seno, entrando por 0x40 - k
+C 0x839B el signo
+C 0x839E los cuadrantes 0 y 1 lo llevan cambiado
+C 0x83AA lo mismo con la tabla de 128
+C 0x83B3 y el seno, entrando por 0x40 - k
+C 0x83BF y las dos parejas quedan en (0xE0CF)
+L 0x8457 angulo_al_muneco  
+C 0x845D la fila del muneco
+L 0x845D angulo_a_la_columna_l  
+C 0x8463 el signo, de momento positivo
+C 0x8465 el cateto horizontal, con su signo en D
+C 0x8476 y el vertical, con el suyo en E
+C 0x8477 el cateto vertical
+C 0x8482 con su signo en E
+C 0x8489 los dos signos dan el cuadrante
+C 0x849A el cociente
+C 0x849D y se busca en la tabla, bajando de ocho en ocho
+C 0x84A2 la entrada siguiente de la tabla
+C 0x84A8 hasta que se queda por debajo
+C 0x84B5 el cuadrante decide como se cuenta el angulo
+L 0x84CB divide_hl_entre_b  
+C 0x84CE se dobla el dividendo
+C 0x84D3 y si cabe, se resta
+C 0x84DD el ultimo bit del cociente
+L 0x84E0 divide_con_fraccion  
+C 0x84E2 con divisor cero, infinito
+C 0x84E7 la parte entera
+C 0x84ED y con el resto, otra vuelta: la fraccion
+L 0x84F6 suelta_una_rafaga  
+C 0x84F9 la lista de parejas de 0x85D3, para el tipo que la use
+C 0x84FD el tipo de rafaga
+C 0x8500 cuantos disparos suelta, de la tabla de 0x86BE
+C 0x850D el angulo hasta el muneco
+C 0x8519 y solo si caben todos
+C 0x8520 los tipos 5 y 10 abren el abanico hacia atras
+C 0x8528 el angulo y el numero de disparo
+C 0x852E por seis: el abanico se abre hacia atras
+C 0x853B las ocho ranuras
+C 0x8545 se empuja el remate
+C 0x8549 se llena la ranura
+C 0x8550 y el tipo decide el angulo de ESTE disparo
+L 0x856F disparo_de_la_rafaga_siguiente  
+C 0x8572 uno mas soltado
+C 0x8575 hasta los que pedia la rafaga
+C 0x8577 la ranura siguiente
+L 0x8577 salta_a_la_ranura_siguiente  
+C 0x8580 hasta las ocho
+C 0x8586 el nibble alto del angulo: uno de dieciseis
+L 0x8586 rafaga_01_por_octantes  
+C 0x858F y su velocidad, de la tabla de 0x859D
+L 0x85AD rafaga_10_abre_diez_grados  
+L 0x85B6 rafaga_05_abre_dieciseis  
+L 0x85BD rafaga_por_el_angulo  
+C 0x85C3 la pareja siguiente de 0x85D3
+L 0x85C3 rafaga_07_por_la_lista  
+C 0x85C6 la velocidad horizontal
+C 0x85CA y la vertical
+L 0x85EB rafaga_12_en_abanico  
+C 0x85EE el desvio de este disparo, de la tabla de 0x8603
+C 0x85FB y todos con la misma velocidad
+L 0x862C pon_la_velocidad_de_la_rafaga  
+C 0x862F seno y coseno del angulo
+C 0x8637 la velocidad de su tipo, de la tabla de 0x86A2
+C 0x863F con (0xE068) puesto, o de la fase 4 arriba, van mas deprisa
+C 0x8650 la velocidad 2 es la de 0x8675, la 3 la de 0x8668
+C 0x8657 y las demas, por cuatro
+C 0x8668 la 3: por tres
+C 0x866B mas uno: por tres
+C 0x8675 la 2: por dos, y con el bit 7 se le suma el resto de (0xE0CE)
+C 0x8676 por dos: el paso horizontal
+C 0x867D y el vertical
+C 0x8680 con el bit 7 puesto, ademas se le suma el resto
+L 0x8695 guarda_la_velocidad_del_disparo  
+L 0x86CC toca_el_bicho_al_muneco  
+L 0x86D5 toca_el_decorado_al_muneco  
+L 0x86DE toca_el_disparo_al_bicho  
+C 0x86E1 entre la fila 0xD0 y la 0xFA no se puede tocar
+L 0x86F6 toca_el_disparo_del_enemigo_al_muneco  
+C 0x86FF con el bit 7 puesto la ranura esta vacia
+L 0x86FF toca_el_disparo_al_disparo_del_enemigo  
+L 0x870E toca_el_disparo_a_la_puerta  
+L 0x8719 caja_del_bicho  
+C 0x871D su tipo, por cuatro
+C 0x8721 la tabla de 0x873B: [ajuste y][ajuste x][alto][ancho]
+C 0x872C la fila del bicho mas el ajuste
+C 0x872F la columna
+C 0x8735 y el alto y el ancho
+L 0x877B caja_del_disparo_del_enemigo  
+C 0x877E cuatro a la derecha
+C 0x8784 y uno abajo
+L 0x878B caja_del_decorado_de_la_fase  
+C 0x878F la fase decide la caja, de la tabla de 0x87AF
+C 0x879E el alto y el ancho de la caja
+C 0x87A2 mas la posicion del jefe
+L 0x87CF caja_del_disparo_del_muneco  
+C 0x87D5 la tabla de 0x87E8, doce parejas [alto][ancho]
+C 0x87DE el alto y el ancho
+C 0x87E1 y la posicion del disparo
+L 0x8806 caja_del_muneco  
+C 0x880A tres pixeles dentro por cada lado
+C 0x8817 diez por diez
+C 0x881B la fila y la columna
+L 0x881B caja_de_lo_apuntado_por_hl  
+C 0x8824 y el tipo, que indexa las doce cajas de 0x8832
+L 0x884A se_cruzan_las_cajas  
+C 0x884D la distancia en vertical
+C 0x8850 contra la suma de los dos altos
+C 0x8854 y lo mismo en horizontal
+L 0x885E haz_al_jefe  
+C 0x8861 sin marca de jefe, nada
+L 0x8879 arranca_al_jefe  
+C 0x887B estado 5
+C 0x8881 aparca los diez trozos del jefe
+C 0x8893 y sus sprites
+C 0x8898 0x40 cuadros de entrada
+C 0x889B con su musica
+L 0x88A0 espera_al_jefe  
+L 0x88A8 monta_diez_trozos_de_la_cabeza  
+C 0x88B6 diez trozos
+C 0x88C3 los desplazamientos de la tabla de 0x8910
+C 0x88C7 la fila del jefe mas el desplazamiento
+C 0x88D0 y la columna
+C 0x88D9 con su patron y su color
+L 0x88F0 monta_diez_trozos_del_cuerpo  
+L 0x8900 monta_diez_trozos_de_la_cola  
+C 0x8907 y el segundo, apagado
+L 0x8924 monta_los_sprites_del_jefe  
+C 0x892B la fila del jefe mas el desplazamiento
+C 0x8932 la columna
+C 0x8939 el patron
+C 0x893D y el color
+L 0x8944 mueve_al_jefe  
+C 0x8947 lo que le falta en horizontal
+C 0x8951 por su velocidad
+C 0x8958 sumado al paso...
+C 0x8960 ...y el paso a la posicion
+C 0x896B y lo mismo en vertical
+C 0x898D con el multiplicando negativo
+L 0x898D multiplica_con_signo  
+C 0x8993 se hace positivo, se multiplica y se niega el resultado
+L 0x89A1 monta_los_sprites_de_los_trozos  
+C 0x89A8 los diez trozos
+C 0x89AB el estado del trozo
+C 0x89AC el trozo apagado se aparca en la fila 0xE0
+C 0x89B2 saltando su patron y su color
+C 0x89BD y el vivo copia su fila, su columna, su patron y su color
+C 0x89C0 el patron
+L 0x89D3 mueve_los_trozos  
+C 0x89DA solo los del estado 1
+C 0x89E2 y al siguiente, 0x10 mas alla
+L 0x89EA multiplica_h_por_e  
+C 0x89ED ocho vueltas de doblar y sumar
+C 0x89F5 y el resultado, partido por ocho
+L 0x8A02 baja_el_reloj_del_jefe  
+C 0x8A05 un cuadro menos de jefe
+L 0x8A0C jefe_de_las_fases_0_4_y_5  
+C 0x8A10 estado 0: no hay jefe
+C 0x8A11 en el estado 2 ademas se pinta la barra de vida
+L 0x8A2B jefe_1_monta  
+C 0x8A38 y lo pone en la fila 0xD8, columna 0x70
+C 0x8A45 su variante, de la tabla de 0x8B8B
+C 0x8A4F y su reloj, de la de 0x8B93
+C 0x8A5D ocho patrones a 0x1CC0
+L 0x8A5D jefe_1_sube_sus_patrones  
+C 0x8A66 y tres mas a 0x1E00
+L 0x8A71 jefe_1_entra  
+C 0x8A74 uno de cada 64 cuadros
+C 0x8A79 sube ocho pixeles
+C 0x8A81 hasta la fila 0x20
+L 0x8A8D jefe_1_a_morirse  
+C 0x8A92 mientras le quede reloj
+L 0x8A92 jefe_1_pelea  
+C 0x8A9A el bit 4 del reloj alterna sus dos dibujos
+C 0x8AAD y cuando le dan bastante, se muere
+C 0x8AB2 su posicion, para la rafaga
+C 0x8AC5 cada 32 cuadros suelta una
+C 0x8ACC del tipo que diga la tabla de 0x8B99
+C 0x8ADD con reloj de espera puesto, esperando
+C 0x8AE1 el paso horizontal
+C 0x8AE4 redondeado a cuatro
+C 0x8AED al llegar a su sitio
+C 0x8AF9 topado entre la columna 0x20 y la 0xBF
+C 0x8B0B la fase 0 se queda quieta al llegar
+C 0x8B12 y las demas rebotan
+C 0x8B1D y al llegar al sitio, 0x50 cuadros parado
+L 0x8B23 jefe_1_espera  
+L 0x8B27 jefe_1_muriendose  
+C 0x8B2A la fase 5 tiene lo suyo
+C 0x8B3E 0x30 cuadros de agonia
+C 0x8B46 y se hunde 0x12 pixeles
+C 0x8B4E la columna del muneco, redondeada a cuatro
+L 0x8B4E jefe_1_elige_a_donde_va  
+C 0x8B5B y se le persigue por arriba o por abajo
+C 0x8B6A la fase 0 puede quedarse quieta
+C 0x8B6E las demas, no
+C 0x8B77 el signo, subido a 1 o 2
+C 0x8B78 y la variante del jefe, por tres
+C 0x8B7F el destino sale de la tabla de 0x8B9C, tres por variante
+L 0x8BA5 los_tres_satelites  
+C 0x8BA8 solo el jefe de la fase 0 los tiene
+C 0x8BAE uno de cada dos cuadros
+C 0x8BCD y sale como bicho del tipo 0x0C
+C 0x8BE0 y entra por el lado que toque
+C 0x8BE9 se mueve como un bicho cualquiera
+C 0x8C01 el sprite 0x1C tiene su pareja en 0x780D y los demas en 0x7815
+C 0x8C16 apagado, se aparca en la fila 0xCA
+C 0x8C18 la fila del satelite
+C 0x8C1C y su columna
+C 0x8C24 y el patron va 0xC0 mas alla
+L 0x8C39 el_rayo_de_la_fase_4  
+C 0x8C3C solo la fase 4
+C 0x8C45 cada 128 cuadros cambia
+C 0x8C50 con su sonido
+C 0x8C55 y pinta el cuadro de tres por tres de 0xBEC1 encima del jefe
+L 0x8C6A la_lengua_de_la_fase_5  
+C 0x8C6D solo la fase 5
+L 0x8C77 la_lengua_crece  
+C 0x8C78 el largo de la lengua
+C 0x8C82 las casillas de la tabla de 0x8D8B
+C 0x8C95 se pintan en la columna 0x50
+L 0x8C9C la_lengua_pega  
+C 0x8CA3 si el muneco esta debajo
+C 0x8CB3 se le engancha
+C 0x8CBE con su sonido
+C 0x8CC3 pasado el 0x15, la lengua se ha estirado del todo
+C 0x8CC7 y queda marcada
+C 0x8CCC se borra la fila 0x3940
+L 0x8CDF mira_si_el_muneco_toca_la_lengua  
+C 0x8CE5 las seis casillas de alrededor del muneco
+L 0x8CFE monta_el_decorado_del_jefe  
+C 0x8D01 el bloque de esta fase, de la tabla de 0x8D26
+C 0x8D15 dos bandas de dos filas, arriba y 0x78 mas abajo
+L 0x8D2E vuelca_la_banda_de_arriba  
+L 0x8D3D pinta_el_cuadro_del_jefe  
+C 0x8D40 su fila y su columna
+L 0x8D48 pinta_el_cuadro  
+C 0x8D4C el cuadro que toca, de la tabla de 0xBE43
+C 0x8D59 seis filas de cinco casillas
+C 0x8D5F la fase 7 pinta una columna mas
+C 0x8D68 de pixeles a direccion de VRAM
+L 0x8D68 pinta_un_bloque_de_casillas  
+C 0x8D6D una fila por vuelta
+C 0x8D79 y a la fila siguiente
+C 0x8D7F sin pasarse de 0x3AC0, que es donde acaba la pantalla
+L 0x8DAB jefe_de_la_fase_1  
+C 0x8DB4 con los estados 1, 2 y 3 se empuja el remate de 0x8F83
+L 0x8DCB jefe_2_monta  
+C 0x8DCE once patrones
+L 0x8DCE jefe_2_sube_sus_patrones  
+C 0x8DD7 y tres mas a 0x1F80
+L 0x8DE0 jefe_2_entra  
+L 0x8DEC jefe_2_pelea  
+C 0x8DEF al acabarse el reloj, se muere
+C 0x8DFF cada dieciseis cuadros suelta uno
+L 0x8E0D jefe_2_se_muere  
+C 0x8E14 y sube 0x10
+L 0x8E19 mueve_lo_que_solto_el_jefe  
+C 0x8E1C con el muneco muriendose, nada
+C 0x8E1F las ocho ranuras de disparo del enemigo
+C 0x8E27 solo los del estado 1
+C 0x8E2D se mueven
+C 0x8E3C las tres ranuras de disparo del muneco
+L 0x8E3C le_dan_a_lo_que_solto  
+C 0x8E42 con el bit 7 puesto la ranura esta vacia
+C 0x8E47 y si toca
+C 0x8E57 tocado: el disparo se apaga
+C 0x8E59 y lo suyo tambien
+C 0x8E62 busca ranura libre entre las cinco primeras
+L 0x8E62 suelta_algo_el_jefe_2  
+C 0x8E6A busca ranura libre entre las cinco primeras
+C 0x8E72 tipo 6
+C 0x8E79 sale 0x10 debajo del jefe
+C 0x8E94 y con el bit 1 de (0xE3CF) apunta al muneco
+C 0x8EA3 color 0x0F, patron 0x64
+C 0x8EAD y la cuenta que decide si apunta o no
+C 0x8EB2 se niega DE: el paso, al reves
+L 0x8EB2 niega_de  
+L 0x8EBA haz_los_trozos_del_jefe_2  
+L 0x8EC6 mueve_lo_que_solto_el_jefe_2  
+C 0x8ECA las ocho ranuras
+C 0x8ED2 cuando llega a su columna...
+C 0x8EDB ...sube de fase
+C 0x8EE4 el paso horizontal, frenando
+C 0x8EF4 y el vertical, hasta engancharse
+C 0x8F1A su sonido, si la voz esta libre
+C 0x8F2A y su fotograma, uno de cada cuatro cuadros
+C 0x8F3C la distancia partida por cuatro, con signo
+L 0x8F3C frena_el_paso  
+L 0x8F49 mira_si_lo_que_solto_vuelve_al_jefe  
+C 0x8F55 solo los que ya se engancharon
+C 0x8F73 vuelve a entrar, y la ranura queda libre
+C 0x8F83 sus siete sprites, de la tabla de 0x8FA4
+L 0x8F83 pinta_al_jefe_2  
+C 0x8F8B y las tres bolas
+C 0x8F8E el color cambia con lo que le queda de vida: blanco, amarillo, cian
+L 0x8FC0 pon_las_tres_bolas  
+C 0x8FC3 la fila del jefe
+C 0x8FD0 y 0x28 a su derecha
+C 0x8FD6 la fase 3 las pone 0x10 mas alla
+C 0x8FDF y a partir del estado 4 se clavan en la columna 0x48
+C 0x8FF2 seis pixeles entre bola y bola
+C 0x8FFA patron 0xF8, color 1
+L 0x9007 jefe_de_la_fase_2  
+C 0x900A mientras no se le haya matado, tocarlo mata
+C 0x9016 estado 0: no hay jefe
+C 0x9018 con los estados 1, 2 y 3 se empuja el remate
+L 0x9033 jefe_3_monta  
+C 0x9036 ocho patrones a 0x1C20
+L 0x9036 jefe_3_sube_sus_patrones  
+C 0x903F y ocho mas encima
+C 0x9045 seis, espejados, a 0x1D50
+C 0x9050 y tres a 0x1E00
+L 0x905C jefe_3_pelea  
+C 0x905F al acabarse el reloj, se muere
+C 0x9070 cada 32 cuadros suelta una rafaga del tipo 10
+L 0x907F jefe_3_mira_si_le_han_dado  
+L 0x9097 toca_el_jefe_3_al_muneco  
+C 0x909A su caja, dos pixeles dentro
+C 0x90AF y cerrada, dos: la cabeza...
+C 0x90BB ...y el cuerpo
+L 0x90CD pinta_al_jefe_3  
+C 0x90D0 a partir del estado 4 vale el juego de sprites de 0x9160
+C 0x90DA y si no, alterna cada 64 cuadros
+C 0x90ED entre el de 0x9130 y el de 0x9148
+C 0x90F8 seis sprites
+C 0x90FD y la cola, 0x34 a la derecha
+C 0x9109 clavada en 0x54 a partir del estado 4
+C 0x9110 la fila del jefe
+C 0x9115 patron 0xC8, color 1
+C 0x911A su color cambia con la vida que le queda
+L 0x9178 jefe_de_la_fase_3  
+C 0x917B estado 0: no hay jefe
+C 0x917D y con los tres primeros, el remate de 0x928E
+L 0x9198 jefe_4_monta  
+C 0x919B diecisiete patrones
+L 0x919B jefe_4_sube_sus_patrones  
+C 0x91A1 y tres a 0x1F80
+L 0x91AA sube_de_estado_al_jefe  
+L 0x91AF jefe_entra_desde_abajo  
+C 0x91B2 uno de cada 64 cuadros
+C 0x91BA sube ocho pixeles
+C 0x91BE hasta la fila 0x20
+L 0x91C3 jefe_arranca_con_estos_datos  
+C 0x91CC la velocidad, el paso y el reloj
+L 0x91CC pon_los_datos_del_jefe  
+C 0x91D7 y la posicion de partida
+L 0x91E5 jefe_4_pelea  
+C 0x91E8 al acabarse el reloj, se muere
+C 0x91EB se mueve
+C 0x91EE y sus trozos
+C 0x91F7 cada 32 cuadros, una rafaga del tipo 11
+L 0x9206 jefe_muriendose_1  
+C 0x9209 0x30 cuadros
+C 0x9210 borde a cero
+L 0x9210 apaga_el_borde_y_suena_el_remate  
+C 0x9215 y el sonido de que se ha acabado
+C 0x921A y se aparcan todos los sprites
+C 0x9223 alternando cabeza y cuerpo cada ocho cuadros
+L 0x9223 jefe_muriendose_2  
+L 0x9230 baja_el_reloj_y_sube_de_estado  
+L 0x923A jefe_muriendose_3  
+C 0x923D alternando cuerpo y cola cada ocho cuadros
+L 0x9249 jefe_muriendose_4  
+C 0x9268 y (0xE660) mata al muneco... o abre la puerta
+L 0x926D aparca_los_diez_sprites  
+L 0x9270 aparca_sprites_bc  
+C 0x927B uno de cada dos cuadros
+L 0x927B haz_los_trozos_del_jefe_4  
+C 0x9282 se decide quien sale
+C 0x928E sus nueve sprites, de la tabla de 0x92AF
+L 0x928E pinta_al_jefe_4  
+C 0x9299 y el color, por la vida que le queda
+L 0x92D3 apaga_los_trozos_gastados  
+C 0x92DF solo los del estado 2
+C 0x92E3 su fotograma alterna con el bit 2 de la cuenta
+C 0x92F0 y al acabarse, fuera
+C 0x9302 la posicion del muneco
+L 0x9302 decide_cuando_sale_cada_trozo  
+C 0x931C los que estan a mas de 0x28 por delante no salen
+C 0x9325 el registro R como numero al azar
+C 0x932C mas la distancia vertical partida por dos: cuanto tarda en salir
+L 0x9342 al_trozo_le_toca_salir  
+C 0x9347 estado 2, tipo 0x0F, y 0x18 cuadros
+L 0x9355 mueve_los_trozos_del_jefe_4  
+C 0x9362 solo los estados 1 y 2
+C 0x9378 entre negro y 0xEE cada dos cuadros
+L 0x9378 parpadea_el_borde  
+L 0x9386 monta_el_jefe_en_la_puerta  
+C 0x9389 fila 0xD8, columna 0x78
+L 0x9394 jefe_de_las_fases_6_y_7  
+L 0x93A9 jefe_5_monta  
+C 0x93AC dos patrones a 0x1E00
+L 0x93AC jefe_5_sube_sus_patrones  
+C 0x93B5 y su copia espejada
+L 0x93C2 jefe_5_espera_al_techo  
+C 0x93C5 hasta la fila 0xD8 del tramo
+L 0x93CB jefe_5_pelea  
+C 0x93CE uno de cada dos cuadros
+C 0x93D1 sus sprites
+C 0x93DB al cuadro 0x0E suelta el primero
+C 0x93E9 su dibujo
+C 0x93EF y los cinco bichos que lleva
+C 0x940F salen como bichos del tipo 9, con la ranura de patrones 0xC0
+C 0x9418 se mueven
+C 0x941D y se les puede dar
+C 0x9433 cada 32 cuadros, una rafaga del tipo 1
+L 0x943F jefe_5_se_muere  
+C 0x9444 y se aparta 0x10 por cada lado
+L 0x9455 pon_un_bicho_del_jefe_5  
+C 0x9459 fila 0x20, columna 0x7E
+L 0x9468 pinta_un_bicho_del_jefe_5  
+C 0x946B el sprite 0x18 tiene su pareja en 0x77ED y los demas en 0x77F5
+C 0x9480 apagado, a la fila 0xCA
+C 0x9482 la fila del jefe mas el desplazamiento
+C 0x9486 y la columna
+C 0x948E el patron va 0xC0 mas alla
+C 0x9493 el color de la tabla
+C 0x9495 el color 5 parpadea segun lo que le quede de vida
+C 0x9499 blanco...
+C 0x94A9 ...azul...
+C 0x94AF ...o rojo
+C 0x94B1 el color, ya elegido
+L 0x94B8 mueve_un_bicho_del_jefe_5  
+L 0x94CE bicho_del_jefe_apunta  
+C 0x94D4 pasada la fila 0x38
+C 0x94D7 se lanza al muneco al doble de velocidad
+L 0x94F1 mueve_al_jefe_5  
+L 0x94FF jefe_5_entra  
+C 0x9505 hasta la fila 0x38
+L 0x950F jefe_5_carga  
+L 0x9516 jefe_5_apunta_al_muneco  
+C 0x9519 su seno y su coseno
+C 0x951C y va mas deprisa cuanta menos vida le queda
+C 0x9527 con poca vida, al doble
+C 0x9531 y con la mitad, a la mitad
+C 0x9537 con signo: si el bit 6 estaba puesto, se estira el 7
+C 0x953D la mitad, sumada: por tres cuartos
+C 0x9542 y lo mismo con la otra componente
+C 0x954E la velocidad, y 0x30 cuadros de carga
+C 0x955B su decorado
+L 0x955B jefe_de_la_fase_5  
+L 0x9580 jefe_6_monta  
+C 0x9583 fila 0xD8, columna 0x68
+C 0x9592 las SEIS puertas, de 0x10 en 0x10 desde 0xE400
+C 0x9596 sus columnas, de la tira de 0x95D3
+C 0x95A7 con 0x0F de fotograma y 0x14 de aguante
+C 0x95B4 la primera, apagada
+C 0x95BC cinco patrones
+L 0x95BC jefe_6_sube_sus_patrones  
+L 0x95C5 borra_las_variables_del_jefe  
+C 0x95D9 su decorado
+L 0x95D9 jefe_6_entra  
+C 0x95DC y persigue la columna del muneco, redondeada a ocho
+C 0x95FE alterna sus dos dibujos cada cuatro cuadros
+L 0x95FE jefe_6_se_mueve  
+C 0x9614 hasta llegar a la columna que buscaba
+C 0x9623 topado entre 0x20 y 0xB0
+C 0x9631 y 0x50 cuadros parado
+L 0x9638 jefe_6_espera  
+C 0x963B el reloj de la espera
+C 0x963D y a abrir las puertas
+L 0x9643 haz_las_seis_puertas  
+C 0x9646 hasta el estado 3 no se abren
+L 0x965F haz_una_puerta  
+L 0x966F puerta_cerrada  
+C 0x9674 solo el estado 2 se puede romper
+C 0x9678 las tres ranuras de disparo
+C 0x9688 si toca
+C 0x968D suena el golpe
+C 0x9692 el disparo se gasta
+C 0x969B y el arma dice cuanto suma, de la tabla de 0x971C
+C 0x96A8 al llegar al aguante, la puerta se abre
+C 0x96BC lo roto que este
+C 0x96DA su reloj
+C 0x96E4 con el reloj a cero se arranca
+C 0x96E6 y al llegar a la mitad se da la vuelta
+C 0x96FB cada dieciseis pasos, cambio de dibujo
+L 0x970D la_puerta_arranca  
+C 0x9710 el reloj entero
+L 0x9722 puerta_abierta  
+C 0x9725 una puerta abierta mas
+C 0x9727 y con las SEIS, el jefe se muere
+C 0x9733 y se hunde 0x18
+C 0x9740 con su sonido
+L 0x974D puerta_abriendose  
+C 0x9750 alterna sus dos dibujos
+L 0x9760 pon_el_reloj_de_la_puerta  
+L 0x9763 sube_de_estado_la_puerta  
+L 0x9767 puerta_cerrandose  
+C 0x9777 y vuelve a estar cerrada
+C 0x9783 con cinco abiertas, la sexta tambien se abre
+L 0x978E dispara_la_puerta  
+C 0x9791 solo las cerradas
+C 0x9796 cuantas mas puertas abiertas, mas a menudo dispara
+C 0x97AA solo cada tantos cuadros
+C 0x97AC desde su posicion
+C 0x97AF nueve a la derecha
+C 0x97B7 y seis abajo
+C 0x97BD se guarda todo, que la rafaga usa IX y los registros alternos
+C 0x97C7 una rafaga del tipo 14
+L 0x97D3 pinta_el_decorado_del_jefe_6  
+C 0x97D6 hasta el estado 3, nada
+C 0x97DF la banda de arriba
+C 0x97EF y su cuadro
+L 0x97F5 pinta_las_seis_puertas  
+C 0x97FB los seis sprites, desde 0xE320
+C 0x9807 la fila del jefe mas el desplazamiento de 0x983A
+C 0x9811 y la columna, redondeada a ocho
+C 0x981E el patron, de la tira de 0x9846
+C 0x9852 su fase, por cuatro
+L 0x9852 le_dan_los_disparos_al_jefe  
+C 0x985D los cuatro bytes de la caja, a 0xE3BB
+L 0x985D le_dan_con_esta_caja  
+C 0x9865 las tres ranuras de disparo
+C 0x986B saltando las vacias
+C 0x9874 el arma decide su caja, de la tabla de 0x992C
+C 0x9885 la distancia vertical...
+C 0x9899 ...y la horizontal, contra la caja
+C 0x98AE el disparo se apaga
+L 0x98AE dale_al_jefe  
+C 0x98B6 y si ya estaba muerto, no cuenta
+C 0x98BB la fase 2 solo se deja dar con la boca abierta...
+C 0x98C3 ...y la fase 4, con el rayo apagado
+C 0x98CB su sonido
+C 0x98D5 cuanto aguanta esta fase, de la tabla de 0x9909
+C 0x98E0 un impacto mas
+C 0x98E6 y al llegar, se muere
+C 0x98EA con un punto, que es lo que dispara el marcador
+C 0x98F2 la fase 2
+L 0x98F2 la_fase_2_tiene_la_boca_abierta  
+C 0x98F8 con (0xE3E1) a uno tiene la boca abierta
+C 0x98FD la fase 4
+L 0x98FD la_fase_4_tiene_el_rayo_apagado  
+C 0x9903 con el bit 0 de (0xE3E2) el rayo esta encendido
+C 0x4014 borra las variables: 0xE000..0xE7FF
+C 0x488E y la tercera voz, 0xE02C, como primera
+C 0x4897 y de 0x1D a 0x24, a la segunda
+C 0x4923 tres rotaciones dejan 0x08, 0x10 o 0x20, los bits de RUIDO
+C 0x536E borra de 0xE600 a 0xE750: el jugador, los disparos y todo lo de la fase
+C 0x53F8 borra de 0xE0A0 a 0xE2C0: los generadores y los enemigos
+C 0x5496 ...y la 7 con dos, que baja los cinco codigos 0x50 mas
+C 0x5547 y se van montando de 0x10 en 0x10 desde 0xE4F0
+C 0x5871 y entre 0xC0 y 0xC1 se cambia de musica
+C 0x5CC6 los primeros 0x50 cuadros solo parpadea
+C 0x5CD8 y de 0x50 abajo va cambiando de fotograma cada ocho cuadros
+C 0x6185 ...y menos de 0x3D mas alla: 0x43..0x7F
+C 0x62AB fuera del margen 0xE5..0xEE, apagado
+C 0x62CE y su paso horizontal: la 2 va a -0x0980
+C 0x62D8 la 4 a -0x0900
+C 0x63A2 un 0xFF da la vuelta
+C 0x652D un 0xFF cierra la lista
+C 0x6792 y los demas, 0x14 y 0x45 en la municion
+C 0x75EA y solo si el muneco esta a mas de 0x18 en horizontal...
+C 0x7CA7 y ahi se le manda a la fila 0x50, columna 0x70 o 0x90
+C 0x7D4E entra por un lado o por el otro, y (ix+0x10) se acuerda de cual
+C 0x7E53 se lanza de lado y se queda 0x30 cuadros asi
+C 0x88AF y el de detras, patron 0x48
+C 0x8BB0 tres, de 0x20 en 0x20 desde 0xE590
+C 0x8CEB las de 0x6B a 0x74 -y las mismas 0x60 mas alla- son la lengua
+C 0x8D08 un 0xFF quiere decir que esta fase no lo tiene
+C 0x8F5B dentro de una caja de 0x38 por 0x50 alrededor del jefe
+C 0x90A3 con la boca abierta es una caja de 0x18 por 0x16
+C 0x925B y al acabar, se borran sus 0x40 bytes
+C 0x96BF el fotograma va con lo roto que este: 0x0F, 7, 0x0A, 9 y 8
+C 0x59C0 borra de 0xE070 a 0xE750
+C 0x466B una fila menos: 0x20 casillas hacia atras
+C 0x4201 borra 0x6FA bytes, hasta 0xE750
+C 0x437D 0xFF: se acabo
+C 0x437F 0xFE: cambia de sitio y sigue
+C 0x5E1D el 0x00 lo cierra
+C 0x5595 el 0x00 cierra
+C 0x5E27 el 0x00 cierra el tramo
+C 0x64EE las casillas por debajo de 0x10 pasan tal cual
+C 0x6300 fuera del margen 0xE5..0xEE se apaga
+C 0x48A3 los efectos de 0x18 y 0x19 van a la segunda voz
+C 0x88F7 y el de detras, patron 0x50
+C 0x401D a cero
+C 0x4323 0x0007 de la ROM del BIOS trae el puerto de datos del VDP
+C 0x5E51 FALLO DEL JUEGO: el and 0x0C deja 0, 4, 8 o 0x0C, nunca 0x0B: el jz no se cumple; solo el cp 0x0C (fotogramas con los bits 2 y 3: 0x0C-0x0F, 0x1C...) resta 1 a la fila. El 0x0B no la recibe
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x4217 0x421B partida_recien_puesta  Los cuatro bytes que 0x4217 copia a 0xE060: tres vidas, fase 1, fase interna 0 y el umbral de la vida extra en 0x10 (10.000 puntos en BCD)
+F 0x4217 4
+D 0x443F 0x4447 registros_del_vdp  Los ocho valores de R0 a R7. R3=0x7F y R4=0x07 ponen los COLORES en 0x0000 y los PATRONES en 0x2000, o sea al reves de lo corriente; los nombres en 0x3800, los sprites en 0x1800 y sus atributos en 0x3B00
+F 0x443F 8
+D 0x4492 0x44A3 fondo_de_la_presentacion  Bloque comprimido para la tabla de nombres desde 0x394A: el cartel de KONAMI que baja
+D 0x44A3 0x44D0 rotulos_del_titulo  KNIGHTMARE en la fila 4, (c)KONAMI 1986 en la 12 y PUSH SPACE KEY en la 16; los codigos son casillas de la fuente, no ASCII (tools/guiones.py)
+D 0x44D0 0x44E1 rotulo_play_start  PLAY START, encima de donde estaba el PUSH SPACE KEY
+D 0x44E1 0x4502 rotulos_del_marcador  SCORE, HISCORE, REST y STAGE, los cuatro de la fila 22
+D 0x4502 0x450F rotulo_game_over  GAME OVER en la fila 9
+D 0x4543 0x4649 fuente  Comprimida; 280 bytes = 35 casillas, que es justo el 0x118 del relleno de color de 0x453D. En orden: las diez cifras, el simbolo de copyright, las doce letras mas usadas en orden alfabetico (A C E G H I M O R S T V), las ocho que faltaban (F K L N P U W Y) tambien en orden, y al final punto, D, cierre de exclamacion y B
+D 0x469A 0x4731 cartel_de_konami  Comprimido; los patrones del logotipo de KONAMI y el simbolo de copyright, a 0x2200 en los tres bancos
+D 0x476D 0x4871 rotulo_knightmare  Comprimido; los patrones del rotulo del titulo, a 0x2300 en los tres bancos
+D 0x4871 0x4878 color_del_rotulo  Comprimido; 0x7F + 0x7F + 0x0A = 264 bytes de 0x81, que son las 33 casillas del rotulo (11 x 3) en rojo sobre negro
+B 0x4035 LAS DOS SUMAS DE 16 BITS QUE USA TODO EL CARTUCHO
+B 0x403F EL REPARTIDOR. Tres puertas al mismo `jp (hl)`: con la tabla en la direccion de retorno, con la tabla ya en HL, y con el indice sacado de (ix+0)
+B 0x4058 EL CUADRO: cuenta, mira la escena y reparte
+B 0x4878 PEDIR UNA PIEZA
+B 0x48F0 EL 0xFE DEL GUION: repetir un trozo
+B 0x4919 EL MEZCLADOR. OJO: los bits que toca son el 3, el 4 y el 5, o sea los
+B 0x4919 del RUIDO, no los del tono. La copia del registro 7 (0xE03A) arranca a
+B 0x4919 cero con el borrado de 0x4014, y este es el UNICO sitio del cartucho
+B 0x4919 que escribe el registro 7, asi que el tono de las tres voces queda
+B 0x4919 abierto de principio a fin: para callar una voz se le baja el volumen,
+B 0x4919 no se cierra aqui.
+B 0x4919 Y el sentido de D es el contrario del que parece: el `dec d` manda al
+B 0x4919 `or e` con D=1, y el registro 7 del PSG va al reves, asi que con D=1
+B 0x4919 el bit se PONE y el ruido se APAGA.
+B 0x4937 EL SONIDO DE CADA CUADRO
+B 0x49AD LA NOTA
+B 0x49D0 CALLAR LA VOZ Y DEJARLA LIBRE
+B 0x49DF LA ENVOLVENTE
+B 0x4A0D LAS ORDENES LARGAS
+D 0x4AA3 0x4AAF periodos_de_los_doce_semitonos  Doce bytes, de 0x6B a 0x39: la octava mas alta. Las razones entre uno y el siguiente dan 1,059, que es la raiz doceava de dos; y bajar de octava es doblar el periodo, que es lo que hacen los `add hl,hl` de 0x4A86
+F 0x4AA3 12
+D 0x4B2D 0x534A guiones_de_musica  Los guiones que 0x49F0 del cartucho va leyendo, uno por voz. Los apuntan los 63 punteros de 0x4B38 del cartucho y no hay ni un byte suelto entre el primero -0x4B2D, el minimo- y el ultimo
+D 0x99E4 0x9DB4 bloques_de_4x4  Los bloques que apunta la tabla de 0x99ED del cartucho: dieciseis casillas cada uno, cuatro filas de cuatro. Algunos SE SOLAPAN -0x9B98 y 0x9BB5 caen a medio bloque de otro-, que es otra vuelta de tuerca de la compresion del decorado
+F 0x99E4 4
+D 0xA539 0xA53F atributos_del_jugador  Tres parejas [ajuste de y][color] para los tres sprites del muneco: -10 en blanco, 0 en cian y +7 en negro. 0x5D79 lo usa por defecto
+F 0xA539 2
+D 0xA5A4 0xA695 patrones_del_jugador  Los bloques comprimidos que arman los diez fotogramas. Cada fotograma son 64 bytes justos, o sea DOS patrones de 16x16; el tercer sprite del muneco sale del banco de la fase
+D 0xA695 0xA90A sprites_de_la_fase  Comprimido; 1184 bytes = 37 patrones a 0x1840. Las armas, los disparos y los objetos, iguales en las ocho fases
+D 0xA92A 0xAC8E patrones_de_los_enemigos  Los bloques que apunta 0xA993 del cartucho: dos, tres o cuatro patrones cada uno, y los dieciseis dan 45 patrones en total. Los enemigos se pintan con DOS sprites -0x76A1 monta las dos parejas [dy][dx][patron][color]-, asi que muchos bloques traen la silueta y su relleno macizo
+D 0x7735 0x785D sprites_de_los_enemigos  38 bloques de ocho bytes: dos sprites de [dy][dx][patron][color] que se suman a la posicion del enemigo. A las entradas 0 a 4 el patron les va absoluto; de la 5 en adelante -0x76CC hace `cp 005h` y `jr c`- al patron se le suma ademas (ix+0x16), que es el patron base de la ranura en la que se ha cargado ese enemigo. Cual es el bloque de cada entrada lo dice el TIPO, que manda las dos cosas: 0x788B lo usa (nibble bajo) para elegir el bloque de 0xA993 del cartucho y 0x755C para elegir la subtabla de 0x75F3 del cartucho cuyas rutinas escriben (ix+0x0A). Atadas las dos puntas cuadra solo: los patrones que piden las entradas de cada tipo son exactamente los que trae su bloque, ni uno de mas ni uno de menos, en los dieciseis (test propio)
+F 0x7735 4
+D 0x78BB 0x78C1 ranuras_de_enemigo  Las tres direcciones de VRAM donde 0x7926 del cartucho descomprime los patrones: 0x1D00, 0x1E00 y 0x1F00. Cada ranura son OCHO patrones: cuatro tal cual y cuatro espejados 0x80 mas alla, que es donde acaba escribiendo `espeja_un_sprite` aunque la tabla de al lado diga 0x1D90 -esa rutina arranca en destino+0x10 porque ademas de dar la vuelta a los bits INTERCAMBIA las dos mitades del sprite-
+F 0x78BB w
+D 0x78C1 0x78C7 espejos_de_las_ranuras  Y donde 0x7935 del cartucho deja la copia espejada: 0x90 mas alla de cada una
+F 0x78C1 w
+D 0x78C7 0x78CA patrones_base_de_las_ranuras  0xA0, 0xC0 y 0xE0, que son 0x1D00, 0x1E00 y 0x1F00 contados en numero de patron. Es lo que 0x7883 guarda en (iy+7) y acaba sumandose en 0x76D4
+F 0x78C7 3
+D 0x69F6 0x6A05 disparos_que_aguanta_cada_tipo  Quince valores; 0x69BF la indexa con los cuatro bits bajos del tipo y el resultado va a (ix+8). Los dos ultimos (13 y 14, que ningun registro usa) son a la vez la primera pareja de la tabla de saltos de 0x6A03
+F 0x69F6 15
+D 0x6A05 0x6A0F saltos_del_cartel_exit  Las otras cinco parejas [fila][fases de mas] de la tabla de 0x6A03, que 0x6994 del cartucho recorre para saber cuantas fases salta cada EXIT: las seis filas son las de los seis registros de tipo 0x15
+D 0x6A6F 0x6EBB objetos_de_la_fase  356 registros de tres bytes -tipo, fila, x-, agrupados por fase (36, 42, 42, 46, 52, 50, 45 y 43); los ultimos 32 bytes (0x6E9B) son los ocho dibujos de 2x2 que pintan: los cuatro pergaminos, el bloque gris, el cartel EXIT, el bloque blanco y el interrogante. 0x6995 los lee: el tipo da (ix+0) y, por la tabla de 0x69F6, (ix+8). La fila es la de (0xE091) a la que nace, y en el mapa cae en la 220 - fila (medido, tools/objetos.py)
+F 0x6A6F 3
+D 0xAC8E 0xACE0 sprites_del_jefe  Comprimido; 96 bytes = 3 patrones a 0x1E00 (0x8AF5 del cartucho). Es tambien la entrada 12 del banco de enemigos
+D 0xACE0 0xAE1D dibujo_del_remate  Comprimido y con la palabra de destino dentro; 352 bytes = 11 patrones (0x8E5A del cartucho)
+D 0xAE1D 0xAEEA sprites_grandes  Comprimido con palabra; 544 bytes = 17 patrones (0x9227 del cartucho). Los ocho ultimos patrones se comparten: 0xAEEA entra a media tira y acaba en el mismo sitio
+D 0xAEEA 0xAFD7 sprites_grandes_cola  256 bytes = 8 patrones, la cola del bloque de arriba. 0x8AEC del cartucho los lleva a 0x1CC0 y 0x90C5 del cartucho a 0x1C20
+D 0xAFD7 0xB09B mas_sprites_grandes  Comprimido con palabra; 256 bytes = 8 patrones (0x90CB del cartucho)
+D 0xB09B 0xB0F2 sprites_del_final  Comprimido con palabra; 160 bytes = 5 patrones (0x9648 del cartucho)
+D 0xB0F2 0xB1FC patrones_del_cartel  Comprimido; 328 bytes a 0x2138 en los tres bancos (0x5662 del cartucho)
+D 0xB1FC 0xB272 color_del_cartel  Los mismos 328 bytes de color, a 0x0138 y 0x0438 (0x5671 del cartucho y 0x5677 del cartucho)
+D 0xB272 0xB28B patrones_del_marco  24 bytes a 0x2500 (0x5680 del cartucho)
+D 0xB28B 0xB28E color_del_marco  24 bytes a 0x0500 (0x5689 del cartucho); tres bytes comprimidos, que es una repeticion y el cero de cierre
+D 0xB28E 0xB447 casillas_de_las_fases_0_3_y_7  Comprimido; 640 bytes = 80 casillas a 0x2280, y la copia espejada a 0x2580
+D 0xB447 0xB4E7 color_de_las_fases_0_3_y_7  Los 640 de color, a 0x0280 y 0x0580. Las fases 3 y 7 usan ESTE MISMO guion pasado por el traductor de 0x43BC con (0xE661) a 1 y a 2, que baja 0x50 o 0xA0 a cinco codigos: de ahi salen tres paletas de un solo bloque
+D 0xB4E7 0xB5BE casillas_de_la_fase_1  488 bytes = 61 casillas
+D 0xB5BE 0xB625 color_de_la_fase_1  Los 488 bytes de color, a 0x0280 y 0x0580
+D 0xB625 0xB775 casillas_de_la_fase_2  472 bytes = 59 casillas
+D 0xB775 0xB7E8 color_de_la_fase_2  Los 472 bytes de color, a 0x0280 y 0x0580
+D 0xB7E8 0xB9D2 casillas_de_la_fase_4  632 bytes = 79 casillas
+D 0xB9D2 0xBA72 color_de_la_fase_4  Los 632 bytes de color, a 0x0280 y 0x0580
+D 0xBA72 0xBCD4 casillas_de_las_fases_5_y_6  640 bytes = 80 casillas; las dos fases comparten casillas Y color, y solo se diferencian en el mapa
+D 0xBCD4 0xBDB8 color_de_las_fases_5_y_6  Los 640 bytes de color, a 0x0280 y 0x0580
+D 0xBDB8 0xBE2E casillas_de_mas_de_la_fase_7  136 bytes a 0x2470, y la copia espejada a 0x2770; solo la fase 7 los carga (0x5544 del cartucho)
+D 0xBE2E 0xBE43 color_de_las_casillas_de_mas  Los mismos 136 de color, a 0x0470 y 0x0770
+D 0xBE4F 0xBE81 cuadros_0  Dos bloques de 25 casillas
+F 0xBE4F 25
+D 0xBE85 0xBEC1 cuadros_1  Dos bloques de 30 casillas
+F 0xBE85 30
+D 0xBEC1 0xBECA cuadro_de_tres_por_tres  Las nueve casillas que 0x8CDE del cartucho pinta con su `ld bc,00303h`
+F 0xBEC1 3
+D 0xBECE 0xBF0A cuadros_2  Dos bloques de 30 casillas
+F 0xBECE 30
+D 0xBF0E 0xBF56 cuadros_3  Dos bloques de 36 casillas
+F 0xBF0E 36
+F 0xBF56 20
+D 0x6FAA 0x6FBA tabla_de_los_dieciseis  Dieciseis bytes; 0x6F9D la indexa con los cuatro bits bajos de (ix+0) y el resultado va a (ix+3)
+F 0x6FAA 16
+D 0x6FBA 0x6FC2 entradas_por_fase  Ocho cuentas -34, 41, 41, 38, 36, 33, 30 y 35-: las entradas del guion de oleadas de cada fase
+F 0x6FBA 8
+D 0x6FD2 0x7212 oleadas  Los ocho guiones, de dos bytes por entrada y seguidos. Cada tramo cuadra con su cuenta de 0x6FBA: 0x7016-0x6FD2 son 68 = 34*2, y asi las ocho
+F 0x6FD2 2
+D 0x5A0C 0x5A82 partida_grabada  118 pulsaciones, una cada ocho cuadros: unos diecinueve segundos a 50 Hz. El `cp 0xFF` de 0x5A87 del cartucho la cerraria, pero dentro del bloque NO hay ni un 0xFF: la demostracion se corta por (0xE064), que 0x59E6 pone a uno
+F 0x5A0C 16
+D 0x58F9 0x5914 sprites_del_remate  Nueve tercias [dy][dx][patron] que 0x5886 suelta en 0x3B00, sumandoles la posicion de (ix+2) y (ix+4)
+F 0x58F9 3
+D 0x5914 0x591C colores_que_giran  Ocho colores; 0x58E3 indexa con los bits 4 a 6 del contador de cuadros, asi que el sprite cambia de color solo
+F 0x5914 8
+D 0x591C 0x5964 pasos_del_giro  Doce pasos de seis bytes; 0x570C los indexa con (0xE300), que va de 11 a 0 y vuelve a empezar
+F 0x591C 6
+D 0x5964 0x59BD patrones_del_remate  Comprimido con palabra; 160 bytes = 5 patrones a 0x1D00, y 0x56E4 deja la copia espejada en 0x1D90
+D 0x5BEB 0x5BF7 sprites_del_final  Cuatro tercias [dy][dx][patron] a 0x3B30 (0x5B48 del cartucho)
+F 0x5BEB 3
+D 0x5BF7 0x5BFC cinco_bytes_a_0xE6A0  Los copia 0x5B16
+F 0x5BF7 5
+D 0x5BFC 0x5C1B rotulo_you_have_beaten_all_demons  YOU HAVE BEATEN ALL DEMONS ! en la fila 13, columna 2 (tools/guiones.py)
+D 0x5C1B 0x5C30 rotulo_love_is_forever  LOVE IS FOREVER... en la fila 15, columna 7. Es lo ultimo que dice el cartucho
+D 0x5C30 0x5C79 patrones_del_final  Comprimido con palabra; 128 bytes = 4 patrones (0x5BF3 del cartucho)
+D 0x562F 0x563F tabla_de_reparto_56B8  8 entradas; tras el `call 406Ch` de 0x562C; OCHO, no diez: ver abajo
+D 0x5C83 0x5C8B tabla_de_reparto_5D0C  4 entradas; tras el `call 406Ch` de 0x5C80; sigue en 0x5D14 del cartucho
+D 0x6880 0x6890 tabla_de_reparto_6909  8 entradas; tras el `call 406Ch` de 0x687D; sigue en 0x4273
+D 0x8869 0x8879 tabla_de_reparto_88F2  8 entradas; tras el `call 406Ch` de 0x8866; sigue en 0x8A0C
+D 0x939B 0x93A9 tabla_de_reparto_9424  7 entradas; tras el `call 406Ch` de 0x9398; sigue en 0x9432 del cartucho
+D 0x94C0 0x94CE tabla_de_reparto_9549  7 entradas; tras el `call 406Ch` de 0x94BD
+D 0x94F9 0x94FF tabla_de_reparto_9582  3 entradas; tras el `call 406Ch` de 0x94F6
+D 0x5619 0x5629 dieciseis_codigos_de_casilla  0x5690 del cartucho y 0x569D del cartucho los leen
+F 0x5619 16
+D 0x6034 0x6052 treinta_bytes_de_0x5FA1  0x5FA1 y 0x5FF2 los indexan
+F 0x6034 15
+D 0x618D 0x619D pares_de_0x60DA  Dieciseis bytes, en parejas
+F 0x618D 2
+D 0x61D9 0x6259 tabla_de_tangentes  64 palabras que BAJAN de 0x28B5 a 0x0000: la tangente, con ocho bits de fraccion, de los angulos 90 - (k+1)*90/64. Comprobado entrada a entrada: 0x28B5/256 = 40,707 y tan(88,59) = 40,735; la 31 da 0,996 y tan(45) = 1; la 62 da 0,023 y tan(1,41) = 0,025. 0x619D la recorre con `ld b,040h` y el numero de entradas que quedan es el angulo
+F 0x61D9 w
+D 0x6259 0x6263 cinco_parejas_de_0x5E88  0x5E88 indexa con (ix+0x0A), o con un 4 fijo si (ix+0x0C) vale 3
+F 0x6259 2
+D 0x6372 0x6380 siete_parejas_de_0x6360  Pareja [patron][color] por arma; 0x6360 la indexa con el arma partida por dos
+F 0x6372 2
+D 0x63B8 0x63D0 rampa_de_0x5FE8  De 0xFE a 0x08 bajando: veinticuatro bytes
+F 0x63B8 12
+D 0x656D 0x65C9 listas_de_0x652D  Los ocho tramos que apunta la tabla de arriba; 0x652D los recorre hasta un 0xFF
+F 0x656D 10
+D 0x6626 0x6636 dieciseis_bytes_de_0x661A  Los dieciseis bytes con los que 0x661A deja el objeto aparcado en la fila 0xE0
+F 0x6626 16
+D 0x66C2 0x66FA tablas_de_0x665D  Tres tramos, que leen 0x665D, 0x668B y 0x66B9
+F 0x66C2 8
+D 0x67B0 0x67BF tabla_de_0x667B  La leen 0x667B, 0x674B y 0x67D9 del cartucho
+F 0x67B0 15
+D 0x7345 0x7355 dieciseis_bytes_de_0x724F  La espera entre bicho y bicho de cada tipo de oleada; 0x724F indexa con los cuatro bits bajos
+F 0x7345 16
+D 0x736C 0x7394 tres_tramos_de_0x72CB  Los leen 0x72CB, 0x735E del cartucho y 0x72FE
+F 0x736C 8
+D 0x7521 0x7551 cuatro_tramos_de_0x68A9  Los leen 0x68A9, 0x748F del cartucho, 0x74F2 y 0x7597 del cartucho
+F 0x7521 16
+D 0x7634 0x76A1 tres_tramos_de_0x7628  0x7628 indexa el primero con cuatro bits; los otros dos los leen 0x75C9 y 0x75B6
+F 0x7634 16
+D 0x7908 0x7914 dos_tramos_de_0x78EB  Los leen 0x78EB y 0x78FB
+F 0x7908 6
+D 0x7D8A 0x7DA2 tres_parejas_de_0x7DEF del cartucho  Las leen 0x7DEF del cartucho, 0x7DF4 del cartucho y 0x7D7C
+F 0x7D8A 8
+D 0x81C7 0x81D5 tabla_de_0x81A8  Pareja [patron][color] por fotograma del disparo que sale; 0x81A8 la indexa con la cuenta de salida
+F 0x81C7 2
+D 0x8237 0x823F ocho_bytes_de_0x822B  Los ocho patrones con los que se animan los disparos de los tipos 6 y 12; 0x822B los indexa
+F 0x8237 8
+D 0x8278 0x8286 tabla_de_0x8261  El patron de cada tipo de disparo de enemigo; 0x8261 indexa con (iy+1) menos uno
+F 0x8278 7
+D 0x83C5 0x8406 tabla_de_coseno_de_255  65 entradas: 255 * cos(k * 90/64), o sea un cuadrante. 0x8358 la indexa con el angulo doblado por 0x8379 y 0x8390 -una para el coseno y otra, entrando por 0x40 - k, para el seno-. El ajuste es exacto: la desviacion media contra la funcion es de 0,48 y la maxima de 4,03... salvo UNA. Ver abajo
+F 0x83C5 16
+D 0x8406 0x8447 tabla_de_coseno_de_128  Otras 65: 128 * cos(k * 90/64). La misma receta en 0x83AA y 0x83B3. Desviacion media 1,73 y maxima 3,78, salvo una
+F 0x8406 16
+D 0x8447 0x8457 tabla_de_tangentes_de_ocho  Ocho palabras que 0x8526 del cartucho recorre con `ld b,040h` bajando de ocho en ocho: es la tabla de tangentes gruesa, la que usa 0x845D para sacar el angulo entre dos puntos
+F 0x8447 w
+D 0x859D 0x85AD dieciseis_bytes_de_0x858F  La velocidad de cada uno de los dieciseis octantes; 0x858F indexa con el nibble alto del angulo
+F 0x859D 16
+D 0x85D3 0x85EB doce_parejas_de_0x857F del cartucho  Doce parejas [velocidad horizontal][vertical] que 0x85C3 va sacando una por disparo
+F 0x85D3 2
+F 0x8603 8
+D 0x86A2 0x86CC dos_tramos_de_0x8500  Los leen 0x8500 y 0x86C0 del cartucho
+F 0x86A2 14
+D 0x873B 0x877B dieciseis_por_cuatro  0x8721 indexa con cuatro bits y multiplica por cuatro: dieciseis entradas de cuatro bytes, sesenta y cuatro justos
+F 0x873B 4
+D 0x87AF 0x87CF tabla_de_0x8794  Cuatro bytes por fase -alto, ancho y los dos desplazamientos- con la caja del decorado; 0x8794 indexa con (0xE065)
+F 0x87AF 8
+D 0x87E8 0x8806 tabla_de_0x87D5  Pareja [alto][ancho] por arma, la caja del disparo del muneco; 0x87D5 indexa con (ix+1) menos uno
+F 0x87E8 10
+D 0x8832 0x884A doce_cajas  Doce parejas [alto][ancho] que 0x8825 indexa; son las cajas con las que se miden los choques
+F 0x8832 2
+D 0x8910 0x8924 tabla_de_0x88C3  La carga con `ld ix`
+F 0x8910 4
+D 0x8B8B 0x8BA5 tabla_de_0x8A45  La leen 0x8A45, 0x8AD8 del cartucho, 0x8ACC y 0x8B7F
+F 0x8B8B 13
+D 0x8C36 0x8C39 tres_mascaras  0x55, 0xAA y 0xFF; las lee 0x8BB6
+F 0x8C36 3
+D 0x8D26 0x8D2E ocho_bytes_de_0x8D8A del cartucho  El bloque de decorado del jefe de cada fase, o 0xFF si esa fase no lo tiene; 0x8D8A del cartucho indexa con (0xE065)
+F 0x8D26 8
+D 0x8D8B 0x8DAB tabla_de_0x8C82  Las parejas de casillas con las que crece la lengua de la fase 5; 0x8C82 las indexa con lo estirada que este
+F 0x8D8B 2
+D 0x8FA4 0x8FC0 tabla_de_0x8F83  Siete sprites [dy][dx][patron][color]: el jefe de la fase 1
+F 0x8FA4 4
+D 0x9093 0x9097 cuatro_bytes_de_0x9111 del cartucho  Los cuatro bytes de la caja del jefe de la fase 2 con la boca cerrada
+F 0x9093 4
+D 0x9130 0x9178 tres_tramos_de_0x915B del cartucho  Los leen 0x915B del cartucho (0x9160), 0x90EF y 0x917D del cartucho
+F 0x9130 4
+D 0x92AF 0x92D3 tabla_de_0x9317 del cartucho  Nueve sprites [dy][dx][patron][color]: el jefe de la fase 3
+F 0x92AF 4
+D 0x9462 0x9468 rampa_de_0x93F5  0x00, 0x33, 0x66, 0x99, 0xCC y 0xFF: seis pasos iguales
+F 0x9462 6
+D 0x95D3 0x95D9 seis_bytes_de_0x9596  Las columnas de las seis puertas del jefe de la fase 5
+F 0x95D3 6
+D 0x971C 0x9722 seis_bytes_de_0x969B  Lo que suma cada arma al romper una puerta: uno las tres primeras y dos las otras tres
+F 0x971C 6
+D 0x983A 0x9852 tabla_de_0x97FE  La leen 0x97FE y 0x981E
+F 0x983A 4
+D 0x9909 0x9944 tabla_de_0x995E del cartucho  0x995E del cartucho la indexa con (0xE065), que es la fase; 0x9857 y 0x9874 entran en 0x9910 y 0x992C
+F 0x9909 8
+B 0x534A ====================================================================
+B 0x534A MONTAR LA FASE. Se llama al empezar cada fase y cada vez que se pierde
+B 0x534A una vida: borra las variables del juego, coge de la tabla de 0x99CD del cartucho el
+B 0x534A mapa que toca, siembra los enemigos y sube todos los graficos.
+B 0x534A ====================================================================
+B 0x5564 RETROCEDER UN BYTE DEL MAPA DE BITS. Cada bit puesto quiere decir que
+B 0x5564 ese grupo gastaba un codigo de bloque, asi que retroceder el byte es
+B 0x5564 retroceder tantos codigos como bits tenga.
+B 0x557E LA DIRECCION DE UN ENEMIGO DENTRO DE SU FASE. El byte numero A de la
+B 0x557E lista dice cuantos enemigos van por delante, y cada uno ocupa tres
+B 0x557E bytes: por eso el `add hl,hl / add hl,bc` multiplica por tres.
+B 0x5629 REPARTIR POR LA FASE. Ocho entradas, una por fase: cada una monta lo
+B 0x5629 suyo en la pantalla del jefe. Las fases 0, 4 y 5 comparten la primera.
+B 0x563F PASAR LA FASE PEDIDA AL INDICE INTERNO. No la llama nadie de este
+B 0x563F cartucho: la llama el Konami Game Master desde la otra ranura, y su
+B 0x563F direccion esta declarada en 0x4023 del cartucho, dentro de la cabecera de 0x4010 del cartucho.
+B 0x57E1 EL RELOJ DEL JEFE. Mientras (0xE663) no sea cero hay jefe, y en vez de
+B 0x57E1 la vuelta corriente se descuenta un reloj en BCD que se pinta arriba.
+B 0x57E1 Al llegar a cuatro cambia la musica; al llegar a cero, se acabo.
+B 0x5C79 ====================================================================
+B 0x5C79 EL MUNECO. (0xE600) es su estado y reparte por la tabla de 0x5D0C del cartucho:
+B 0x5C79 0 = jugando, 1 = recogiendo, 2 = muriendose, 3 = se acabo.
+B 0x5C79 ====================================================================
+B 0x5E68 EL MANDO. Lee lo que hay pulsado en (0xE009) y mueve al muneco: los
+B 0x5E68 dos bits bajos son arriba y abajo, los dos siguientes izquierda y
+B 0x5E68 derecha, y cada eje se mueve por separado con su tope.
+B 0x5F7A UN PASO CON SIGNO. HL trae la velocidad en dieciseisavos; el primer bit
+B 0x5F7A de A dice si se resta y el segundo si se suma, o sea que con los dos
+B 0x5F7A puestos -las dos direcciones a la vez- el muneco se queda quieto.
+B 0x5F9D SOLTAR UN DISPARO. Busca una ranura libre de las cuatro de 0xE620 y la
+B 0x5F9D llena con el arma que lleva el muneco.
+B 0x60DA CHOCAR CON EL DECORADO. Lee de la VRAM las OCHO casillas que rodean al
+B 0x60DA muneco -los desplazamientos estan en 0x618D-, las guarda en 0xE610 y
+B 0x60DA para cada direccion pulsada mira si las dos de ese lado dejan pasar. Si
+B 0x60DA no, se devuelve la posicion que se habia guardado antes de moverse.
+B 0x6183 ESTORBA ESTA CASILLA? Las casillas de 0x43 a 0x7F y las de 0xA3 a
+B 0x6183 0xDF -su copia espejada- son PARED, y devuelve el acarreo puesto si
+B 0x6183 estorba: 0x60DA solo devuelve al muneco a su sitio cuando las dos
+B 0x6183 casillas de ese lado salen con acarreo. Lo demuestra el mapa: el agua
+B 0x6183 (0x43, 0x67) bloquea y el puente (0x3F-0x42) se pisa. Por eso el bloque
+B 0x6183 gris de 0x6EAB (0x4C-0x4F) cierra el paso y el interrogante (0x2A-0x2D),
+B 0x6183 los pergaminos y el cartel EXIT se pisan.
+B 0x619D EL ANGULO AL MUNECO. Da el angulo, de 0 a 63, en el que queda el
+B 0x619D muneco visto desde (ix+2),(ix+4). Divide el cateto vertical entre el
+B 0x619D horizontal con 0x84E0 y busca el resultado en la tabla de tangentes de
+B 0x619D 0x61D9: la primera entrada que se le queda por debajo da el angulo.
+B 0x6263 ====================================================================
+B 0x6263 LOS DISPAROS. Tres ranuras de 0x10 bytes desde 0xE620. El bit 7 de
+B 0x6263 (ix+0) dice que la ranura esta libre; los cuatro bits bajos, cual es y
+B 0x6263 (ix+5) que arma la lanzo.
+B 0x6263 ====================================================================
+B 0x6380 SEGUIR EL RECORRIDO GRABADO. (ix+8) apunta a una tira de bytes con el
+B 0x6380 paso de cada cuadro; el bit 4 de (ix+0) dice si se lee hacia delante o
+B 0x6380 hacia atras, y un 0xFF o un 0xFE dan la vuelta.
+B 0x63D0 SUBIR UN PASO. Cada 64 cuadros el tramo avanza una fila de pixeles, y
+B 0x63D0 cada 24 filas se cambia de tramo. Los 0xD8 son el techo del tramo.
+B 0x6479 MONTAR UNA BANDA DEL DECORADO. Cuatro filas de 32 casillas, en ocho
+B 0x6479 grupos de cuatro columnas. De cada grupo sale un codigo de bloque:
+B 0x6479 los siete bits bajos indexan la tabla de 0x99ED del cartucho y el bit 7 dice que el
+B 0x6479 bloque va espejado. Detras de cada grupo, el `rl` de 0x64C8 saca un bit
+B 0x6479 del mapa: con el puesto el puntero avanza, y con el a cero SE REPITE el
+B 0x6479 bloque anterior. Ahi esta la compresion del decorado.
+B 0x6504 ====================================================================
+B 0x6504 EL OBJETO QUE SE PUEDE COGER. Solo hay uno a la vez, en 0xE290: el
+B 0x6504 primer byte dice si esta suelto, y por la lista de la fase se sabe en
+B 0x6504 que fila aparece. La lista es una tira de bytes con la fila -partida
+B 0x6504 por dos- y su bit 7 diciendo cual de los dos objetos sale.
+B 0x6504 ====================================================================
+B 0x6636 PINTAR EL OBJETO. Dos sprites, uno encima del otro, en 0xE378 y 0xE37C.
+B 0x6742 COGER EL OBJETO. Suma los puntos, aplica lo que sea y deja el remate
+B 0x6742 en la pila para que al volver se borre.
+B 0x67D9 UN OBJETO DE LA LISTA DE 0xE4F0: los interrogantes, los bloques grises,
+B 0x67D9 los puentes, los carteles EXIT y los pasadizos. Ocho ranuras de 0x10
+B 0x67D9 bytes: son los que la fase siembra por filas (0x6A6F), no los bichos de
+B 0x67D9 los generadores. (ix+0) es el tipo: a cero espera a que llegue su fila;
+B 0x67D9 con el bit 5 nace visible y sin el esta ESCONDIDO hasta el primer
+B 0x67D9 disparo, que es cuando (ix+1) deja de ser cero y se pinta el
+B 0x67D9 interrogante de 0x6EB7; con el bit 7 ya esta roto y se reparte por sus
+B 0x67D9 tres bits bajos lo que suelta (0x6909 del cartucho). Los tipos 0x17 en adelante nacen
+B 0x67D9 ya rotos con el 7: son los pasadizos.
+B 0x6995 MONTAR UN OBJETO DE LA LISTA. Los registros de la fase son de tres
+B 0x6995 bytes: tipo, fila y x. Nace en la fila 0 de la pantalla cuando (0xE091)
+B 0x6995 iguala su fila, y baja con el decorado (bit 4, 0x6405). El tipo trae en
+B 0x6995 los cuatro bits bajos el indice de la tabla de 0x69F6, que da cuantos
+B 0x6995 disparos aguanta, uno mas si nace visible.
+B 0x6EBB ====================================================================
+B 0x6EBB UN TRUCO ESCONDIDO. Lo llama 0x4182 del cartucho, justo despues de `partida_nueva`,
+B 0x6EBB o sea UNA VEZ, al arrancar la partida. Pide que (0xE009) valga 0x2C en
+B 0x6EBB sus seis bits bajos -bits 2, 3 y 5: IZQUIERDA y DERECHA a la vez mas
+B 0x6EBB el segundo boton, que en un joystick no se puede hacer- y ademas una
+B 0x6EBB tecla. Con la matriz estandar del MSX -fila 3 = C D E F G H I J,
+B 0x6EBB fila 4 = K L M N O P Q R, fila 5 = S T U V W X Y Z- los bits que
+B 0x6EBB comprueba son la 'I', la 'N' y la 'Y'.
+B 0x6EBB Falta grabarlo en el emulador: esto es lectura del codigo.
+B 0x6EBB ====================================================================
+B 0x6EEC EL GENERADOR DE OLEADAS. Cada dos cuadros baja el reloj de (0xE1E1);
+B 0x6EEC cuando llega a cero saca la entrada siguiente del guion de la fase y
+B 0x6EEC la mete en una de las dos ranuras de 0xE0A0.
+B 0x7212 SOLTAR LOS BICHOS DE LA OLEADA. Las dos ranuras de 0xE0A0 van
+B 0x7212 soltando bichos de uno en uno hasta completar la oleada.
+B 0x7355 BUSCAR UNA RANURA DE ENEMIGO LIBRE. Siete, de 0x20 en 0x20 desde
+B 0x7355 0xE100. Sale con Z puesto y la ranura en IX, o con Z a cero si no hay.
+B 0x7394 ====================================================================
+B 0x7394 LOS SIETE ENEMIGOS. Ranuras de 0x20 bytes desde 0xE100. Cada cuadro:
+B 0x7394 se mueven, se mira si los tocan los disparos y se mira si tocan al
+B 0x7394 muneco.
+B 0x7394 ====================================================================
+B 0x7551 MOVER UN ENEMIGO. El despacho es de DOS niveles: el tipo elige una de
+B 0x7551 las dieciseis subtablas de 0x75F3 del cartucho y el estado, la entrada dentro.
+B 0x785D RECARGAR LOS PATRONES DE UN ENEMIGO. La hoja de sprites no tiene sitio
+B 0x785D para todos, asi que hay TRES ranuras de cuatro patrones -0x1D00, 0x1E00
+B 0x785D y 0x1F00- que se van reutilizando por turno. Cada ranura de generador
+B 0x785D que pide patrones se lleva la siguiente, y con ella el patron base que
+B 0x785D luego se le suma a cada sprite.
+B 0x7914 LOS RECORRIDOS. Cada bicho lleva en (ix+6..9) su velocidad en 8.8 y en
+B 0x7914 (ix+3),(ix+5) su posicion; el paso de cada cuadro es sumarle una a la
+B 0x7914 otra. Los tirones de 0x7983 y 0x79A9 lo curvan hacia (ix+0x0C),(ix+0x0D),
+B 0x7914 que es a donde va.
+B 0x7BEB LOS TRES ESTADOS DE MORIRSE, iguales para todos los bichos: cambian de
+B 0x7BEB sprite cada dos cuadros y descuentan (ix+0x0E) hasta el siguiente.
+B 0x8131 ====================================================================
+B 0x8131 LOS DISPAROS DEL ENEMIGO. Ocho ranuras de 0x10 bytes desde 0xE200, y
+B 0x8131 sus sprites en 0xE358. (iy+0) es el estado: 1 volando, 2 saliendo y
+B 0x8131 3 el especial.
+B 0x8131 ====================================================================
+B 0x823F SOLTAR UN DISPARO DE ENEMIGO. Se llena la ranura con la posicion del
+B 0x823F bicho que lo tira y el patron que le toca a su tipo.
+B 0x8358 SENO Y COSENO DE UN ANGULO. El angulo va de 0 a 255 y se parte en
+B 0x8358 cuatro cuadrantes; dentro de cada uno, las tablas de 0x83C5 y 0x8406
+B 0x8358 -una vuelta de coseno escalada a 255 y otra a 128- se leen hacia
+B 0x8358 delante para el coseno y hacia atras, entrando por 0x40 - k, para el
+B 0x8358 seno. Devuelve BC y DE, y ademas los deja en (0xE0CF).
+B 0x8457 EL ANGULO DE 0 A 255 ENTRE EL MUNECO Y UN BICHO. Los dos catetos en
+B 0x8457 valor absoluto, el cociente por 0x84E0 y la busqueda en la tabla de
+B 0x84CB LA DIVISION. HL entre B, ocho vueltas de restar y desplazar: el
+B 0x84CB cociente sale en L y el resto en H.
+B 0x84E0 DIVIDIR CON OCHO BITS DE FRACCION. Devuelve en DE el cociente de L
+B 0x84E0 entre B con la parte entera en D y la fraccion en E; con B a cero,
+B 0x84E0 devuelve 0xFFFF, que es el infinito de esta aritmetica.
+B 0x86CC LAS CAJAS. Cada choque compara dos rectangulos: uno lo monta la rutina
+B 0x86CC que corresponda -la del bicho, la del muneco, la del disparo- y el
+B 0x86CC otro, la de enfrente; 0x884A decide si se cruzan.
+B 0x884A SE CRUZAN LAS DOS CAJAS? Una viene en (0xE0D0) con su tamano en DE y la
+B 0x884A otra en HL con el suyo en BC. Sale con acarreo si NO se tocan.
+B 0x885E LA PANTALLA DEL JEFE. Cada fase tiene la suya; (0xE3B0) lleva su
+B 0x885E estado y (0xE065) la fase. Las fases 0, 4 y 5 comparten la primera.
+B 0x8944 MOVER AL JEFE. La posicion va en 8.8 y el paso se saca multiplicando
+B 0x8944 la distancia que le falta por su velocidad: por eso se acerca
+B 0x8944 frenando.
+B 0x8A0C EL JEFE DE LAS FASES 0, 4 y 5. Siete estados en la tabla de 0x8AA6 del cartucho.
+B 0x8DAB EL JEFE DE LA FASE 1. Ocho estados en la tabla de 0x8E44 del cartucho.
+B 0x9007 EL JEFE DE LA FASE 2. Otros ocho estados, en la tabla de 0x90AC del cartucho.
+B 0x9178 EL JEFE DE LA FASE 3. Los mismos ocho estados, en 0x9211 del cartucho.
+B 0x9394 EL JEFE DE LAS FASES 6 y 7. Siete estados, en 0x9424 del cartucho.
+B 0x955B EL JEFE DE LA FASE 5, el de las seis puertas. Nueve estados en 0x95F7 del cartucho.
+B 0x966F UNA PUERTA CERRADA. Los disparos la van rompiendo: cada uno le suma lo
+B 0x966F que diga su arma en la tabla de 0x971C, y al llegar a (ix+8) se abre.
+B 0x9852 LE DAN LOS DISPAROS AL JEFE. Cada fase trae en la tabla de 0x9910 los
+B 0x9852 cuatro bytes de su caja -alto, ancho y los dos desplazamientos- y en
+B 0x9852 la de 0x9909, cuantos impactos aguanta.
+B 0x5649 LA PAUSA. La tecla STOP -fila 6, bit 4- congela el juego: se guarda la
+B 0x5649 zona de sprites 0x1D00 en la RAM, se aparcan todos y se pinta el
+B 0x5649 rotulo; al volver a pulsar, se devuelve todo.
+B 0x42E0 DE PIXELES A CASILLA. Con (x,y) en HL devuelve en HL la direccion de la
+B 0x42E0 tabla de nombres: y/8 por 32 mas x/8, y el 0x38 de arriba, que es la
+B 0x42E0 tabla de nombres de 0x3800.
+# --- A MANO: heredado del cartucho rutina a rutina (tools/hereda_por_rutina.py: mismo nombre, mismo largo, misma instruccion) ---
+C 0x48F8 el 0x00 quiere decir para siempre
+C 0x787C su patron base: 0xA0, 0xC0 o 0xE0
+C 0x78A0 y la copia espejada, 0x90 mas alla
+C 0x88A8 patron 0x44, color 0x0A
+C 0x88F0 patron 0x4C, color 0x0A
+C 0x8900 patron 0x54
+C 0x8A2B borra sus 0x40 bytes de variables
+C 0x95C5 los 0xE0 bytes de 0xE3D0
+# --- A MANO: tramos de datos llevados a su bloque del cartucho por los bytes casados de alrededor (tools/hereda_tramos.py) ---
+D 0x4AAF 0x4B2D punteros_de_voz  63 punteros, uno por VOZ: cada pieza gasta una, dos o tres seguidos. La cuenta de 0x48C7 es 0x4AAD + n*2, o sea que la pieza 1 es la primera entrada -no hay pieza 0-, y el `and 0x3F` de 0x488B topa el numero en 63, que es justo el ultimo. Los 63 caen dentro del bloque de guiones, y 55 son distintos: 0x5349, la voz vacia, se repite en las piezas que gastan menos voces (con sus punteros recolocados)
+D 0x558C 0x5592 punteros_de_los_dos_bloques_de_ram  0xA5B7 y 0xA5D4, y un 0x000E; 0x54C5 del cartucho los recorre para montar 0xEE20 y 0xEE40 (con sus punteros recolocados)
+D 0x55B3 0x55D3 graficos_por_fase  Ocho entradas de cuatro bytes -0x54FC del cartucho indexa con (0xE062)*4-: el guion de patrones y el de color de las casillas de esa fase. Las fases 0, 3 y 7 apuntan al MISMO par, y la 5 y la 6 tambien (con sus punteros recolocados)
+D 0x655D 0x656D listas_por_fase  Ocho punteros; 0x6521 indexa con (0xE062) (con sus punteros recolocados)
+D 0x6A0F 0x6A6F objetos_por_fase  Ocho entradas de doce bytes -0x55A3 del cartucho indexa con (0xE062)*12-: una palabra con la base de los objetos de esa fase y diez bytes, uno por tramo, con el indice del primero de cada uno (con sus punteros recolocados)
+D 0x6FC2 0x6FD2 guiones_de_oleada  Ocho punteros, uno por fase; 0x540B los indexa con (0xE062) (con sus punteros recolocados)
+D 0x756A 0x758A tabla_de_tablas_del_despacho  Dieciseis punteros a subtablas; 0x75F0 del cartucho la indexa con (ix+1) & 0x0F y deja la subtabla en HL para que 0x403F la indexe con (ix+0) - 1 (con 24 bytes distintos del cartucho)
+D 0x76E9 0x7735 tabla_de_sprites_de_enemigo  38 punteros a bloques de ocho bytes; 0x76B1 indexa con (ix+0x0A). Cierran solos: el mas bajo, 0x7735, esta a 76 bytes del principio (con sus punteros recolocados)
+D 0x8603 0x862C tabla_de_0x8677  El desvio de cada disparo del abanico; 0x85EE indexa con los que lleva sueltos (con sus punteros recolocados)
+D 0x9944 0x99E4 tabla_de_las_ocho_fases_9944  parte (0x99CD-0x9A6D del cartucho) de tabla_de_las_ocho_fases: Ocho entradas de cuatro bytes -0x53B4 indexa con (0xE062)*4-: la lista de tramos y el final del mapa de bits. Los ocho pares van seguidos y sin hueco de 0x9E3D del cartucho a 0xA5B4 del cartucho (con 119 bytes distintos del cartucho)
+D 0x9DB4 0xA539 mapas_de_las_ocho_fases_9DB4  parte (0x9E3D-0xA5C2 del cartucho) de mapas_de_las_ocho_fases: Los ocho mapas, seguidos y sin un byte suelto entre ellos. Cada uno empieza por la lista de punteros a sus tramos -la que carga (0xE093)- y acaba con el mapa de bits de repeticion, que 0x5564 lee HACIA ATRAS desde (0xE095) (con 135 bytes distintos del cartucho)
+D 0xA53F 0xA5A4 fotogramas_de_andar_A53F  parte (0xA5C8-0xA62D del cartucho) de fotogramas_de_andar: Los dos guiones de la animacion 0, y su tabla de dos punteros en 0xA5BE del cartucho (con 42 bytes distintos del cartucho)
+D 0xA90A 0xA92A banco_de_enemigos  Dieciseis punteros; 0x788B indexa con (iy+0) & 0x0F. Las entradas 1, 2 y 3 apuntan al mismo bloque, y la 5 y la 13 tambien (con sus punteros recolocados)
+D 0xBE43 0xBE4F cuadros_del_remate_BE43  parte (0xBECC-0xBED8 del cartucho) de cuadros_del_remate: Cuatro punteros; 0x8D4C indexa con (0xE3E0) y saca una tabla de dos, que 0x8DDE del cartucho indexa con (0xE3E1) (con 8 bytes distintos del cartucho)
+D 0xBE81 0xBE85 pareja_de_cuadros_1  Los dos cuadros de la variante 1 (con sus punteros recolocados)
+D 0xBECA 0xBECE pareja_de_cuadros_2  Los dos cuadros de la variante 2 (con sus punteros recolocados)
+D 0xBF0A 0xBF0E pareja_de_cuadros_3  Los dos cuadros de la variante 3 (con sus punteros recolocados)
+# --- A MANO: tablas de saltos tras el call a la despachadora (tools/tablas_de_saltos.py) y tramos leidos a mano ---
+D 0x406F 0x4083 tabla_de_saltos_406f  Tabla de saltos de la despachadora 0x4046 tras el call de 0x406C: 10 punteros a rutinas (0x4083, 0x409C, 0x40A3, 0x40D8, 0x410A, 0x414F, 0x4162, 0x4179, 0x4199, 0x41CD)
+D 0x8553 0x856F tabla_de_saltos_8553  Tabla de saltos de la despachadora 0x4046 tras el call de 0x8550: 14 punteros a rutinas (0x8586, 0x85BD, 0x85BD, 0x85BD, 0x85B6, 0x85BD, 0x85C3, 0x85BD, 0x85BD, 0x85AD, 0x85BD, 0x85EB, 0x85BD, 0x85BD)
+D 0x8A1D 0x8A2B tabla_de_saltos_8a1d  Tabla de saltos de la despachadora 0x4046 tras el call de 0x8A1A: 7 punteros a rutinas (0x8A2B, 0x8A71, 0x8A92, 0x8B27, 0x9223, 0x923A, 0x9249)
+D 0x8DBB 0x8DCB tabla_de_saltos_8dbb  Tabla de saltos de la despachadora 0x4046 tras el call de 0x8DB8: 8 punteros a rutinas (0x8DCB, 0x91AF, 0x8DE0, 0x8DEC, 0x9206, 0x9223, 0x923A, 0x9249)
+D 0x9023 0x9033 tabla_de_saltos_9023  Tabla de saltos de la despachadora 0x4046 tras el call de 0x9020: 8 punteros a rutinas (0x9033, 0x91AF, 0x91C3, 0x905C, 0x9206, 0x9223, 0x923A, 0x9249)
+D 0x9188 0x9198 tabla_de_saltos_9188  Tabla de saltos de la despachadora 0x4046 tras el call de 0x9185: 8 punteros a rutinas (0x9198, 0x91AF, 0x91C3, 0x91E5, 0x9206, 0x9223, 0x923A, 0x9249)
+D 0x956E 0x9580 tabla_de_saltos_956e  Tabla de saltos de la despachadora 0x4046 tras el call de 0x956B: 9 punteros a rutinas (0x9580, 0x91AF, 0x95D9, 0x95FE, 0x9638, 0x9206, 0x9223, 0x923A, 0x9249)
+D 0x9667 0x966F tabla_de_saltos_9667  Tabla de saltos de la despachadora 0x4046 tras el call de 0x9664: 4 punteros a rutinas (0x966F, 0x9722, 0x974D, 0x9767)
+# --- A MANO: lo que queda sin sitio en el cartucho (2026-11-27) ---
+D 0x432E 0x4341 tres_tercios_suelto  Codigo que el trazado no alcanza (ningun call/jp ni palabra de la imagen apunta a 0x432E): llama tres veces a 0x432A (LDIRVM con los registros al reves) sumando 0x0800 a HL cada vez, los tres tercios de la pantalla. El cartucho no lo trae
+D 0xBF56 0xC000 relleno_final  170 bytes solo de 0xFF y 0x00, en tiras de 16 y 32; ninguna instruccion trazada los lee y el cartucho no los trae: el final de la imagen en el disco
+
+# --- A MANO: las dieciseis subtablas de tabla_de_tablas_del_despacho (0x756A), cada una hasta donde empieza el codigo de su primer puntero ---
+D 0x7B2C 0x7B3E subtabla_0_del_despacho  La subtabla 0 de tabla_de_tablas_del_despacho (0x756A): 9 punteros a rutina (0x7B3E, 0x7B59, 0x7B76, 0x7B81, 0x791F, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x78CA 0x78D6 subtabla_1_del_despacho  La subtabla 1 de tabla_de_tablas_del_despacho (0x756A): 6 punteros a rutina (0x78D6, 0x7914, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x79EC 0x79F8 subtabla_2_del_despacho  La subtabla 2 de tabla_de_tablas_del_despacho (0x756A): 6 punteros a rutina (0x79F8, 0x7A36, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7A3B 0x7A49 subtabla_3_del_despacho  La subtabla 3 de tabla_de_tablas_del_despacho (0x756A): 7 punteros a rutina (0x7A49, 0x7A7E, 0x7A97, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7B9C 0x7BAA subtabla_4_del_despacho  La subtabla 4 de tabla_de_tablas_del_despacho (0x756A): 7 punteros a rutina (0x7BAA, 0x7BBB, 0x7BE6, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7C6C 0x7C80 subtabla_5_del_despacho  La subtabla 5 de tabla_de_tablas_del_despacho (0x756A): 10 punteros a rutina (0x7C80, 0x7C9B, 0x7CBC, 0x7CD2, 0x7CEB, 0x7CFC, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7D04 0x7D10 subtabla_6_del_despacho  La subtabla 6 de tabla_de_tablas_del_despacho (0x756A): 6 punteros a rutina (0x7D10, 0x7D22, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7D26 0x7D3C subtabla_7_del_despacho  La subtabla 7 de tabla_de_tablas_del_despacho (0x756A): 11 punteros a rutina (0x7D3C, 0x7D62, 0x7DA2, 0x7DC3, 0x7DD9, 0x7DEC, 0x7E01, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7A9F 0x7AAD subtabla_8_del_despacho  La subtabla 8 de tabla_de_tablas_del_despacho (0x756A): 7 punteros a rutina (0x7AAD, 0x7ADC, 0x7AF8, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7E22 0x7E30 subtabla_9_del_despacho  La subtabla 9 de tabla_de_tablas_del_despacho (0x756A): 7 punteros a rutina (0x7E30, 0x7E41, 0x7E75, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7E94 0x7EA4 subtabla_10_del_despacho  La subtabla 10 de tabla_de_tablas_del_despacho (0x756A): 8 punteros a rutina (0x7EA4, 0x7EDB, 0x7F0E, 0x7F48, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7F50 0x7F5C subtabla_11_del_despacho  La subtabla 11 de tabla_de_tablas_del_despacho (0x756A): 6 punteros a rutina (0x7F5C, 0x791C, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7F7B 0x7F8B subtabla_12_del_despacho  La subtabla 12 de tabla_de_tablas_del_despacho (0x756A): 8 punteros a rutina (0x7F8B, 0x7FBB, 0x7FED, 0x800B, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x8013 0x8021 subtabla_13_del_despacho  La subtabla 13 de tabla_de_tablas_del_despacho (0x756A): 7 punteros a rutina (0x8021, 0x802F, 0x805A, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x807F 0x808B subtabla_14_del_despacho  La subtabla 14 de tabla_de_tablas_del_despacho (0x756A): 6 punteros a rutina (0x808B, 0x8099, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x809E 0x80B0 subtabla_15_del_despacho  La subtabla 15 de tabla_de_tablas_del_despacho (0x756A): 9 punteros a rutina (0x80B0, 0x80CC, 0x80D1, 0x80F8, 0x812C, 0x7BEB, 0x7C01, 0x7C17, 0x7C66); el codigo sigue donde apunta el primero
+D 0x7F77 0x7F7B cuatro_columnas  Las cuatro columnas (0xB0, 0x90, 0x70, 0x50) de las que 0x7F6A escoge una por el contador de cuadros (0xE003 / 4, de 0 a 3), para angulo_a_la_columna_l
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+C 0x4000 DISCO: 19 bytes distintos del cartucho, con bytes de mas o de menos
+C 0x4021 DISCO: 20 bytes distintos del cartucho, con bytes de mas o de menos (tras INIT)
+C 0x4047 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4063 DISCO: 13 bytes distintos del cartucho, con bytes de mas o de menos (tras haz_el_cuadro) | se empuja 0x41D0 a mano, para que la escena remate por ahi al volver: es el que mira si se ha pulsado algo
+C 0x4083 DISCO: 23 bytes distintos del cartucho, con bytes de mas o de menos (tras escena_presentacion)
+C 0x40A8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y la pausa
+C 0x40C8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x40E5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4103 DISCO: al gancho (suena_2) en vez de `call pide_pieza`
+C 0x412D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x413E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y el rotulo de STAGE con su numero
+C 0x416D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | borde 0xBA
+C 0x418A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | limpia
+C 0x41D0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | lo que hay pulsado
+C 0x41F8 DISCO: al gancho (suena_2) en vez de `call pide_pieza`
+C 0x4280 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x4290 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x432E DISCO: datos distintos del cartucho (rellena_los_tres_bancos) (desde 0x432E, 19 bytes)
+C 0x43FC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y el siguiente, 32 bytes mas alla
+C 0x4421 DISCO: al gancho (inicia_scc) en vez de el cartucho
+C 0x4449 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4532 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4654 DISCO: 8 bytes distintos del cartucho, con bytes de mas o de menos (tras arranca_la_presentacion)
+C 0x4679 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4736 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | borra las 768 casillas
+C 0x476A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48CA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48E0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4953 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4967 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el estado de la voz
+C 0x497E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x49B7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4A75 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F7D DISCO: datos distintos del cartucho (datos guiones_de_musica) (desde 0x4F82, 2 bytes)
+C 0x4FDD DISCO: datos distintos del cartucho (datos guiones_de_musica) (desde 0x4FE6, 2 bytes)
+C 0x500D DISCO: datos distintos del cartucho (datos guiones_de_musica) (desde 0x501B, 10 bytes)
+C 0x502D DISCO: datos distintos del cartucho (datos guiones_de_musica) (desde 0x5035, 10 bytes)
+C 0x535E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x53B7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x540E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el guion de la fase
+C 0x542F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y monta el marcador
+C 0x546E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x54A4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y otra vez en 0x0580, para las casillas espejadas: dar la vuelta a
+C 0x54B8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | los patrones de mas de la fase 7
+C 0x5514 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | si es la pantalla del jefe, encima va lo suyo
+C 0x5528 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y detras van los diez indices
+C 0x553B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55A0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55D3 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x562F DISCO: datos distintos del cartucho (datos tabla_de_reparto_56B8) (desde 0x5631, 6 bytes)
+C 0x564E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x569D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | y el sonido de salir
+C 0x56E1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x56EF DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | y el sonido de entrar
+C 0x5753 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x5770 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5799 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | los choques
+C 0x57B1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x57EE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x580F DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x5832 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5879 DISCO: al gancho (suena) en vez de `jp z,pide_pieza_si_la_escena_lo_permite`
+C 0x58E6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x59D4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x59FA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el byte que le toca
+C 0x5A09 DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x5AA4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5AB2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el muneco, en los sprites de 0x3B20
+C 0x5B2D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5B4B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | hasta que no se acabe lo que suena
+C 0x5B6A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | los patrones del rotulo
+C 0x5B92 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C8B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | mirar el mando y moverse
+C 0x5CA7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D03 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | y sus atributos, los de 0xA582
+C 0x5D48 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D6E DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x5DD8 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5DFC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | la animacion, en los cuatro bits bajos
+C 0x5F03 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el fotograma que toca
+C 0x5F22 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | mira si choca con el decorado
+C 0x5F36 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | con la animacion 0 o 1 no hay nada mas que hacer
+C 0x5F51 DISCO: al gancho (suena) en vez de `call c,pide_pieza_si_la_escena_lo_permite`
+C 0x5F6C DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x5FA4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5FF5 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6055 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y el fotograma
+C 0x6112 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x612D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | alguna estorba: se devuelve la y
+C 0x614B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x616C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x61BD DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x62B8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y se pinta
+C 0x62FA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x643D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x644F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x64AA DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x64E5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6507 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6524 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x65D3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6660 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x667E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x668E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x66BC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6732 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x674E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x676D DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x67AD DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x6801 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6837 DISCO: al gancho (suena_2) en vez de `call pide_pieza`
+C 0x684A DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x6857 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6880 DISCO: datos distintos del cartucho (datos tabla_de_reparto_6909) (desde 0x6882, 10 bytes)
+C 0x6890 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x68AC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x68C7 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x68F7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x692E DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x69C2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6F46 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6F8B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6FA0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7252 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x72B1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x72CE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7301 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x73A1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | los sprites
+C 0x73BA DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | recibir disparos
+C 0x73FB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x74B1 DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x74C9 DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x74DC DISCO: al gancho (suena) en vez de `jp pide_pieza_si_la_escena_lo_permite`
+C 0x7509 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x751E DISCO: al gancho (suena) en vez de `jp pide_pieza_si_la_escena_lo_permite`
+C 0x7557 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y con jefe, solo los que ya pasaron su tope
+C 0x7561 DISCO: cambia en mueve_un_enemigo; en el cartucho, `ld hl,075f3h / call palabra_de_tabla_en_hl / jp reparte_por_ix` | su subtabla
+C 0x756A DISCO: datos distintos del cartucho (datos tabla_de_tablas_del_despacho) (desde 0x7570, 26 bytes)
+C 0x75B9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x75CC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x762B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x76B4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x787F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x788E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x78CA DISCO: datos distintos del cartucho (datos tabla_de_reparto_7953) (desde 0x78CA, 2 bytes)
+C 0x78D6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x78FE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7919 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7964 DISCO: al gancho (suena_2) en vez de `call pide_pieza`
+C 0x79EC DISCO: datos distintos del cartucho (datos tabla_de_reparto_7A75) (desde 0x79EC, 2 bytes)
+C 0x79F8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7A3B DISCO: datos distintos del cartucho (datos tabla_de_reparto_7AC4) (desde 0x7A3B, 2 bytes)
+C 0x7A49 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7A9A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7AAD DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7AF8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7B2C DISCO: datos distintos del cartucho (datos tabla_de_reparto_7BB5) (desde 0x7B2C, 8 bytes)
+C 0x7B3E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7B76 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7B98 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7BAA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7BE8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7C6C DISCO: datos distintos del cartucho (datos tabla_de_reparto_7CF5) (desde 0x7C6C, 6 bytes)
+C 0x7C80 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7C9B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7CBC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7CF9 DISCO: cambia en bicho_05_se_mueve; en el cartucho, `call tira_hacia_la_columna_a_la_mitad / ld b,00dh / call L_79FA`
+C 0x7D10 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7D22 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7D3C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7D62 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | segun el lado, una tabla u otra
+C 0x7D7F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7DC3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | cien puntos por impacto
+C 0x7DFA DISCO: al gancho (suena_2) en vez de `call pide_pieza` | con su sonido
+C 0x7E22 DISCO: datos distintos del cartucho (datos tabla_de_reparto_7EAB) (desde 0x7E22, 6 bytes)
+C 0x7E30 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7E75 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7E8F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7EA4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7EDB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7F11 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7F48 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7F5C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7F6A DISCO: cambia en bicho_11_arranca; en el cartucho, `ld hl,08000h / call suma_a_a_hl / ld l,(hl)`
+C 0x7F8B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7FBB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7FF0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | seno y coseno del angulo
+C 0x8010 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8021 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x802C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x805A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x806F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x807C DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jp 0490ch` -> `jp 0c86bh`
+C 0x808B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8099 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x80B0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x80CC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x80DF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8115 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x814B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8181 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x829C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | mira si le da al muneco
+C 0x82BE DISCO: al gancho (suena_2) en vez de `jp pide_pieza`
+C 0x82D8 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x8348 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x849D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y se busca en la tabla, bajando de ocho en ocho
+C 0x84EA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8548 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x85BD DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x85F1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x862C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x86CF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x86EE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8708 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x889D DISCO: al gancho (suena) en vez de `jp pide_pieza_si_la_escena_lo_permite`
+C 0x8992 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8A19 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8A1D DISCO: datos distintos del cartucho (datos tabla_de_reparto_8AA6) (desde 0x8A25, 4 bytes)
+C 0x8A48 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8A60 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8A84 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x8AA7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8ACF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8B36 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8B82 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8BB9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8BEC DISCO: al gancho en vez de `call le_dan_los_disparos`
+C 0x8BFE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8C52 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x8C92 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8CC0 DISCO: al gancho (suena) en vez de `jp pide_pieza_si_la_escena_lo_permite`
+C 0x8CFE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8D1D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8D3D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8D4F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8D78 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8DB7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8DCB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8DEC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8E0D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8E30 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8EBD DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x8F20 DISCO: al gancho (suena) en vez de `call nz,pide_pieza_si_la_escena_lo_permite`
+C 0x8F86 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9010 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x901C DISCO: cambia en jefe_de_la_fase_2; en el cartucho, `ld hl,09156h / push hl / call reparte_por_tabla`
+C 0x9033 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9050 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y tres a 0x1E00
+C 0x907F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x90CD DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x90F2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9181 DISCO: cambia en jefe_de_la_fase_3; en el cartucho, `ld hl,09317h / push hl / call reparte_por_tabla`
+C 0x9198 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x91E8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | al acabarse el reloj, se muere
+C 0x9206 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9215 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | y el sonido de que se ha acabado
+C 0x923A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9252 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9282 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | se decide quien sale
+C 0x9386 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x939B DISCO: datos distintos del cartucho (datos tabla_de_reparto_9424) (desde 0x939B, 6 bytes)
+C 0x93A9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x93CB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x93E6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x93F8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x941B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x943F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9470 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x94C0 DISCO: datos distintos del cartucho (datos tabla_de_reparto_9549) (desde 0x94C2, 2 bytes)
+C 0x94CE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x94FF DISCO: cambia en datos tabla_de_reparto_9582; en el cartucho, `call L_7F18 / ld a,(0e3d3h) / cp 038h`
+C 0x956A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9580 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x95BF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9654 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x968B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x969E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9742 DISCO: al gancho (suena) en vez de `call pide_pieza_si_la_escena_lo_permite`
+C 0x97F2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9821 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x985A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x9877 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x98BE DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0xA524 DISCO: datos distintos del cartucho (datos animaciones_del_jugador) (desde 0xA52B, 13 bytes)
+C 0xA53F DISCO: datos distintos del cartucho (datos fotogramas_de_andar) (desde 0xA542, 35 bytes)
+C 0xA56F DISCO: datos distintos del cartucho (datos atributos_del_parpadeo) (desde 0xA56F, 50 bytes)
+C 0xBE43 DISCO: datos distintos del cartucho (datos cuadros_del_remate) (desde 0xBE43, 2 bytes)
+C 0xBF6A DISCO: datos distintos del cartucho (datos cabecera_del_game_master) (desde 0xBF6C, 4 bytes)
+# --- A MANO: dos comentarios del cartucho que no casan (2026-11-27) ---
+C 0x4101 el sonido 0xB7 (va al gancho: no es el borde)
+C 0x416D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | el sonido 0xBA, el de GAME OVER (va al gancho: no es el borde)
