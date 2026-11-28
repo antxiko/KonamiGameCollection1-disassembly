@@ -2140,13 +2140,13 @@ orden_DE_DF:		; 0xDE, 0xDF: nada (pop hl / ret); en Nemesis 3 la 0xDE tampoco, p
 	pop hl			;4fa1
 	ret			;4fa2
 L_4FA3:
-	call salida_psg_sin_llamar		;4fa3   ; registros_scc: los periodos que cambian, los volumenes, los canales y las ondas nuevas al SCC
+	call registros_scc		;4fa3   ; registros_scc: los periodos que cambian, los volumenes, los canales y las ondas nuevas al SCC
 	ret			;4fa6
 
 ; ----------------------------------------------------------------------
 ; -----  La salida al PSG de los canales de musica 1-3: NADIE LA LLAMA (ni call, ni jp, ni puntero en los modulos del disco; no se ejecuta con el motor sonando). Queda del motor de cartucho: aqui solo se escribe en el SCC  -----
 ; ----------------------------------------------------------------------
-L_4FA7:
+salida_psg_sin_llamar:		; los tres canales del PSG por WRTPSG (periodos y volumenes, el ruido, la envolvente y el mezclador): nadie la llama
 	call psg_tres_canales		;4fa7   ; periodos y volumenes
 	call psg_ruido		;4faa   ; el ruido
 	call psg_envolvente		;4fad   ; la envolvente
@@ -2280,13 +2280,13 @@ DATA_mezclador_por_clase:
 
 ; ----------------------------------------------------------------------
 ; -----  La salida al SCC: copia de sus 16 registros (0xD2A2-0xD2B1) y, de cada uno, una marca de si cambio (0xD2A0-0xD2A1)  -----
-; -----  La salida al PSG de los canales de musica 1-3: NADIE LA LLAMA (ni call, ni jp, ni puntero en los modulos del disco; no se ejecuta con el motor sonando). Queda del motor de cartucho: aqui solo se escribe en el SCC  -----
+; -----  La salida al SCC: copia de sus registros y, de cada uno, una marca de si cambio  -----
 ; ----------------------------------------------------------------------
-salida_psg_sin_llamar:		; los tres canales del PSG (0xD000, 0xD040, 0xD080: periodo y volumen), el ruido, la envolvente y el mezclador por WRTPSG
-	call marca_cambios		;5080   ; periodos y volumenes
-	call canales_que_suenan		;5083   ; el ruido
-	call escribe_marcados		;5086   ; la envolvente
-	call ondas_nuevas		;5089   ; el mezclador
+registros_scc:		; al SCC: marca los periodos y volumenes que cambian, los canales que suenan, los registros marcados y las ondas nuevas
+	call marca_cambios		;5080   ; los periodos y volumenes que cambian
+	call canales_que_suenan		;5083   ; los canales que suenan (0xB8AF)
+	call escribe_marcados		;5086   ; los registros marcados, al SCC
+	call ondas_nuevas		;5089   ; las ondas nuevas
 	ret			;508c
 marca_cambios:		; de cada canal del SCC (0xD0C0, 0xD100, 0xD140, 0xD180, 0xD1C0) el periodo (+0x0A, +0x0B) y el volumen (+0x0C) contra la copia: si cambia, copia nueva y su marca (0xD2A0 bits 0-7 y 0xD2A1 bits 0-1 los periodos; 0xD2A1 bits 2-6 los volumenes)
 	ld ix,0d2a0h		;508d   ; las marcas

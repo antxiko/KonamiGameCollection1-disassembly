@@ -1197,7 +1197,6 @@ D 0x4ACB 0x4B85 tablas_onda  las tablas de cambio de forma de onda (0x4ACB, 0x4A
 D 0x4C57 0x4C95 tabla_ordenes  las ordenes 0xE0-0xFE (31)
 B 0x515B -----  La salida al SCC: copia de sus 16 registros (0xD2A2-0xD2B1) y, de cada uno, una marca de si cambio (0xD2A0-0xD2A1)  -----
 B 0x4C95 -----  Las ordenes de la partitura (0xD0-0xFE): cada una saca de la pila el puntero de la partitura (HL)  -----
-B 0x515B -----  La salida al PSG de los canales de musica 1-3: NADIE LA LLAMA (ni call, ni jp, ni puntero en los modulos del disco; no se ejecuta con el motor sonando). Queda del motor de cartucho: aqui solo se escribe en el SCC  -----
 D 0x4F21 0x4F41 tabla_ordenes_D0  las ordenes 0xD0-0xDF (16): la rutina de cada una, que 0x4F11 toma con (orden and 0x0F) x 2
 F 0x4F21 w8
 F 0x549F w8
@@ -1370,3 +1369,11 @@ C 0x4015 marca: dentro
 C 0x4016 el motor, un cuadro
 C 0x4019 fuera
 C 0x401A 0xD506 a cero
+# --- A MANO: la salida al SCC (y la del PSG), con su nombre: la herencia por forma las confundia ---
+B 0x515B -----  La salida al SCC: copia de sus registros y, de cada uno, una marca de si cambio  -----
+L 0x515B registros_scc  al SCC: marca los periodos y volumenes que cambian, los canales que suenan, los registros marcados y las ondas nuevas
+C 0x515B los periodos y volumenes que cambian
+C 0x515E los canales que suenan (0xB8AF)
+C 0x5161 los registros marcados, al SCC
+C 0x5164 las ondas nuevas
+L 0x5082 salida_psg_sin_llamar  los tres canales del PSG por WRTPSG (periodos y volumenes, el ruido, la envolvente y el mezclador): nadie la llama
